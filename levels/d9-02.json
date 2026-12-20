@@ -1,0 +1,34 @@
+{
+  "id": "d9-02",
+  "title": "Two feeds",
+  "brief": "Two intakes, one dock. Rails can join.",
+  "map": [
+    ".. .. .. .. .. Bv ..",
+    ".. .. .. .. .. .. ..",
+    "A> .. .. .. .. .. ..",
+    ".. .. ## .. .. .. ..",
+    ".. .. ## .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. D1 .. .. .."
+  ],
+  "sources": { "A": { "piece": "core raw", "interval": 2 }, "B": { "piece": "core raw", "interval": 2 } },
+  "docks": { "1": { "piece": "core raw", "count": 10 } },
+  "tray": ["rail"],
+  "targets": { "speed": 18, "cost": 20, "space": 10 },
+  "solutions": [
+    {
+      "name": "join early",
+      "grid": [
+        ".. .. .. .. .. Bv ..",
+        ".. .. .. .. .. rv ..",
+        "A> r> r> rv r< r< ..",
+        ".. .. ## rv .. .. ..",
+        ".. .. ## rv .. .. ..",
+        ".. .. .. rv .. .. ..",
+        ".. .. .. rv .. .. ..",
+        ".. .. .. D1 .. .. .."
+      ]
+    }
+  ]
+}

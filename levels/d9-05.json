@@ -1,0 +1,34 @@
+{
+  "id": "d9-05",
+  "title": "Cell foundry",
+  "brief": "Magenta core, cyan shell, fused. Ten of them.",
+  "map": [
+    ".. Av .. .. .. Bv ..",
+    ".. .. .. ## .. .. ..",
+    ".. .. .. ## .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. D1 .. .. .."
+  ],
+  "sources": { "A": { "piece": "core raw", "interval": 2 }, "B": { "piece": "shell raw", "interval": 2 } },
+  "docks": { "1": { "piece": "product magenta/cyan", "count": 10 } },
+  "tray": ["rail", "tint-magenta", "tint-cyan", "fuse"],
+  "targets": { "speed": 28, "cost": 92, "space": 14 },
+  "solutions": [
+    {
+      "name": "two lanes",
+      "grid": [
+        ".. Av .. .. .. Bv ..",
+        ".. rv .. ## .. rv ..",
+        ".. mv .. ## .. cv ..",
+        ".. rv .. .. .. rv ..",
+        ".. rv .. .. .. rv ..",
+        ".. r> r> fv r< r< ..",
+        ".. .. .. rv .. .. ..",
+        ".. .. .. D1 .. .. .."
+      ]
+    }
+  ]
+}
