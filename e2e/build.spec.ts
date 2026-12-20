@@ -109,3 +109,28 @@ test('tap a tray machine then a rail to put it on the line', async ({ page }) =>
   await page.mouse.click(p.x, p.y);
   await expect(page.locator('.stats')).toContainText('Cost 22');
 });
+
+test('the floor is drawn as soon as a level opens, and after a resize', async ({ page }) => {
+  await page.goto('/?level=d9-01');
+  const floorDrawn = (): Promise<boolean> =>
+    page.evaluate(() => {
+      // Copy the floor canvas and look for tile pixels (non-transparent) in a corner tile.
+      const c = document.querySelector<HTMLCanvasElement>('canvas.floor')!;
+      const copy = document.createElement('canvas');
+      copy.width = c.width;
+      copy.height = c.height;
+      const ctx = copy.getContext('2d')!;
+      ctx.drawImage(c, 0, 0);
+      const tile = Math.floor(Math.min(c.width / 7, c.height / 8));
+      const ox = Math.round((c.width - tile * 7) / 2);
+      const oy = Math.round((c.height - tile * 8) / 2);
+      const px = ctx.getImageData(ox + tile * 6.5, oy + tile * 7.5, 1, 1).data;
+      return px[3]! > 0;
+    });
+  await expect.poll(floorDrawn).toBe(true);
+  // A resize to the same size (as a ResizeObserver does on start) must not blank it.
+  await page.setViewportSize({ width: 393, height: 600 });
+  await page.setViewportSize({ width: 393, height: 659 });
+  await page.waitForTimeout(300);
+  expect(await floorDrawn()).toBe(true);
+});

@@ -114,7 +114,6 @@ export function showInfo(host: HTMLElement, kind: string, name: string): void {
         stroke: [],
         strokeErase: false,
         ghost: null,
-        loupe: null,
         highlight: [],
         reducedMotion: reduced,
         time: now,

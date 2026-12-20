@@ -1,6 +1,6 @@
 /**
  * Draws the factory floor on a canvas: tiles, rails, machines, sources, docks
- * and pieces, plus editing feedback (stroke, ghost machine, loupe).
+ * and pieces, plus editing feedback (stroke, ghost machine).
  * Pieces move smoothly between beats: the view remembers where each piece was
  * on the previous beat and interpolates.
  */
@@ -31,8 +31,6 @@ export interface FloorScene {
   stroke: readonly Cell[];
   strokeErase: boolean;
   ghost: Ghost | null;
-  /** Finger position (CSS px) while dragging, for the loupe. */
-  loupe: { x: number; y: number } | null;
   /** Cells to point out (hints, tutorials). */
   highlight: readonly Cell[];
   reducedMotion: boolean;
@@ -55,8 +53,6 @@ const SLOT_OFFSET: Record<SlotKind, { x: number; y: number }> = {
 
 export class FloorView {
   private ctx: CanvasRenderingContext2D;
-  private buffer = document.createElement('canvas');
-  private bctx: CanvasRenderingContext2D;
   tile = 40;
   ox = 0;
   oy = 0;
@@ -78,7 +74,6 @@ export class FloorView {
     private readonly rows: number,
   ) {
     this.ctx = canvas.getContext('2d')!;
-    this.bctx = this.buffer.getContext('2d')!;
   }
 
   /** Fits the floor to the canvas size. Call when the canvas element resizes. */
@@ -89,7 +84,10 @@ export class FloorView {
     this.cssW = rect.width;
     this.cssH = rect.height;
     this.sprites.clear();
-    for (const c of [this.canvas, this.buffer, this.staticLayer]) {
+    // Setting a canvas size clears it, even to the same size: the cached floor
+    // image must be redrawn (it used to stay blank until the next edit).
+    this.staticKey = { ...this.staticKey, layout: null };
+    for (const c of [this.canvas, this.staticLayer]) {
       c.width = Math.max(1, Math.round(rect.width * this.dpr));
       c.height = Math.max(1, Math.round(rect.height * this.dpr));
     }
@@ -142,9 +140,7 @@ export class FloorView {
   }
 
   draw(scene: FloorScene): void {
-    // Draw straight to the screen, except while the loupe needs a copy to magnify.
-    const useBuffer = scene.loupe !== null;
-    const ctx = useBuffer ? this.bctx : this.ctx;
+    const ctx = this.ctx;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
     this.ensureStatic(scene);
@@ -153,14 +149,6 @@ export class FloorView {
     this.drawFeedback(ctx, scene);
     this.drawPieces(ctx, scene);
     this.drawGhost(ctx, scene);
-
-    if (useBuffer) {
-      const out = this.ctx;
-      out.setTransform(1, 0, 0, 1, 0, 0);
-      out.clearRect(0, 0, this.canvas.width, this.canvas.height);
-      out.drawImage(this.buffer, 0, 0);
-      this.drawLoupe(scene.loupe!);
-    }
   }
 
   private ensureStatic(scene: FloorScene): void {
@@ -519,57 +507,6 @@ export class FloorView {
       ctx.lineTo(c.x - t * 0.14, c.y + t * 0.14);
       ctx.stroke();
     }
-  }
-
-  /** A magnified view of what is under the finger, shown above it. */
-  private drawLoupe(at: { x: number; y: number }): void {
-    const ctx = this.ctx;
-    const t = this.tile;
-    const r = t * 1.15;
-    const zoom = 1.5;
-    let cx = at.x;
-    let cy = at.y - t * 1.9;
-    if (cy - r < 4) {
-      cy = at.y;
-      cx = at.x + (at.x < this.cssW / 2 ? t * 2.1 : -t * 2.1);
-    }
-    ctx.save();
-    ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-    ctx.beginPath();
-    ctx.arc(cx, cy, r, 0, Math.PI * 2);
-    ctx.fillStyle = palette.background;
-    ctx.fill();
-    ctx.clip();
-    const srcR = r / zoom;
-    ctx.drawImage(
-      this.buffer,
-      (at.x - srcR) * this.dpr,
-      (at.y - srcR) * this.dpr,
-      srcR * 2 * this.dpr,
-      srcR * 2 * this.dpr,
-      cx - r,
-      cy - r,
-      r * 2,
-      r * 2,
-    );
-    // Cross-hair on the exact finger point.
-    ctx.strokeStyle = 'rgba(234,246,248,0.5)';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(cx - 5, cy);
-    ctx.lineTo(cx + 5, cy);
-    ctx.moveTo(cx, cy - 5);
-    ctx.lineTo(cx, cy + 5);
-    ctx.stroke();
-    ctx.restore();
-    ctx.save();
-    ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-    ctx.beginPath();
-    ctx.arc(cx, cy, r, 0, Math.PI * 2);
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = palette.yellow;
-    ctx.stroke();
-    ctx.restore();
   }
 }
 

@@ -84,3 +84,4 @@ refuses); CI runs it. Never commit with failing tests.
   in the mockup.
 - Rail tiles take the colour of the last piece that crossed them.
 - Save v2: per level layout grid, completed, best per goal and its layout.
+- No magnifier while drawing (tried in v0.1.0, the user disliked it).

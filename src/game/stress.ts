@@ -88,7 +88,7 @@ export function openStress(root: HTMLElement, onExit: () => void): void {
       view.onBeat(sim);
     }
     const t0 = performance.now();
-    view.draw({ level, layout, sim, progress: acc / BEAT, stroke: [], strokeErase: false, ghost: null, loupe: null, highlight: [], reducedMotion: false, time: now });
+    view.draw({ level, layout, sim, progress: acc / BEAT, stroke: [], strokeErase: false, ghost: null, highlight: [], reducedMotion: false, time: now });
     drawTotal += performance.now() - t0;
     frames++;
     if (now - windowStart >= 1000) {

@@ -427,8 +427,6 @@ export function openBuildScreen(root: HTMLElement, level: LoadedLevel, ctx: Buil
         if (path.length > before) haptics('snap');
         refresh();
       }
-      // A finger hides what it touches: show it magnified above. A mouse doesn't.
-      loupe = e.pointerType === 'mouse' ? null : { x: p.x, y: p.y };
     } else if (gesture.kind === 'move') {
       gesture.x = p.x;
       gesture.y = p.y;
@@ -442,7 +440,6 @@ export function openBuildScreen(root: HTMLElement, level: LoadedLevel, ctx: Buil
     }
   };
 
-  let loupe: { x: number; y: number } | null = null;
   let ghostTarget: Cell | null = null;
 
   const onMove = (e: PointerEvent): void => {
@@ -457,7 +454,6 @@ export function openBuildScreen(root: HTMLElement, level: LoadedLevel, ctx: Buil
     cancelLongPress();
     const g = gesture;
     gesture = { kind: 'none' };
-    loupe = null;
     if (g.kind === 'pending') {
       if (g.fromTray) selectTool(g.fromTray);
       else tapCell(g.start);
@@ -480,7 +476,6 @@ export function openBuildScreen(root: HTMLElement, level: LoadedLevel, ctx: Buil
     cancelLongPress();
     gesture = { kind: 'none' };
     preview = null;
-    loupe = null;
     ghostTarget = null;
     refresh();
   };
@@ -572,7 +567,6 @@ export function openBuildScreen(root: HTMLElement, level: LoadedLevel, ctx: Buil
       stroke: g.kind === 'stroke' ? g.tracker.path : [],
       strokeErase: g.kind === 'stroke' && g.erase,
       ghost: g.kind === 'move' && (g.x || g.y) ? { part: g.part, x: g.x, y: g.y, target: ghostTarget, lift: g.lift } : null,
-      loupe: g.kind === 'stroke' ? loupe : null,
       highlight: [],
       reducedMotion,
       time: now,

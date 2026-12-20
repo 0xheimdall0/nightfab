@@ -23,7 +23,7 @@ Anisette sign-in fix are in docs/INSTALL.md.
 - Simulation with rails, tint, fuse, fair merges, loops, jams, wrong pieces,
   edits mid-run; 61 unit tests.
 - Level format + schema; 5 Dock 9 levels with stored solutions.
-- Build screen like the mockup: drag rails (loupe under the finger for touch,
+- Build screen like the mockup: drag rails (no magnifier: the user disliked it;
   haptic tick per tile), tap to rotate, tray place/drag, Erase, long-press card
   with a running example, undo/redo, run/pause/fast/stop, wrong-piece message,
   jam highlight, simple result panel, level list, save v2.
