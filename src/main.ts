@@ -1,5 +1,6 @@
 import './style.css';
 import { openBuildScreen } from './game/buildScreen';
+import { openStress } from './game/stress';
 import { LEVELS } from './levels';
 import { preferencesStore } from './platform/device';
 import { SaveStore, type Save } from './platform/save';
@@ -16,7 +17,7 @@ async function boot(): Promise<void> {
     writing = writing.then(() => store.write(snapshot)).catch(() => undefined);
   };
 
-  const home = (): void => openLevelList(root, LEVELS, save, build);
+  const home = (): void => openLevelList(root, LEVELS, save, build, () => openStress(root, home));
   const build = (index: number): void => {
     const level = LEVELS[index];
     if (!level) return home();
@@ -34,7 +35,8 @@ async function boot(): Promise<void> {
   // Dev and test shortcut: ?level=d9-03 opens a factory directly.
   const wanted = new URLSearchParams(location.search).get('level');
   const direct = wanted ? LEVELS.findIndex((l) => l.def.id === wanted) : -1;
-  if (direct >= 0) build(direct);
+  if (new URLSearchParams(location.search).has('stress')) openStress(root, home);
+  else if (direct >= 0) build(direct);
   else home();
 }
 

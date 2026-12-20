@@ -16,7 +16,13 @@ export function nextLevelIndex(levels: LoadedLevel[], save: Save): number {
   return i;
 }
 
-export function openLevelList(root: HTMLElement, levels: LoadedLevel[], save: Save, open: (index: number) => void): void {
+export function openLevelList(
+  root: HTMLElement,
+  levels: LoadedLevel[],
+  save: Save,
+  open: (index: number) => void,
+  openStress: () => void,
+): void {
   const screen = document.createElement('section');
   screen.className = 'home';
   const done = levels.filter((l) => save.levels[l.def.id]?.completed).length;
@@ -60,6 +66,10 @@ export function openLevelList(root: HTMLElement, levels: LoadedLevel[], save: Sa
   const version = document.createElement('p');
   version.className = 'version';
   version.textContent = `v${__APP_VERSION__} (${__BUILD_NUMBER__})`;
+  // Developer stress test: long-press the version line.
+  let hold = 0;
+  version.addEventListener('pointerdown', () => (hold = window.setTimeout(openStress, 1200)));
+  for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) version.addEventListener(ev, () => window.clearTimeout(hold));
   foot.append(go, version);
 
   screen.append(head, list, foot);

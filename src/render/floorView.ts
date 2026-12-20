@@ -63,6 +63,12 @@ export class FloorView {
   private dpr = 1;
   private tracks = new Map<number, Track>();
   private railColor = new Map<number, Color>();
+  private railVersion = 0;
+  /** Tiles, rails, sources, docks and machines, redrawn only when they change. */
+  private staticLayer = document.createElement('canvas');
+  private staticKey: { layout: Layout | null; rail: number; tile: number; w: number; h: number } = { layout: null, rail: -1, tile: 0, w: 0, h: 0 };
+  /** Pre-rendered pieces (glow included), per spec and size. */
+  private sprites = new Map<string, HTMLCanvasElement>();
 
   constructor(
     private readonly canvas: HTMLCanvasElement,
@@ -76,10 +82,12 @@ export class FloorView {
   /** Fits the floor to the canvas size. Call when the canvas element resizes. */
   resize(): void {
     const rect = this.canvas.getBoundingClientRect();
-    this.dpr = Math.min(window.devicePixelRatio || 1, 3);
+    // 2x is sharp on a phone and moves 2.25x fewer pixels than 3x.
+    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
     this.cssW = rect.width;
     this.cssH = rect.height;
-    for (const c of [this.canvas, this.buffer]) {
+    this.sprites.clear();
+    for (const c of [this.canvas, this.buffer, this.staticLayer]) {
       c.width = Math.max(1, Math.round(rect.width * this.dpr));
       c.height = Math.max(1, Math.round(rect.height * this.dpr));
     }
@@ -97,6 +105,7 @@ export class FloorView {
   resetPieces(): void {
     this.tracks.clear();
     this.railColor.clear();
+    this.railVersion++;
   }
 
   /** Call right after sim.step(): remembers where every piece came from. */
@@ -114,7 +123,12 @@ export class FloorView {
       });
       if (p.slot === 'main') {
         const s = p.piece.spec;
-        this.railColor.set(sim.index(p.at), s.kind === 'product' ? s.shell : s.color);
+        const idx = sim.index(p.at);
+        const color = s.kind === 'product' ? s.shell : s.color;
+        if (this.railColor.get(idx) !== color) {
+          this.railColor.set(idx, color);
+          this.railVersion++;
+        }
       }
     }
     for (const d of sim.departures) {
@@ -126,22 +140,57 @@ export class FloorView {
   }
 
   draw(scene: FloorScene): void {
-    const ctx = this.bctx;
+    // Draw straight to the screen, except while the loupe needs a copy to magnify.
+    const useBuffer = scene.loupe !== null;
+    const ctx = useBuffer ? this.bctx : this.ctx;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    this.ensureStatic(scene);
+    ctx.drawImage(this.staticLayer, 0, 0);
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-    ctx.clearRect(0, 0, this.cssW, this.cssH);
-    this.drawTiles(ctx, scene);
-    this.drawRails(ctx, scene);
-    this.drawStatics(ctx, scene);
-    this.drawMachines(ctx, scene);
     this.drawFeedback(ctx, scene);
     this.drawPieces(ctx, scene);
     this.drawGhost(ctx, scene);
 
-    const out = this.ctx;
-    out.setTransform(1, 0, 0, 1, 0, 0);
-    out.clearRect(0, 0, this.canvas.width, this.canvas.height);
-    out.drawImage(this.buffer, 0, 0);
-    if (scene.loupe) this.drawLoupe(scene.loupe);
+    if (useBuffer) {
+      const out = this.ctx;
+      out.setTransform(1, 0, 0, 1, 0, 0);
+      out.clearRect(0, 0, this.canvas.width, this.canvas.height);
+      out.drawImage(this.buffer, 0, 0);
+      this.drawLoupe(scene.loupe!);
+    }
+  }
+
+  private ensureStatic(scene: FloorScene): void {
+    const k = this.staticKey;
+    if (k.layout === scene.layout && k.rail === this.railVersion && k.tile === this.tile && k.w === this.staticLayer.width && k.h === this.staticLayer.height) {
+      return;
+    }
+    this.staticKey = { layout: scene.layout, rail: this.railVersion, tile: this.tile, w: this.staticLayer.width, h: this.staticLayer.height };
+    const ctx = this.staticLayer.getContext('2d')!;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, this.staticLayer.width, this.staticLayer.height);
+    ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    this.drawTiles(ctx, scene);
+    this.drawRails(ctx, scene);
+    this.drawStatics(ctx, scene);
+    this.drawMachines(ctx, scene);
+  }
+
+  private sprite(spec: PieceSpec, glow: boolean): HTMLCanvasElement {
+    const key = `${JSON.stringify(spec)}|${glow}`;
+    let c = this.sprites.get(key);
+    if (!c) {
+      c = document.createElement('canvas');
+      const size = Math.ceil(this.tile * this.dpr);
+      c.width = size;
+      c.height = size;
+      const sctx = c.getContext('2d')!;
+      sctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+      drawPiece(sctx, spec, this.tile / 2, this.tile / 2, this.tile, { glow });
+      this.sprites.set(key, c);
+    }
+    return c;
   }
 
   // ---- geometry helpers ----
@@ -426,6 +475,7 @@ export class FloorView {
     if (!scene.sim) return;
     const t = this.tile;
     const p = Math.min(1, Math.max(0, scene.progress));
+    const glow = !scene.reducedMotion;
     for (const track of this.tracks.values()) {
       const x = this.ox + (track.from.x + (track.to.x - track.from.x) * p) * t;
       const y = this.oy + (track.from.y + (track.to.y - track.from.y) * p) * t;
@@ -436,8 +486,11 @@ export class FloorView {
         alpha = 1 - p;
         scale = 1 - 0.3 * p;
       }
-      drawPiece(ctx, track.spec, x, y, t, { glow: !scene.reducedMotion, alpha, scale });
+      const size = t * scale;
+      ctx.globalAlpha = alpha;
+      ctx.drawImage(this.sprite(track.spec, glow), x - size / 2, y - size / 2, size, size);
     }
+    ctx.globalAlpha = 1;
   }
 
   private drawGhost(ctx: CanvasRenderingContext2D, scene: FloorScene): void {
