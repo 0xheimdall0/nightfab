@@ -5,8 +5,11 @@ Nightfab is not on the App Store. GitHub builds an **unsigned** app file
 Apple Account and installs it. You do the first setup once from your Windows PC.
 After that, everything happens on the phone.
 
-Steps checked against the SideStore documentation (docs.sidestore.io) in
-December 2026. If a screen looks different, those pages are the reference.
+These steps worked on 20 December 2026. In late 2026 Apple changed its sign-in
+and the LocalDevVPN app left the App Store, so some steps differ from the
+official SideStore guide (docs.sidestore.io); they come from SideStore's GitHub
+issues instead. If a screen looks different, check the newest issues at
+<https://github.com/SideStore/SideStore/issues>.
 
 ## What you need
 
@@ -31,37 +34,52 @@ December 2026. If a screen looks different, those pages are the reference.
 
 ### On the iPhone
 
-1. Set up the **SideStore VPN**. SideStore talks to your iPhone through a small
-   VPN that stays inside the phone: its address is `127.0.0.1`, so none of your
-   traffic leaves the phone.
-   - Install **WireGuard** from the App Store (made by WireGuard LLC).
-   - In Safari on the iPhone, download SideStore's config file:
-     <https://github.com/SideStore/SideStore/releases/download/0.3.1/SideStore.conf>
-   - In WireGuard, tap **+** > **Create from file or archive**, choose
-     `SideStore.conf`, and tap **Allow** when iOS asks to add a VPN
-     configuration.
-
-   > SideStore's guide recommends an app called LocalDevVPN for this step. In
-   > December 2026 it is no longer in the App Store (checked in 7 countries,
-   > France and the US included). SideStore's
-   > documentation still describes WireGuard as an older alternative, and the
-   > versions it lists include the current stable SideStore (0.6.4). If
-   > LocalDevVPN comes back, either one is fine.
-2. Trust your own developer profile: **Settings > General > VPN & Device
+1. Trust your own developer profile: **Settings > General > VPN & Device
    Management**. Under "Developer App", choose your Apple Account, then tap
    **Trust** and **Trust** again.
-3. Turn on Developer Mode: **Settings > Privacy & Security**, scroll to the
+2. Turn on Developer Mode: **Settings > Privacy & Security**, scroll to the
    bottom, then **Developer Mode** > on. The phone restarts. Confirm after it
    restarts.
-4. Open **WireGuard** and switch the **SideStore** tunnel on.
-5. Open **SideStore** and sign in with the same Apple Account.
-6. In **My Apps**, tap the **7 DAYS** button next to SideStore to finish setup.
-   If it asks to create or revoke a certificate, say yes.
+3. Install **WireGuard** from the App Store (made by WireGuard LLC). Don't add
+   a tunnel yet: SideStore makes the config for you in step 6.
+4. Before signing in, fix SideStore's sign-in settings. Apple has refused
+   SideStore's default settings since 20 November 2026. In **SideStore >
+   Settings**:
+   1. **User Customizations**: turn **On-Device Anisette** off. SideStore
+      restarts.
+   2. **Anisette Servers**: choose the **jkcoxson** server
+      (`https://mac-ani.jkcoxson.com`).
+   3. **User Customizations > Anisette Client Configuration > Remote Server
+      Sync**: tap **Fetch**, then **Save as Overrides**.
+   4. Same screen: set **Client Info** to exactly
+      `<MacBookPro13,3> <Mac OS X;26.6;25F84> <com.apple.AuthKit/1 (com.apple.akd/1.0)>`,
+      leave the User Agent as it is, and tap **Save Overrides**. If the field
+      can't be edited, make the same change in **Raw JSON**.
+   5. Never tap **Reset to Defaults** on that screen.
+5. Force-quit SideStore, reopen it, and sign in with the same Apple Account.
+   If you get -22410 or -45061: **User Customizations > Reset adi.pb**, keep
+   header customizations, restart SideStore and sign in again.
+6. Set up the **SideStore VPN**. SideStore talks to your iPhone through a
+   small VPN that stays inside the phone: none of your traffic leaves it.
+   1. **Settings > User Customizations > Export WireGuard Config**, and import
+      the file into WireGuard (tap **Allow** when iOS asks to add a VPN).
+   2. **Settings > User Customizations > EMProxy (WireGuard) Server**: on.
+      SideStore restarts.
+   3. **Settings > Developer Options > Start EMProxy**.
+   4. In WireGuard, switch the new tunnel on.
+7. In **My Apps**, tap **Refresh All**, or the **7 DAYS** button next to
+   SideStore. If it asks to create or revoke a certificate, say yes.
 
-> **Tailscale:** iOS runs only one VPN at a time. Before installing,
-> updating or refreshing anything in SideStore, switch Tailscale off and switch
-> the **SideStore** tunnel on in WireGuard. When it's done, do the reverse.
-> From here on, "turn on the SideStore VPN" means that.
+> **The SideStore VPN**, from here on, means: Wi-Fi on, Tailscale off (iOS
+> runs only one VPN at a time), the SideStore tunnel on in WireGuard, and
+> EMProxy running. After restarting the iPhone, you may need to tap **Start
+> EMProxy** again. When you're done, switch Tailscale back on.
+
+> **If SideStore says "unable to reach the device endpoint":** check
+> **iPhone Settings > Apps > SideStore > Local Network** is on. In **SideStore
+> > Settings > Connection Config**, leave Device IP and RemotePair Port empty
+> and tap **Confirm**. Restart the iPhone, start EMProxy again, then open
+> **SideStore > Settings > Health Check** to see which part is red.
 
 ### Add the Nightfab source and install the game
 
@@ -129,5 +147,8 @@ open iloader, click **Manage Pairing File**, then **Place** next to SideStore.
 ## Privacy
 
 Your Apple Account is typed only into iloader and SideStore, on your own
-devices. The Nightfab repository contains no Apple ID, certificate or token.
+devices. SideStore also asks an outside "Anisette" server (here the jkcoxson
+one) for the identity data of a Mac, so Apple accepts the sign-in. A separate
+Apple Account made only for sideloading keeps your main account out of all
+this. The Nightfab repository contains no Apple ID, certificate or token.
 The game makes no network requests.
