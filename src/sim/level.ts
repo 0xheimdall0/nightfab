@@ -153,6 +153,28 @@ export function loadLevel(raw: unknown): LoadedLevel {
   return { def, solutions };
 }
 
+/** Reads a saved player layout. Unknown or misplaced tokens are skipped, never fatal. */
+export function gridToLayout(level: LevelDef, grid: readonly string[]): Layout {
+  const layout: Layout = new Map();
+  const statics = new Set<number>();
+  for (const b of level.blocked) statics.add(b.r * level.cols + b.c);
+  for (const s of level.sources) statics.add(s.at.r * level.cols + s.at.c);
+  for (const d of level.docks) statics.add(d.at.r * level.cols + d.at.c);
+  grid.slice(0, level.rows).forEach((row, r) =>
+    row
+      .trim()
+      .split(/\s+/)
+      .slice(0, level.cols)
+      .forEach((tok, c) => {
+        const kind = PART_LETTER[tok[0] ?? ''];
+        const out = ARROW[tok[1] ?? ''];
+        const idx = r * level.cols + c;
+        if (kind && out && !statics.has(idx) && level.tray.includes(kind)) layout.set(idx, { kind, out });
+      }),
+  );
+  return layout;
+}
+
 /** Turns a layout back into grid text, e.g. for the level editor or a hint. */
 export function layoutToGrid(level: LevelDef, layout: Layout): string[] {
   const rows: string[][] = Array.from({ length: level.rows }, () => Array.from({ length: level.cols }, () => '..'));
