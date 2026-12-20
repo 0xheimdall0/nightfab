@@ -35,20 +35,23 @@ export function staticAt(level: LevelDef, cell: Cell): StaticKind | null {
  * the finger went down).
  * - Each crossed cell points to the next one. Empty cells get a rail; rails and
  *   machines on the way are turned to point along the stroke.
- * - A source or dock ends the stroke there; the stroke may also start on a source.
+ * - A fixed tile (source, dock, blocked) or the floor's edge ends the stroke;
+ *   before the first rail, such tiles are skipped (starting from a source works).
  * - The last cell keeps going straight if it is new, or keeps its direction.
  */
 export function applyStroke(level: LevelDef, base: Layout, path: readonly Cell[]): Layout {
   const layout = new Map(base);
+  let started = false;
   for (let i = 0; i < path.length; i++) {
     const cell = path[i]!;
-    if (!inside(level, cell)) break;
-    const st = staticAt(level, cell);
-    if (st === 'blocked') break;
-    if (st === 'source' || st === 'dock') {
-      if (i === 0 && st === 'source') continue;
+    const st = inside(level, cell) ? staticAt(level, cell) : 'blocked';
+    if (st !== null) {
+      // Before the first rail, the finger may come from outside the floor, a
+      // source or any fixed tile; after it, a fixed tile ends the stroke.
+      if (!started) continue;
       break;
     }
+    started = true;
     const key = cellKey(level, cell);
     const next = path[i + 1];
     const prev = path[i - 1];

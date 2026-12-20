@@ -21,11 +21,23 @@ refuses); CI runs it. Never commit with failing tests.
 
 ## Structure
 
-- `src/main.ts`: entry point; `src/i18n/en.ts`: **all** interface text.
+- `src/main.ts`: entry point and screen switching; `src/i18n/en.ts`: **all**
+  interface text. `?level=d9-03` opens a level, `?stress` the stress scene
+  (also: long-press the version line on the home screen).
+- `src/sim/`: the deterministic simulation (`sim.ts`, rules in its header),
+  level file format and schema (`level.ts`), types. Plain TS, no DOM.
+- `levels/*.json`: level files (grid text format, see `src/sim/level.ts`), each
+  with stored solutions; `tests/levels.test.ts` proves every target is reached.
+  `REPORT=1 npx vitest run tests/levels.test.ts` prints solution scores.
+- `src/game/`: build screen (`buildScreen.ts`: input, loop, result),
+  pure editing logic with undo (`editor.ts`), long-press card (`infoCard.ts`),
+  stress scene (`stress.ts`).
+- `src/ui/`: level list (stand-in for the map until milestone 2), icons.
 - `src/platform/`: save (versioned, migrations, backup) and device (haptics,
   Capacitor Preferences, Reduce Motion).
-- `src/render/`: canvas drawing; `palette.ts` holds the colours.
-- `src/sim/` (from milestone 1): deterministic simulation, plain TS, no DOM.
+- `src/render/`: canvas drawing; `floorView.ts` (static layer cached, pieces
+  as sprites, 2x pixel cap), `pieces.ts` (shapes + colour-blind marks),
+  `palette.ts`.
 - `tests/`: Vitest; `e2e/`: Playwright at iPhone 15 size.
 - `ios/`: Capacitor 9 iOS project (Swift Package Manager). Portrait only,
   iPhone only, forced dark.
@@ -64,3 +76,11 @@ refuses); CI runs it. Never commit with failing tests.
   product on its output side.
 - Orders count matching pieces in any order; a wrong piece pauses the run with
   one sentence.
+- Beat = 400 ms, fast = 4x. Speed score = beat on which the order completes.
+- Colour-blind marks: magenta diamond, cyan bar, violet ring, raw none.
+- Placing a machine from the tray returns the tool to Rail. An Erase tool exists
+  for rails (machines can also be dragged off the floor).
+- Fuse outline is light, not yellow (yellow = act here); docks stay yellow as
+  in the mockup.
+- Rail tiles take the colour of the last piece that crossed them.
+- Save v2: per level layout grid, completed, best per goal and its layout.

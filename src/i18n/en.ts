@@ -30,6 +30,9 @@ export const en = {
     'tint-cyan': 'Tint',
     fuse: 'Fuse',
     erase: 'Erase',
+    source: 'Intake',
+    dock: 'Dock',
+    blocked: 'Occupied',
   } as Record<string, string>,
   partInfo: {
     rail: 'Moves a piece one tile each beat, the way you drew it.',

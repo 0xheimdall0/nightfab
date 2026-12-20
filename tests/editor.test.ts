@@ -32,6 +32,11 @@ describe('rail strokes', () => {
     );
   });
 
+  it('a stroke that starts off the floor or on a fixed tile begins at the first free tile', () => {
+    expect(grid(applyStroke(level, new Map(), cells([-1, 1], [0, 1], [1, 1])))).toBe('A> .. .. .. ## .. D1 | r> r> .. .. .. .. ..');
+    expect(grid(applyStroke(level, new Map(), cells([4, 0], [4, 1], [5, 1])))).toBe('A> .. .. .. ## .. D1 | .. .. .. .. r> r> ..');
+  });
+
   it('redirects existing rails it crosses, and keeps a machine kind', () => {
     let l: Layout = new Map([[1, { kind: 'tint-magenta', out: 'S' }]]);
     l = applyStroke(level, l, cells([1, 1], [1, 0], [2, 0]));

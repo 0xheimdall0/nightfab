@@ -18,6 +18,8 @@ export interface Ghost {
   y: number;
   /** Where it would land, or null if dropping removes it. */
   target: Cell | null;
+  /** How far above the pointer the machine floats, in tiles (0 for a mouse). */
+  lift: number;
 }
 
 export interface FloorScene {
@@ -504,7 +506,7 @@ export class FloorView {
       ctx.stroke();
     }
     // The machine floats above the finger so the finger never hides it.
-    const cell = { c: (g.x - this.ox) / t - 0.5, r: (g.y - this.oy) / t - 1.3 };
+    const cell = { c: (g.x - this.ox) / t - 0.5, r: (g.y - this.oy) / t - 0.5 - g.lift };
     this.drawMachine(ctx, g.part, cell, t * 0.1, g.target ? 0.9 : 0.45);
     if (!g.target) {
       const c = this.center(cell);

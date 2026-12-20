@@ -1,6 +1,6 @@
 {
   "name": "nightfab",
-  "version": "0.0.2",
+  "version": "0.1.0",
   "private": true,
   "description": "Nightfab: a cyberpunk factory puzzle game for iPhone",
   "type": "module",

@@ -55,13 +55,18 @@ type Gesture =
   | { kind: 'none' }
   | { kind: 'pending'; start: Cell; x: number; y: number; id: number; fromTray: PartKind | null }
   | { kind: 'stroke'; erase: boolean; base: Layout; tracker: StrokeTracker }
-  | { kind: 'move'; from: Cell | null; part: { kind: PartKind; out: 'N' | 'E' | 'S' | 'W' }; x: number; y: number };
+  | { kind: 'move'; from: Cell | null; part: { kind: PartKind; out: 'N' | 'E' | 'S' | 'W' }; x: number; y: number; lift: number };
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, className = '', html?: string): HTMLElementTagNameMap[K] {
   const node = document.createElement(tag);
   if (className) node.className = className;
   if (html !== undefined) node.innerHTML = html;
   return node;
+}
+
+/** Machines float above a finger so it never hides them; not above a mouse. */
+function liftFor(e: PointerEvent): number {
+  return e.pointerType === 'mouse' ? 0 : 1.3;
 }
 
 /** Pointer capture can fail (e.g. synthetic events); input still works without it. */
@@ -401,9 +406,9 @@ export function openBuildScreen(root: HTMLElement, level: LoadedLevel, ctx: Buil
     cancelLongPress();
     const part = history.current.get(cellKey(def, g.start));
     if (g.fromTray) {
-      gesture = { kind: 'move', from: null, part: { kind: g.fromTray, out: 'E' }, x: 0, y: 0 };
+      gesture = { kind: 'move', from: null, part: { kind: g.fromTray, out: 'E' }, x: 0, y: 0, lift: liftFor(e) };
     } else if (tool !== 'erase' && part && part.kind !== 'rail' && inside(def, g.start)) {
-      gesture = { kind: 'move', from: g.start, part: { ...part }, x: 0, y: 0 };
+      gesture = { kind: 'move', from: g.start, part: { ...part }, x: 0, y: 0, lift: liftFor(e) };
     } else {
       const tracker = new StrokeTracker();
       tracker.start(g.start);
@@ -422,12 +427,13 @@ export function openBuildScreen(root: HTMLElement, level: LoadedLevel, ctx: Buil
         if (path.length > before) haptics('snap');
         refresh();
       }
-      loupe = { x: p.x, y: p.y };
+      // A finger hides what it touches: show it magnified above. A mouse doesn't.
+      loupe = e.pointerType === 'mouse' ? null : { x: p.x, y: p.y };
     } else if (gesture.kind === 'move') {
       gesture.x = p.x;
       gesture.y = p.y;
       // The machine floats above the finger; it lands on the tile under its centre.
-      const f = view.toCell(p.x, p.y - view.tile * 1.3 + view.tile * 0.5);
+      const f = view.toCell(p.x, p.y - view.tile * gesture.lift);
       const target = { c: Math.floor(f.x), r: Math.floor(f.y) };
       const ok = inside(def, target) && canBuild(def, target);
       const prevTarget = ghostTarget;
@@ -565,7 +571,7 @@ export function openBuildScreen(root: HTMLElement, level: LoadedLevel, ctx: Buil
       progress: sim ? acc / BEAT_MS : 0,
       stroke: g.kind === 'stroke' ? g.tracker.path : [],
       strokeErase: g.kind === 'stroke' && g.erase,
-      ghost: g.kind === 'move' && (g.x || g.y) ? { part: g.part, x: g.x, y: g.y, target: ghostTarget } : null,
+      ghost: g.kind === 'move' && (g.x || g.y) ? { part: g.part, x: g.x, y: g.y, target: ghostTarget, lift: g.lift } : null,
       loupe: g.kind === 'stroke' ? loupe : null,
       highlight: [],
       reducedMotion,
