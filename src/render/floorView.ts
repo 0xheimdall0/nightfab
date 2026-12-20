@@ -1,0 +1,529 @@
+/**
+ * Draws the factory floor on a canvas: tiles, rails, machines, sources, docks
+ * and pieces, plus editing feedback (stroke, ghost machine, loupe).
+ * Pieces move smoothly between beats: the view remembers where each piece was
+ * on the previous beat and interpolates.
+ */
+
+import { DELTA, OPPOSITE } from '../sim/grid';
+import type { Sim, SlotKind } from '../sim/sim';
+import type { Cell, Color, Dir, Layout, LevelDef, Part, PieceSpec } from '../sim/types';
+import { palette } from './palette';
+import { COLOR_FILL, drawPiece } from './pieces';
+
+export interface Ghost {
+  part: Part;
+  /** Finger position in CSS pixels, relative to the canvas. */
+  x: number;
+  y: number;
+  /** Where it would land, or null if dropping removes it. */
+  target: Cell | null;
+}
+
+export interface FloorScene {
+  level: LevelDef;
+  layout: Layout;
+  sim: Sim | null;
+  /** 0..1, how far we are between the previous beat and the current one. */
+  progress: number;
+  stroke: readonly Cell[];
+  strokeErase: boolean;
+  ghost: Ghost | null;
+  /** Finger position (CSS px) while dragging, for the loupe. */
+  loupe: { x: number; y: number } | null;
+  /** Cells to point out (hints, tutorials). */
+  highlight: readonly Cell[];
+  reducedMotion: boolean;
+  time: number;
+}
+
+interface Track {
+  spec: PieceSpec;
+  from: { x: number; y: number };
+  to: { x: number; y: number };
+  appear: boolean;
+  leave: boolean;
+}
+
+const SLOT_OFFSET: Record<SlotKind, { x: number; y: number }> = {
+  main: { x: 0, y: 0 },
+  core: { x: -0.2, y: -0.2 },
+  shell: { x: 0.2, y: 0.2 },
+};
+
+export class FloorView {
+  private ctx: CanvasRenderingContext2D;
+  private buffer = document.createElement('canvas');
+  private bctx: CanvasRenderingContext2D;
+  tile = 40;
+  ox = 0;
+  oy = 0;
+  private cssW = 0;
+  private cssH = 0;
+  private dpr = 1;
+  private tracks = new Map<number, Track>();
+  private railColor = new Map<number, Color>();
+
+  constructor(
+    private readonly canvas: HTMLCanvasElement,
+    private readonly cols: number,
+    private readonly rows: number,
+  ) {
+    this.ctx = canvas.getContext('2d')!;
+    this.bctx = this.buffer.getContext('2d')!;
+  }
+
+  /** Fits the floor to the canvas size. Call when the canvas element resizes. */
+  resize(): void {
+    const rect = this.canvas.getBoundingClientRect();
+    this.dpr = Math.min(window.devicePixelRatio || 1, 3);
+    this.cssW = rect.width;
+    this.cssH = rect.height;
+    for (const c of [this.canvas, this.buffer]) {
+      c.width = Math.max(1, Math.round(rect.width * this.dpr));
+      c.height = Math.max(1, Math.round(rect.height * this.dpr));
+    }
+    this.tile = Math.floor(Math.min(rect.width / this.cols, rect.height / this.rows));
+    this.ox = Math.round((rect.width - this.tile * this.cols) / 2);
+    this.oy = Math.round((rect.height - this.tile * this.rows) / 2);
+  }
+
+  /** Converts a CSS-pixel point on the canvas to fractional cell coordinates. */
+  toCell(x: number, y: number): { x: number; y: number } {
+    return { x: (x - this.ox) / this.tile, y: (y - this.oy) / this.tile };
+  }
+
+  /** Clears remembered piece positions and rail colours (new run). */
+  resetPieces(): void {
+    this.tracks.clear();
+    this.railColor.clear();
+  }
+
+  /** Call right after sim.step(): remembers where every piece came from. */
+  onBeat(sim: Sim): void {
+    const next = new Map<number, Track>();
+    for (const p of sim.pieces()) {
+      const to = { x: p.at.c + 0.5 + SLOT_OFFSET[p.slot].x, y: p.at.r + 0.5 + SLOT_OFFSET[p.slot].y };
+      const old = this.tracks.get(p.piece.id);
+      next.set(p.piece.id, {
+        spec: structuredClone(p.piece.spec),
+        from: old ? old.to : to,
+        to,
+        appear: !old,
+        leave: false,
+      });
+      if (p.slot === 'main') {
+        const s = p.piece.spec;
+        this.railColor.set(sim.index(p.at), s.kind === 'product' ? s.shell : s.color);
+      }
+    }
+    for (const d of sim.departures) {
+      const old = this.tracks.get(d.piece.id);
+      if (!old || next.has(d.piece.id)) continue;
+      next.set(d.piece.id, { spec: old.spec, from: old.to, to: { x: d.at.c + 0.5, y: d.at.r + 0.5 }, appear: false, leave: true });
+    }
+    this.tracks = next;
+  }
+
+  draw(scene: FloorScene): void {
+    const ctx = this.bctx;
+    ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    ctx.clearRect(0, 0, this.cssW, this.cssH);
+    this.drawTiles(ctx, scene);
+    this.drawRails(ctx, scene);
+    this.drawStatics(ctx, scene);
+    this.drawMachines(ctx, scene);
+    this.drawFeedback(ctx, scene);
+    this.drawPieces(ctx, scene);
+    this.drawGhost(ctx, scene);
+
+    const out = this.ctx;
+    out.setTransform(1, 0, 0, 1, 0, 0);
+    out.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    out.drawImage(this.buffer, 0, 0);
+    if (scene.loupe) this.drawLoupe(scene.loupe);
+  }
+
+  // ---- geometry helpers ----
+
+  private px(c: number): number {
+    return this.ox + c * this.tile;
+  }
+
+  private py(r: number): number {
+    return this.oy + r * this.tile;
+  }
+
+  private chamfer(ctx: CanvasRenderingContext2D, cell: Cell, inset: number, cut: number): void {
+    const t = this.tile;
+    const x = this.px(cell.c) + inset;
+    const y = this.py(cell.r) + inset;
+    const w = t - inset * 2;
+    const c = cut;
+    ctx.beginPath();
+    ctx.moveTo(x + c, y);
+    ctx.lineTo(x + w - c, y);
+    ctx.lineTo(x + w, y + c);
+    ctx.lineTo(x + w, y + w - c);
+    ctx.lineTo(x + w - c, y + w);
+    ctx.lineTo(x + c, y + w);
+    ctx.lineTo(x, y + w - c);
+    ctx.lineTo(x, y + c);
+    ctx.closePath();
+  }
+
+  private edgePoint(cell: Cell, dir: Dir): { x: number; y: number } {
+    const t = this.tile;
+    return { x: this.px(cell.c) + t / 2 + (DELTA[dir].dc * t) / 2, y: this.py(cell.r) + t / 2 + (DELTA[dir].dr * t) / 2 };
+  }
+
+  private center(cell: Cell): { x: number; y: number } {
+    return { x: this.px(cell.c) + this.tile / 2, y: this.py(cell.r) + this.tile / 2 };
+  }
+
+  // ---- layers ----
+
+  private drawTiles(ctx: CanvasRenderingContext2D, scene: FloorScene): void {
+    const t = this.tile;
+    const gap = Math.max(2, t * 0.05);
+    ctx.lineWidth = 1;
+    for (let r = 0; r < this.rows; r++) {
+      for (let c = 0; c < this.cols; c++) {
+        this.chamfer(ctx, { c, r }, gap / 2, t * 0.12);
+        ctx.fillStyle = palette.tile;
+        ctx.fill();
+        ctx.strokeStyle = palette.tileEdge;
+        ctx.stroke();
+      }
+    }
+    // Blocked tiles: dark server racks.
+    for (const b of scene.level.blocked) {
+      this.chamfer(ctx, b, gap / 2, t * 0.12);
+      ctx.fillStyle = '#0A0F14';
+      ctx.fill();
+      ctx.strokeStyle = '#1F2E39';
+      ctx.stroke();
+      const x = this.px(b.c);
+      const y = this.py(b.r);
+      for (let i = 0; i < 3; i++) {
+        const sy = y + t * (0.24 + i * 0.2);
+        ctx.fillStyle = '#16222B';
+        ctx.fillRect(x + t * 0.2, sy, t * 0.6, t * 0.12);
+        ctx.fillStyle = i === 1 ? '#3A5262' : '#273947';
+        ctx.fillRect(x + t * 0.68, sy + t * 0.035, t * 0.05, t * 0.05);
+      }
+    }
+  }
+
+  /** Which sides of a cell receive pieces (a part, source pointing into it). */
+  private feeders(scene: FloorScene, cell: Cell): Dir[] {
+    const sides: Dir[] = [];
+    for (const side of ['N', 'E', 'S', 'W'] as const) {
+      const n = { c: cell.c + DELTA[side].dc, r: cell.r + DELTA[side].dr };
+      if (n.c < 0 || n.r < 0 || n.c >= this.cols || n.r >= this.rows) continue;
+      const into = OPPOSITE[side];
+      const part = scene.layout.get(n.r * this.cols + n.c);
+      const src = scene.level.sources.find((s) => s.at.c === n.c && s.at.r === n.r);
+      if ((part && part.out === into) || (src && src.out === into)) sides.push(side);
+    }
+    return sides;
+  }
+
+  private drawRails(ctx: CanvasRenderingContext2D, scene: FloorScene): void {
+    const t = this.tile;
+    type Seg = { cell: Cell; side: Dir; color: string };
+    const segs: Seg[] = [];
+    const colorFor = (idx: number): string => {
+      const col = this.railColor.get(idx);
+      if (!col) return palette.line;
+      return col === 'raw' ? '#4B6373' : COLOR_FILL[col];
+    };
+    for (const [idx, part] of scene.layout) {
+      const cell = { c: idx % this.cols, r: Math.floor(idx / this.cols) };
+      const color = colorFor(idx);
+      segs.push({ cell, side: part.out, color });
+      const feeds = this.feeders(scene, cell).filter((s) => s !== part.out);
+      for (const side of feeds) segs.push({ cell, side, color });
+      if (feeds.length === 0 && part.kind === 'rail') segs.push({ cell, side: OPPOSITE[part.out], color });
+    }
+    for (const s of scene.level.sources) segs.push({ cell: s.at, side: s.out, color: palette.line });
+    for (const d of scene.level.docks) for (const side of this.feeders(scene, d.at)) segs.push({ cell: d.at, side, color: palette.line });
+
+    const band = t * 0.4;
+    const inner = t * 0.28;
+    ctx.lineCap = 'butt';
+    for (const pass of ['outer', 'inner'] as const) {
+      for (const s of segs) {
+        const c = this.center(s.cell);
+        const e = this.edgePoint(s.cell, s.side);
+        ctx.beginPath();
+        ctx.moveTo(c.x, c.y);
+        ctx.lineTo(e.x, e.y);
+        ctx.lineWidth = pass === 'outer' ? band : inner;
+        ctx.strokeStyle = pass === 'outer' ? s.color : palette.rail;
+        ctx.globalAlpha = pass === 'outer' && s.color !== palette.line ? 0.55 : 1;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(c.x, c.y, (pass === 'outer' ? band : inner) / 2, 0, Math.PI * 2);
+        ctx.fillStyle = pass === 'outer' ? s.color : palette.rail;
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    // Direction chevrons on rails.
+    ctx.lineWidth = Math.max(1.5, t * 0.045);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    for (const [idx, part] of scene.layout) {
+      if (part.kind !== 'rail') continue;
+      const cell = { c: idx % this.cols, r: Math.floor(idx / this.cols) };
+      const c = this.center(cell);
+      const d = DELTA[part.out];
+      const s = t * 0.08;
+      ctx.strokeStyle = '#4E6878';
+      ctx.beginPath();
+      ctx.moveTo(c.x - d.dc * s - d.dr * s * 1.3, c.y - d.dr * s - d.dc * s * 1.3);
+      ctx.lineTo(c.x + d.dc * s, c.y + d.dr * s);
+      ctx.lineTo(c.x - d.dc * s + d.dr * s * 1.3, c.y - d.dr * s + d.dc * s * 1.3);
+      ctx.stroke();
+    }
+  }
+
+  private notch(ctx: CanvasRenderingContext2D, cell: Cell, dir: Dir, color: string, inset: number): void {
+    const t = this.tile;
+    const c = this.center(cell);
+    const d = DELTA[dir];
+    const tipX = c.x + d.dc * (t / 2 - inset + t * 0.02);
+    const tipY = c.y + d.dr * (t / 2 - inset + t * 0.02);
+    const back = t * 0.1;
+    const wide = t * 0.1;
+    ctx.beginPath();
+    ctx.moveTo(tipX, tipY);
+    ctx.lineTo(tipX - d.dc * back - d.dr * wide, tipY - d.dr * back - d.dc * wide);
+    ctx.lineTo(tipX - d.dc * back + d.dr * wide, tipY - d.dr * back + d.dc * wide);
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
+
+  private drawStatics(ctx: CanvasRenderingContext2D, scene: FloorScene): void {
+    const t = this.tile;
+    const inset = t * 0.08;
+    for (const s of scene.level.sources) {
+      this.chamfer(ctx, s.at, inset, t * 0.16);
+      ctx.fillStyle = palette.panel;
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#B8CCD4';
+      ctx.stroke();
+      const c = this.center(s.at);
+      drawPiece(ctx, s.piece, c.x, c.y, t, { alpha: 0.9, scale: 0.85 });
+      this.notch(ctx, s.at, s.out, '#B8CCD4', inset);
+    }
+    scene.level.docks.forEach((d, i) => {
+      this.chamfer(ctx, d.at, inset, t * 0.16);
+      ctx.fillStyle = palette.yellow;
+      ctx.fill();
+      const c = this.center(d.at);
+      ctx.strokeStyle = palette.background;
+      ctx.lineWidth = Math.max(2.5, t * 0.07);
+      ctx.lineCap = 'square';
+      ctx.lineJoin = 'miter';
+      for (const off of [-0.1, 0.06]) {
+        ctx.beginPath();
+        ctx.moveTo(c.x - t * 0.16, c.y + t * off - t * 0.04);
+        ctx.lineTo(c.x, c.y + t * off + t * 0.08);
+        ctx.lineTo(c.x + t * 0.16, c.y + t * off - t * 0.04);
+        ctx.stroke();
+      }
+      void i;
+    });
+  }
+
+  private drawMachines(ctx: CanvasRenderingContext2D, scene: FloorScene): void {
+    const t = this.tile;
+    const inset = t * 0.1;
+    for (const [idx, part] of scene.layout) {
+      if (part.kind === 'rail') continue;
+      const cell = { c: idx % this.cols, r: Math.floor(idx / this.cols) };
+      this.drawMachine(ctx, part, cell, inset);
+    }
+    void t;
+  }
+
+  private drawMachine(ctx: CanvasRenderingContext2D, part: Part, cell: Cell, inset: number, alpha = 1): void {
+    const t = this.tile;
+    const color = part.kind === 'tint-magenta' ? palette.magenta : part.kind === 'tint-cyan' ? palette.cyan : palette.text;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    this.chamfer(ctx, cell, inset, t * 0.15);
+    ctx.fillStyle = palette.panel;
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = color;
+    ctx.stroke();
+    const c = this.center(cell);
+    ctx.fillStyle = color;
+    ctx.strokeStyle = color;
+    if (part.kind === 'fuse') {
+      const h = t * 0.15;
+      ctx.lineWidth = Math.max(2, t * 0.06);
+      ctx.strokeRect(c.x - h, c.y - h, h * 2, h * 2);
+      ctx.beginPath();
+      ctx.arc(c.x, c.y, t * 0.055, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      drawDrop(ctx, c.x, c.y, t * 0.17);
+    }
+    this.notch(ctx, cell, part.out, color, inset);
+    ctx.restore();
+  }
+
+  private drawFeedback(ctx: CanvasRenderingContext2D, scene: FloorScene): void {
+    const t = this.tile;
+    const pulse = scene.reducedMotion ? 1 : 0.65 + 0.35 * Math.sin(scene.time / 180);
+    // Stroke under the finger: yellow, because this is where you act.
+    if (scene.stroke.length > 0) {
+      for (const cell of scene.stroke) {
+        if (cell.c < 0 || cell.r < 0 || cell.c >= this.cols || cell.r >= this.rows) continue;
+        this.chamfer(ctx, cell, 1, t * 0.12);
+        ctx.fillStyle = scene.strokeErase ? 'rgba(234,246,248,0.10)' : 'rgba(230,255,59,0.10)';
+        ctx.fill();
+      }
+      const last = scene.stroke[scene.stroke.length - 1]!;
+      this.chamfer(ctx, last, 1, t * 0.12);
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = scene.strokeErase ? palette.text : palette.yellow;
+      ctx.stroke();
+    }
+    for (const cell of scene.highlight) {
+      this.chamfer(ctx, cell, 1, t * 0.12);
+      ctx.lineWidth = 2;
+      ctx.globalAlpha = pulse;
+      ctx.strokeStyle = palette.yellow;
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+    const sim = scene.sim;
+    if (!sim) return;
+    // Jams and wrong pieces: light the one tile that causes them.
+    const alarms = [...sim.jams()];
+    if (sim.wrong) alarms.push(sim.wrong.at);
+    for (const cell of alarms) {
+      this.chamfer(ctx, cell, 0, t * 0.13);
+      ctx.lineWidth = 3;
+      ctx.setLineDash([t * 0.12, t * 0.08]);
+      ctx.globalAlpha = pulse;
+      ctx.strokeStyle = palette.yellow;
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  private drawPieces(ctx: CanvasRenderingContext2D, scene: FloorScene): void {
+    if (!scene.sim) return;
+    const t = this.tile;
+    const p = Math.min(1, Math.max(0, scene.progress));
+    for (const track of this.tracks.values()) {
+      const x = this.ox + (track.from.x + (track.to.x - track.from.x) * p) * t;
+      const y = this.oy + (track.from.y + (track.to.y - track.from.y) * p) * t;
+      let alpha = 1;
+      let scale = 1;
+      if (track.appear) scale = scene.reducedMotion ? 1 : 0.4 + 0.6 * p;
+      if (track.leave) {
+        alpha = 1 - p;
+        scale = 1 - 0.3 * p;
+      }
+      drawPiece(ctx, track.spec, x, y, t, { glow: !scene.reducedMotion, alpha, scale });
+    }
+  }
+
+  private drawGhost(ctx: CanvasRenderingContext2D, scene: FloorScene): void {
+    const g = scene.ghost;
+    if (!g) return;
+    const t = this.tile;
+    if (g.target) {
+      this.chamfer(ctx, g.target, 1, t * 0.12);
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = palette.yellow;
+      ctx.stroke();
+    }
+    // The machine floats above the finger so the finger never hides it.
+    const cell = { c: (g.x - this.ox) / t - 0.5, r: (g.y - this.oy) / t - 1.3 };
+    this.drawMachine(ctx, g.part, cell, t * 0.1, g.target ? 0.9 : 0.45);
+    if (!g.target) {
+      const c = this.center(cell);
+      ctx.strokeStyle = palette.text;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(c.x - t * 0.14, c.y - t * 0.14);
+      ctx.lineTo(c.x + t * 0.14, c.y + t * 0.14);
+      ctx.moveTo(c.x + t * 0.14, c.y - t * 0.14);
+      ctx.lineTo(c.x - t * 0.14, c.y + t * 0.14);
+      ctx.stroke();
+    }
+  }
+
+  /** A magnified view of what is under the finger, shown above it. */
+  private drawLoupe(at: { x: number; y: number }): void {
+    const ctx = this.ctx;
+    const t = this.tile;
+    const r = t * 1.15;
+    const zoom = 1.5;
+    let cx = at.x;
+    let cy = at.y - t * 1.9;
+    if (cy - r < 4) {
+      cy = at.y;
+      cx = at.x + (at.x < this.cssW / 2 ? t * 2.1 : -t * 2.1);
+    }
+    ctx.save();
+    ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fillStyle = palette.background;
+    ctx.fill();
+    ctx.clip();
+    const srcR = r / zoom;
+    ctx.drawImage(
+      this.buffer,
+      (at.x - srcR) * this.dpr,
+      (at.y - srcR) * this.dpr,
+      srcR * 2 * this.dpr,
+      srcR * 2 * this.dpr,
+      cx - r,
+      cy - r,
+      r * 2,
+      r * 2,
+    );
+    // Cross-hair on the exact finger point.
+    ctx.strokeStyle = 'rgba(234,246,248,0.5)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(cx - 5, cy);
+    ctx.lineTo(cx + 5, cy);
+    ctx.moveTo(cx, cy - 5);
+    ctx.lineTo(cx, cy + 5);
+    ctx.stroke();
+    ctx.restore();
+    ctx.save();
+    ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = palette.yellow;
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+export function drawDrop(ctx: CanvasRenderingContext2D, x: number, y: number, s: number): void {
+  ctx.beginPath();
+  ctx.moveTo(x, y - s * 1.15);
+  ctx.bezierCurveTo(x + s * 0.35, y - s * 0.55, x + s * 0.95, y - s * 0.05, x + s * 0.95, y + s * 0.35);
+  ctx.arc(x, y + s * 0.35, s * 0.95, 0, Math.PI, false);
+  ctx.bezierCurveTo(x - s * 0.95, y - s * 0.05, x - s * 0.35, y - s * 0.55, x, y - s * 1.15);
+  ctx.closePath();
+  ctx.fill();
+}

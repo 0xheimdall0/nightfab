@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BACKUP_KEY, SAVE_KEY, SaveStore, defaultSave, migrate, type KeyValueStore } from '../src/platform/save';
+import { BACKUP_KEY, SAVE_KEY, SaveStore, defaultSave, migrate, recordResult, type KeyValueStore } from '../src/platform/save';
 
 function memoryStore(initial: Record<string, string> = {}): KeyValueStore & { data: Record<string, string> } {
   const data = { ...initial };
@@ -14,20 +14,30 @@ function memoryStore(initial: Record<string, string> = {}): KeyValueStore & { da
   };
 }
 
+const grid = ['A> r> D1'];
+
 describe('migrate', () => {
-  it('accepts a current save', () => {
-    expect(migrate({ version: 1, counter: 4 })).toEqual({ version: 1, counter: 4 });
+  it('accepts a current save and keeps readable level entries', () => {
+    const save = { ...defaultSave(), levels: { 'd9-01': { layout: grid, completed: true, best: { speed: 3, cost: 2, space: 1 }, bestLayouts: {} } } };
+    expect(migrate(save)?.levels['d9-01']?.best).toEqual({ speed: 3, cost: 2, space: 1 });
   });
 
-  it('upgrades the unversioned prototype format', () => {
-    expect(migrate({ count: 7 })).toEqual({ version: 1, counter: 7 });
+  it('upgrades milestone 0 saves (version 1) and the unversioned prototype', () => {
+    expect(migrate({ version: 1, counter: 4 })).toEqual(defaultSave());
+    expect(migrate({ count: 7 })).toEqual(defaultSave());
+  });
+
+  it('drops a damaged level entry but keeps the rest', () => {
+    const save = { ...defaultSave(), levels: { good: { layout: grid, completed: true, best: null, bestLayouts: {} }, bad: { layout: 5 } } };
+    const out = migrate(save);
+    expect(Object.keys(out?.levels ?? {})).toEqual(['good']);
   });
 
   it('rejects garbage and saves from the future', () => {
     expect(migrate(null)).toBeNull();
     expect(migrate([1, 2])).toBeNull();
     expect(migrate({ version: 1, counter: -3 })).toBeNull();
-    expect(migrate({ version: 99, counter: 1 })).toBeNull();
+    expect(migrate({ version: 99 })).toBeNull();
   });
 });
 
@@ -37,28 +47,45 @@ describe('SaveStore', () => {
   });
 
   it('round-trips a save', async () => {
-    const kv = memoryStore();
-    const store = new SaveStore(kv);
-    await store.write({ version: 1, counter: 12 });
-    expect(await store.load()).toEqual({ version: 1, counter: 12 });
+    const store = new SaveStore(memoryStore());
+    const save = defaultSave();
+    save.lastLevel = 'd9-02';
+    await store.write(save);
+    expect((await store.load()).lastLevel).toBe('d9-02');
   });
 
-  it('keeps the previous save as a backup', async () => {
+  it('keeps the previous save as a backup and falls back to it', async () => {
     const kv = memoryStore();
     const store = new SaveStore(kv);
-    await store.write({ version: 1, counter: 1 });
-    await store.write({ version: 1, counter: 2 });
-    expect(JSON.parse(kv.data[BACKUP_KEY] ?? 'null')).toEqual({ version: 1, counter: 1 });
-  });
-
-  it('falls back to the backup when the main save is corrupt', async () => {
-    const kv = memoryStore({ [SAVE_KEY]: '{broken', [BACKUP_KEY]: JSON.stringify({ version: 1, counter: 5 }) });
-    expect(await new SaveStore(kv).load()).toEqual({ version: 1, counter: 5 });
+    const a = defaultSave();
+    a.lastLevel = 'a';
+    await store.write(a);
+    const b = defaultSave();
+    b.lastLevel = 'b';
+    await store.write(b);
+    expect(JSON.parse(kv.data[BACKUP_KEY] ?? 'null').lastLevel).toBe('a');
+    kv.data[SAVE_KEY] = '{broken';
+    expect((await store.load()).lastLevel).toBe('a');
   });
 
   it('never overwrites a good backup with a corrupt main save', async () => {
-    const kv = memoryStore({ [SAVE_KEY]: '{broken', [BACKUP_KEY]: JSON.stringify({ version: 1, counter: 5 }) });
-    await new SaveStore(kv).write({ version: 1, counter: 6 });
-    expect(JSON.parse(kv.data[BACKUP_KEY] ?? 'null')).toEqual({ version: 1, counter: 5 });
+    const good = JSON.stringify({ ...defaultSave(), lastLevel: 'good' });
+    const kv = memoryStore({ [SAVE_KEY]: '{broken', [BACKUP_KEY]: good });
+    await new SaveStore(kv).write(defaultSave());
+    expect(kv.data[BACKUP_KEY]).toBe(good);
+  });
+});
+
+describe('recordResult', () => {
+  it('remembers the best value and layout per goal, from different factories', () => {
+    const save = defaultSave();
+    const first = recordResult(save, 'l', ['fast'], { speed: 10, cost: 50, space: 9 });
+    expect(first).toEqual({ firstClear: true, improved: ['speed', 'cost', 'space'] });
+    const second = recordResult(save, 'l', ['cheap'], { speed: 14, cost: 30, space: 9 });
+    expect(second).toEqual({ firstClear: false, improved: ['cost'] });
+    expect(save.levels['l']?.best).toEqual({ speed: 10, cost: 30, space: 9 });
+    expect(save.levels['l']?.bestLayouts).toEqual({ speed: ['fast'], cost: ['cheap'], space: ['fast'] });
+    // Running the same solution again improves nothing.
+    expect(recordResult(save, 'l', ['fast'], { speed: 10, cost: 50, space: 9 }).improved).toEqual([]);
   });
 });
