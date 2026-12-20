@@ -1,0 +1,26 @@
+{
+  "name": "Nightfab",
+  "subtitle": "Light the city back up.",
+  "description": "Builds of Nightfab, a factory puzzle game.",
+  "iconURL": "https://raw.githubusercontent.com/0xheimdall0/nightfab/main/assets/icon-1024.png",
+  "website": "https://github.com/0xheimdall0/nightfab",
+  "tintColor": "#E6FF3B",
+  "apps": [
+    {
+      "name": "Nightfab",
+      "bundleIdentifier": "dev.heimdall.nightfab",
+      "developerName": "Heimdall",
+      "subtitle": "Light the city back up.",
+      "localizedDescription": "Build small factories, fill strange orders, light up a dark city.",
+      "iconURL": "https://raw.githubusercontent.com/0xheimdall0/nightfab/main/assets/icon-1024.png",
+      "tintColor": "#E6FF3B",
+      "category": "games",
+      "versions": [],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {}
+      }
+    }
+  ],
+  "news": []
+}

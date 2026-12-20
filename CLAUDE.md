@@ -1,0 +1,59 @@
+# Nightfab
+
+Cyberpunk factory puzzle game for iPhone (portrait), also playable in a desktop
+browser. The full brief lives with the user; key rules are summarised under
+"Decisions" below. Current state: `docs/PROGRESS.md`.
+
+## Commands
+
+| What | Command |
+|---|---|
+| Dev server (desktop browser) | `npm run dev` |
+| Typecheck | `npm run typecheck` |
+| Unit tests (Vitest) | `npm test` |
+| Browser tests at iPhone size (Playwright WebKit) | `npm run e2e` (first time: `npx playwright install webkit`) |
+| Production web build | `npm run build` |
+| Screenshots at iPhone size + render app icon | `npm run preview -- --host 127.0.0.1` then `node scripts/shots.mjs` |
+| Release | bump `version` in package.json, commit, `git tag vX.Y.Z`, `git push --follow-tags` |
+
+`npx cap sync ios` only works fully on macOS (it creates symlinks that Windows
+refuses); CI runs it. Never commit with failing tests.
+
+## Structure
+
+- `src/main.ts`: entry point; `src/i18n/en.ts`: **all** interface text.
+- `src/platform/`: save (versioned, migrations, backup) and device (haptics,
+  Capacitor Preferences, Reduce Motion).
+- `src/render/`: canvas drawing; `palette.ts` holds the colours.
+- `src/sim/` (from milestone 1): deterministic simulation, plain TS, no DOM.
+- `tests/`: Vitest; `e2e/`: Playwright at iPhone 15 size.
+- `ios/`: Capacitor 9 iOS project (Swift Package Manager). Portrait only,
+  iPhone only, forced dark.
+- `assets/icon.svg` → `assets/icon-1024.png` (rendered by `scripts/shots.mjs`,
+  copied into `ios/App/App/Assets.xcassets/AppIcon.appiconset/`).
+- `altstore/source.json`: SideStore/AltStore source, updated by CI on release
+  through `scripts/update-source.mjs`.
+- `.github/workflows/ios.yml`: tests, then unsigned IPA on the `xcode-27`
+  runner, then GitHub Release and source update (tags only).
+
+## Decisions
+
+- Stack: Vite 8, TypeScript 7 (strict), Capacitor 9 (needs Xcode 27, iOS 16+),
+  Canvas 2D (no PixiJS unless measurements require it).
+- Bundle id `dev.heimdall.nightfab` forever. Build number = GitHub run number;
+  version = package.json version, must match the tag.
+- Repo is public: no Apple ID, certificate, token or personal data. Commits use
+  the GitHub noreply email.
+- Save: Capacitor Preferences (UserDefaults on iOS), key `nightfab.save`,
+  previous good save in `nightfab.save.backup`, `version` field + migrations.
+- Font: Chakra Petch (OFL), latin subset bundled in `src/assets/fonts/`.
+- Colours: yellow `#E6FF3B` only where the player can act; cyan and magenta
+  mostly for pieces. No text under 13 px, touch targets ≥ 44 px.
+- Controls: tap a placed machine rotates it; drag it off the floor removes it;
+  long-press anywhere shows what it does.
+- Mockup "Daily" tab → "Contracts", visible but locked until district 1 is done.
+- Result screen: dark panel, beaten goals cyan, missed goals grey, "Next
+  factory" the only yellow button.
+- Speed is one live beat counter; perf measured with a 100+ piece stress scene
+  (the 7×8 floor holds at most 56).
+- Story secrets go only in `docs/SPOILERS.md`; never describe them to the user.

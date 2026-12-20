@@ -1,0 +1,134 @@
+# Builds an UNSIGNED Nightfab.ipa. SideStore signs it on the phone with the
+# player's own free Apple ID. No certificate, token or Apple ID belongs here.
+#
+# - Push a tag "vX.Y.Z" (matching package.json) to build, publish a GitHub
+#   Release and update altstore/source.json.
+# - Or start it by hand from the Actions tab: it builds and keeps the IPA as a
+#   workflow artifact, without publishing anything.
+name: iOS build
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-build
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npx playwright install --with-deps webkit
+      - run: npm run e2e
+        env:
+          CI: 'true'
+
+  ios:
+    needs: test
+    runs-on: xcode-27
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      build: ${{ steps.version.outputs.build }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Work out version and build number
+        id: version
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          if [[ "$GITHUB_REF_TYPE" == "tag" && "$GITHUB_REF_NAME" != "v$VERSION" ]]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match package.json version $VERSION"
+            exit 1
+          fi
+          # run_number only ever grows, so every build has a higher build number.
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "build=$GITHUB_RUN_NUMBER" >> "$GITHUB_OUTPUT"
+
+      - run: npm ci
+      - name: Build web code
+        run: npm run build
+        env:
+          BUILD_NUMBER: ${{ steps.version.outputs.build }}
+      - run: npx cap sync ios
+
+      - name: Build for iPhone without code signing
+        working-directory: ios/App
+        run: |
+          xcodebuild -version
+          xcodebuild \
+            -project App.xcodeproj \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/derived" \
+            MARKETING_VERSION=${{ steps.version.outputs.version }} \
+            CURRENT_PROJECT_VERSION=${{ steps.version.outputs.build }} \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Package Nightfab.ipa
+        run: |
+          APP="$RUNNER_TEMP/derived/Build/Products/Release-iphoneos/App.app"
+          test -d "$APP"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' -c 'Print :CFBundleShortVersionString' -c 'Print :CFBundleVersion' "$APP/Info.plist"
+          mkdir -p "$RUNNER_TEMP/ipa/Payload"
+          cp -R "$APP" "$RUNNER_TEMP/ipa/Payload/"
+          (cd "$RUNNER_TEMP/ipa" && zip -qry "$GITHUB_WORKSPACE/Nightfab.ipa" Payload)
+          ls -l Nightfab.ipa
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Nightfab-${{ steps.version.outputs.version }}-${{ steps.version.outputs.build }}
+          path: Nightfab.ipa
+          if-no-files-found: error
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: ios
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/download-artifact@v8
+        with:
+          name: Nightfab-${{ needs.ios.outputs.version }}-${{ needs.ios.outputs.build }}
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" Nightfab.ipa \
+            --title "Nightfab ${{ needs.ios.outputs.version }} (build ${{ needs.ios.outputs.build }})" \
+            --notes "Unsigned build for SideStore. See docs/INSTALL.md."
+      - name: Update the SideStore source
+        run: |
+          SIZE=$(stat -c %s Nightfab.ipa)
+          URL="https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/Nightfab.ipa"
+          node scripts/update-source.mjs "${{ needs.ios.outputs.version }}" "${{ needs.ios.outputs.build }}" "$SIZE" "$URL"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add altstore/source.json
+          git commit -m "Source: Nightfab ${{ needs.ios.outputs.version }} (build ${{ needs.ios.outputs.build }})"
+          git push origin HEAD:main

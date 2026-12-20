@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <rect width="1024" height="1024" fill="#080B10"/>
+  <!-- floor tiles -->
+  <g fill="#0D141B" stroke="#1A2731" stroke-width="6">
+    <path d="M150 120h200l30 30v200l-30 30h-200l-30-30v-200z"/>
+    <path d="M674 120h200l30 30v200l-30 30h-200l-30-30v-200z"/>
+    <path d="M150 644h200l30 30v200l-30 30h-200l-30-30v-200z"/>
+  </g>
+  <!-- rail -->
+  <path d="M250 250 V774 H774 V250" fill="none" stroke="#2A3D4A" stroke-width="120" stroke-linejoin="round"/>
+  <path d="M250 250 V774 H774 V250" fill="none" stroke="#0F1820" stroke-width="96" stroke-linejoin="round"/>
+  <path d="M250 250 V774 H774 V250" fill="none" stroke="#2A3D4A" stroke-width="8" stroke-dasharray="30 40"/>
+  <!-- dock: acid yellow chamfered tile -->
+  <path d="M644 120h230l30 30v230l-30 30h-230l-30-30v-230z" fill="#E6FF3B"/>
+  <path d="M704 215l70 60 70-60M704 290l70 60 70-60" fill="none" stroke="#080B10" stroke-width="34" stroke-linecap="square"/>
+  <!-- piece -->
+  <circle cx="512" cy="774" r="92" fill="#FF2F86"/>
+  <circle cx="512" cy="774" r="140" fill="none" stroke="#FF2F86" stroke-opacity="0.25" stroke-width="20"/>
+  <path d="M512 734l40 40-40 40-40-40z" fill="#EAF6F8"/>
+</svg>

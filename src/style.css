@@ -1,0 +1,167 @@
+@font-face {
+  font-family: 'Chakra Petch';
+  font-weight: 400;
+  font-display: block;
+  src: url('./assets/fonts/chakra-petch-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Chakra Petch';
+  font-weight: 600;
+  font-display: block;
+  src: url('./assets/fonts/chakra-petch-latin-600-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Chakra Petch';
+  font-weight: 700;
+  font-display: block;
+  src: url('./assets/fonts/chakra-petch-latin-700-normal.woff2') format('woff2');
+}
+
+:root {
+  --bg: #080b10;
+  --panel: #111a22;
+  --line: #2a3d4a;
+  --text: #eaf6f8;
+  --text-dim: #9db6c0;
+  --yellow: #e6ff3b;
+  --cyan: #2fe3ff;
+  --magenta: #ff2f86;
+  --chamfer: 12px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+html,
+body {
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Chakra Petch', system-ui, sans-serif;
+  font-size: 16px;
+  overscroll-behavior: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+#app {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: calc(var(--safe-top) + 20px) calc(var(--safe-right) + 20px) calc(var(--safe-bottom) + 20px)
+    calc(var(--safe-left) + 20px);
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.title {
+  font-size: 40px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+
+.subtitle {
+  margin-top: 6px;
+  color: var(--text-dim);
+  font-size: 15px;
+}
+
+.demo {
+  width: 100%;
+  aspect-ratio: 7 / 3;
+  display: block;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  clip-path: polygon(
+    var(--chamfer) 0,
+    calc(100% - var(--chamfer)) 0,
+    100% var(--chamfer),
+    100% calc(100% - var(--chamfer)),
+    calc(100% - var(--chamfer)) 100%,
+    var(--chamfer) 100%,
+    0 calc(100% - var(--chamfer)),
+    0 var(--chamfer)
+  );
+  padding: 16px 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.panel .label {
+  color: var(--text-dim);
+  font-size: 15px;
+}
+
+.panel .value {
+  font-size: 32px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.actions {
+  margin-top: auto;
+  display: flex;
+  gap: 12px;
+}
+
+button {
+  font: inherit;
+  font-size: 20px;
+  font-weight: 600;
+  min-height: 64px;
+  min-width: 44px;
+  padding: 0 20px;
+  border: 0;
+  cursor: pointer;
+  clip-path: polygon(
+    var(--chamfer) 0,
+    100% 0,
+    100% calc(100% - var(--chamfer)),
+    calc(100% - var(--chamfer)) 100%,
+    0 100%,
+    0 var(--chamfer)
+  );
+}
+
+button.primary {
+  flex: 2;
+  background: var(--yellow);
+  color: var(--bg);
+}
+
+button.secondary {
+  flex: 1;
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1.5px var(--line);
+}
+
+button:active {
+  filter: brightness(0.85);
+}
+
+button:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 3px;
+}
+
+.version {
+  color: var(--text-dim);
+  font-size: 13px;
+  text-align: center;
+}
