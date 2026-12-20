@@ -16,9 +16,11 @@
   },
   "dependencies": {
     "@capacitor/core": "^9.2.0",
+    "@capacitor/filesystem": "^9.0.0",
     "@capacitor/haptics": "^9.0.0",
     "@capacitor/ios": "^9.2.0",
     "@capacitor/preferences": "^9.0.2",
+    "@capacitor/share": "^9.0.2",
     "zod": "^4.6.7"
   },
   "devDependencies": {

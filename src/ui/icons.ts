@@ -19,5 +19,10 @@ export const icons = {
   fuse: svg('<path d="M5 8l3-3h8l3 3v8l-3 3H8l-3-3z"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/>'),
   erase: svg('<path d="M5 5l14 14M19 5L5 19"/>'),
   check: svg('<path d="M4 12l5 5L20 6"/>'),
+  gear: svg('<circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>'),
+  tower: svg('<path d="M6 21V9l6-4 6 4v12"/><path d="M10 21v-5h4v5"/><path d="M9.5 11h1M13.5 11h1"/>'),
+  contract: svg('<path d="M6 3h9l3 3v15H6z"/><path d="M9 10h6M9 14h6M9 18h3"/>'),
+  workshop: svg('<path d="M4 20l7-7"/><path d="M14.5 4.5a4 4 0 0 0 5 5l-3 3-5-5z"/>'),
+  hint: svg('<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3z"/>'),
   lock: svg('<rect x="5" y="11" width="14" height="9"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
 };

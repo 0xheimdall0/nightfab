@@ -33,6 +33,8 @@ export interface FloorScene {
   ghost: Ghost | null;
   /** Cells to point out (hints, tutorials). */
   highlight: readonly Cell[];
+  /** Parts suggested by a hint, drawn as ghosts. */
+  hint?: Layout | null;
   reducedMotion: boolean;
   time: number;
 }
@@ -147,6 +149,7 @@ export class FloorView {
     ctx.drawImage(this.staticLayer, 0, 0);
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     this.drawFeedback(ctx, scene);
+    if (scene.hint) this.drawHint(ctx, scene.hint, scene);
     this.drawPieces(ctx, scene);
     this.drawGhost(ctx, scene);
   }
@@ -365,6 +368,15 @@ export class FloorView {
       ctx.fillStyle = palette.yellow;
       ctx.fill();
       const c = this.center(d.at);
+      if (scene.level.docks.length > 1) {
+        // Several docks: each shows the piece it takes.
+        ctx.fillStyle = palette.background;
+        ctx.beginPath();
+        ctx.roundRect(c.x - t * 0.27, c.y - t * 0.27, t * 0.54, t * 0.54, t * 0.06);
+        ctx.fill();
+        drawPiece(ctx, d.piece, c.x, c.y, t * 0.95);
+        return;
+      }
       ctx.strokeStyle = palette.background;
       ctx.lineWidth = Math.max(2.5, t * 0.07);
       ctx.lineCap = 'square';
@@ -417,6 +429,43 @@ export class FloorView {
     }
     this.notch(ctx, cell, part.out, color, inset);
     ctx.restore();
+  }
+
+  /** Hint ghosts: dashed yellow tiles with the suggested part, half transparent. */
+  private drawHint(ctx: CanvasRenderingContext2D, hint: Layout, scene: FloorScene): void {
+    const t = this.tile;
+    const pulse = scene.reducedMotion ? 0.8 : 0.55 + 0.3 * Math.sin(scene.time / 260);
+    for (const [idx, part] of hint) {
+      const cell = { c: idx % this.cols, r: Math.floor(idx / this.cols) };
+      const have = scene.layout.get(idx);
+      if (have && have.kind === part.kind && have.out === part.out) continue;
+      ctx.save();
+      ctx.globalAlpha = pulse;
+      this.chamfer(ctx, cell, 2, t * 0.12);
+      ctx.setLineDash([t * 0.1, t * 0.07]);
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = palette.yellow;
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+      if (part.kind === 'rail') {
+        const c = this.center(cell);
+        const d = DELTA[part.out];
+        const s = t * 0.14;
+        ctx.save();
+        ctx.globalAlpha = pulse;
+        ctx.strokeStyle = palette.yellow;
+        ctx.lineWidth = Math.max(2, t * 0.05);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(c.x - d.dc * s - d.dr * s * 1.3, c.y - d.dr * s - d.dc * s * 1.3);
+        ctx.lineTo(c.x + d.dc * s, c.y + d.dr * s);
+        ctx.lineTo(c.x - d.dc * s + d.dr * s * 1.3, c.y - d.dr * s + d.dc * s * 1.3);
+        ctx.stroke();
+        ctx.restore();
+      } else this.drawMachine(ctx, part, cell, t * 0.14, pulse * 0.7);
+    }
   }
 
   private drawFeedback(ctx: CanvasRenderingContext2D, scene: FloorScene): void {

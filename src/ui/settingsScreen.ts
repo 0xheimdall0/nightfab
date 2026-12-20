@@ -1,0 +1,127 @@
+import { t } from '../i18n/en';
+import { parseSaveFile, type Save } from '../platform/save';
+import { exportSaveFile, pickSaveFile } from '../platform/saveFile';
+import { icons } from './icons';
+
+export interface SettingsContext {
+  save: Save;
+  persist(): void;
+  /** Replace the whole save (after import). */
+  replace(save: Save): void;
+  onExit(): void;
+}
+
+export function openSettings(root: HTMLElement, ctx: SettingsContext): void {
+  const s = t.settingsScreen;
+  const screen = document.createElement('section');
+  screen.className = 'settings';
+
+  const head = document.createElement('header');
+  head.className = 'settings-head';
+  const back = document.createElement('button');
+  back.type = 'button';
+  back.className = 'icon-btn';
+  back.setAttribute('aria-label', s.back);
+  back.innerHTML = icons.back;
+  back.addEventListener('click', ctx.onExit);
+  const h1 = document.createElement('h1');
+  h1.textContent = t.settings;
+  head.append(back, h1);
+
+  const status = document.createElement('p');
+  status.className = 'settings-status';
+  status.setAttribute('role', 'status');
+
+  const row = (label: string, control: HTMLElement): HTMLElement => {
+    const r = document.createElement('div');
+    r.className = 'settings-row';
+    const l = document.createElement('span');
+    l.textContent = label;
+    r.append(l, control);
+    return r;
+  };
+
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.className = 'toggle';
+  toggle.setAttribute('role', 'switch');
+  const paint = (): void => {
+    toggle.setAttribute('aria-checked', String(ctx.save.settings.haptics));
+    toggle.textContent = ctx.save.settings.haptics ? s.on : s.off;
+    toggle.classList.toggle('on', ctx.save.settings.haptics);
+  };
+  paint();
+  toggle.addEventListener('click', () => {
+    ctx.save.settings.haptics = !ctx.save.settings.haptics;
+    paint();
+    ctx.persist();
+  });
+
+  const help = document.createElement('p');
+  help.className = 'settings-help';
+  help.textContent = s.saveHelp;
+
+  const exp = document.createElement('button');
+  exp.type = 'button';
+  exp.className = 'secondary';
+  exp.textContent = s.exportSave;
+  exp.addEventListener('click', () => {
+    exportSaveFile(JSON.stringify(ctx.save, null, 1)).then(
+      () => (status.textContent = s.exportDone),
+      () => undefined, // share sheet dismissed
+    );
+  });
+
+  const imp = document.createElement('button');
+  imp.type = 'button';
+  imp.className = 'secondary';
+  imp.textContent = s.importSave;
+  imp.addEventListener('click', async () => {
+    const text = await pickSaveFile();
+    if (text === null) return;
+    const loaded = parseSaveFile(text);
+    if (!loaded) {
+      status.textContent = s.importBad;
+      return;
+    }
+    confirmBox(screen, s.importConfirm, () => {
+      ctx.replace(loaded);
+      status.textContent = s.importDone;
+    });
+  });
+
+  const saves = document.createElement('div');
+  saves.className = 'settings-saves';
+  saves.append(help, exp, imp);
+
+  screen.append(head, row(s.haptics, toggle), saves, status);
+  root.replaceChildren(screen);
+}
+
+function confirmBox(host: HTMLElement, question: string, yes: () => void): void {
+  const overlay = document.createElement('div');
+  overlay.className = 'info-card';
+  const panel = document.createElement('div');
+  panel.className = 'info-panel';
+  const p = document.createElement('p');
+  p.textContent = question;
+  const actions = document.createElement('div');
+  actions.className = 'result-actions';
+  const no = document.createElement('button');
+  no.type = 'button';
+  no.className = 'secondary';
+  no.textContent = t.hints.close;
+  const ok = document.createElement('button');
+  ok.type = 'button';
+  ok.className = 'primary';
+  ok.textContent = t.settingsScreen.importSave;
+  actions.append(no, ok);
+  panel.append(p, actions);
+  overlay.append(panel);
+  host.append(overlay);
+  no.addEventListener('click', () => overlay.remove());
+  ok.addEventListener('click', () => {
+    overlay.remove();
+    yes();
+  });
+}

@@ -1,0 +1,259 @@
+/**
+ * The district map: a dark isometric city with one tower per factory, linked by
+ * the energy line. Finished towers are lit, the next job is outlined in yellow,
+ * the rest are dark silhouettes. Deterministic: the same seed draws the same city.
+ */
+
+import { palette } from './palette';
+
+export type TowerState = 'done' | 'next' | 'open' | 'locked';
+
+export interface TowerView {
+  state: TowerState;
+  /** 0..3 goals reached: taller, brighter towers. */
+  goals: number;
+}
+
+/** Iso lattice half-sizes in CSS px. */
+const A = 26;
+const B = 13;
+
+function mulberry32(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** Screen position of the lattice point (i, j), relative to the map's top centre. */
+function lattice(i: number, j: number, cx: number): { x: number; y: number } {
+  return { x: cx + (i - j) * A, y: (i + j) * B };
+}
+
+function toLattice(x: number, y: number, cx: number): { i: number; j: number } {
+  const u = (x - cx) / A;
+  const v = y / B;
+  return { i: Math.round((u + v) / 2), j: Math.round((v - u) / 2) };
+}
+
+export interface MapLayout {
+  width: number;
+  height: number;
+  towers: { x: number; y: number }[];
+}
+
+/** Where the towers go: a winding line down the district. */
+export function layoutMap(width: number, count: number): MapLayout {
+  const xs = [0.3, 0.66, 0.38, 0.72, 0.32, 0.64, 0.28, 0.7, 0.42, 0.6, 0.34, 0.68];
+  const cx = width / 2;
+  const towers = Array.from({ length: count }, (_, k) => {
+    const raw = { x: width * xs[k % xs.length]!, y: 150 + k * 118 };
+    const l = toLattice(raw.x, raw.y, cx);
+    return lattice(l.i, l.j, cx);
+  });
+  return { width, height: 150 + count * 118 + 60, towers };
+}
+
+function isoBox(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  faces: { top: string; left: string; right: string; edge: string },
+): void {
+  // (x, y) is the bottom corner nearest the viewer; w in lattice units.
+  const a = A * w;
+  const b = B * w;
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = faces.edge;
+  // left face
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.lineTo(x - a, y - b);
+  ctx.lineTo(x - a, y - b - h);
+  ctx.lineTo(x, y - h);
+  ctx.closePath();
+  ctx.fillStyle = faces.left;
+  ctx.fill();
+  ctx.stroke();
+  // right face
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.lineTo(x + a, y - b);
+  ctx.lineTo(x + a, y - b - h);
+  ctx.lineTo(x, y - h);
+  ctx.closePath();
+  ctx.fillStyle = faces.right;
+  ctx.fill();
+  ctx.stroke();
+  // top
+  ctx.beginPath();
+  ctx.moveTo(x, y - h);
+  ctx.lineTo(x - a, y - b - h);
+  ctx.lineTo(x, y - 2 * b - h);
+  ctx.lineTo(x + a, y - b - h);
+  ctx.closePath();
+  ctx.fillStyle = faces.top;
+  ctx.fill();
+  ctx.stroke();
+}
+
+function windows(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  rand: () => number,
+  litChance: number,
+  colors: string[],
+): void {
+  const a = A * w;
+  const b = B * w;
+  const rows = Math.floor((h - 8) / 9);
+  for (const side of [-1, 1]) {
+    const cols = Math.max(1, Math.floor(a / 9));
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const t = (c + 0.6) / (cols + 0.2);
+        const wx = x + side * a * t;
+        const wy = y - b * t - 8 - r * 9;
+        const lit = rand() < litChance;
+        ctx.fillStyle = lit ? colors[Math.floor(rand() * colors.length)]! : '#16212A';
+        ctx.globalAlpha = lit ? 0.9 : 1;
+        ctx.fillRect(wx - (side < 0 ? 3 : 0), wy - 3 + (side < 0 ? 0 : 0), 3, 4);
+      }
+    }
+  }
+  ctx.globalAlpha = 1;
+}
+
+export function drawCityMap(
+  ctx: CanvasRenderingContext2D,
+  map: MapLayout,
+  towers: TowerView[],
+  opts: { time: number; reducedMotion: boolean; seed: number },
+): void {
+  const cx = map.width / 2;
+  ctx.fillStyle = palette.background;
+  ctx.fillRect(0, 0, map.width, map.height);
+
+  // Ground lattice: faint street grid.
+  ctx.strokeStyle = '#0F171E';
+  ctx.lineWidth = 1;
+  for (let k = -40; k < 80; k++) {
+    const p = lattice(k, -40, cx);
+    const q = lattice(k, 80, cx);
+    ctx.beginPath();
+    ctx.moveTo(p.x, p.y);
+    ctx.lineTo(q.x, q.y);
+    ctx.stroke();
+    const r = lattice(-40, k, cx);
+    const s = lattice(80, k, cx);
+    ctx.beginPath();
+    ctx.moveTo(r.x, r.y);
+    ctx.lineTo(s.x, s.y);
+    ctx.stroke();
+  }
+
+  // Energy line: towers in order; lit between two finished towers.
+  const path = (from: { x: number; y: number }, to: { x: number; y: number }): { x: number; y: number }[] => {
+    // Follow the two iso axes, like a cable along the streets.
+    const a = toLattice(from.x, from.y, cx);
+    const b = toLattice(to.x, to.y, cx);
+    return [from, lattice(b.i, a.j, cx), to];
+  };
+  for (let k = 1; k < map.towers.length; k++) {
+    const lit = towers[k - 1]?.state === 'done' && towers[k]?.state === 'done';
+    const pts = path(map.towers[k - 1]!, map.towers[k]!);
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    pts.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
+    ctx.lineWidth = lit ? 6 : 3;
+    ctx.strokeStyle = lit ? palette.magenta : '#1C2933';
+    ctx.globalAlpha = lit ? 0.75 : 1;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+    if (lit) {
+      ctx.setLineDash([10, 22]);
+      ctx.lineDashOffset = opts.reducedMotion ? 0 : -opts.time / 40;
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#FFE3EE';
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+  }
+
+  // Buildings, back to front. Background blocks avoid the towers' plots.
+  const rand = mulberry32(opts.seed);
+  const plots = map.towers.map((t) => toLattice(t.x, t.y, cx));
+  type Item = { y: number; draw: () => void };
+  const items: Item[] = [];
+  const maxK = Math.ceil(map.height / B) + 4;
+  for (let i = -20; i < maxK; i++) {
+    for (let j = -20; j < maxK; j++) {
+      if ((i + j) % 2 !== 0) continue;
+      const p = lattice(i, j, cx);
+      if (p.x < -A || p.x > map.width + A || p.y < 20 || p.y > map.height + 40) continue;
+      if (plots.some((q) => Math.abs(q.i - i) <= 1 && Math.abs(q.j - j) <= 1)) continue;
+      const roll = rand();
+      if (roll < 0.58) continue;
+      const h = 10 + Math.floor(rand() * 30);
+      const lit = rand() * 0.06;
+      const seedW = rand();
+      items.push({
+        y: p.y,
+        draw: () => {
+          isoBox(ctx, p.x, p.y, 0.9, h, { top: '#121B23', left: '#0C1218', right: '#0E161D', edge: '#1A2731' });
+          windows(ctx, p.x, p.y, 0.9, h, mulberry32(Math.floor(seedW * 1e9)), lit, ['#3B5566', '#5B2A44', '#1F5A66']);
+        },
+      });
+    }
+  }
+  map.towers.forEach((p, k) => {
+    const tv = towers[k] ?? { state: 'locked', goals: 0 };
+    items.push({ y: p.y + 0.5, draw: () => drawTower(ctx, p.x, p.y, tv, k, opts) });
+  });
+  items.sort((a, b) => a.y - b.y);
+  for (const it of items) it.draw();
+}
+
+function drawTower(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  tv: TowerView,
+  k: number,
+  opts: { time: number; reducedMotion: boolean },
+): void {
+  const rand = mulberry32(1000 + k * 77);
+  const h = 54 + tv.goals * 14 + (k % 3) * 6;
+  // Plot slab.
+  isoBox(ctx, x, y + 6, 1.7, 4, {
+    top: tv.state === 'next' ? '#2A3315' : '#111A22',
+    left: '#0A0F14',
+    right: '#0C1218',
+    edge: tv.state === 'next' ? palette.yellow : '#22323E',
+  });
+  if (tv.state === 'done') {
+    isoBox(ctx, x, y, 1, h, { top: '#1A2A35', left: '#0F1A22', right: '#132029', edge: palette.cyan });
+    windows(ctx, x, y, 1, h, rand, 0.75, [palette.cyan, '#BFF6FF', palette.magenta, '#FFE7A8']);
+    // Roof light.
+    ctx.beginPath();
+    ctx.arc(x, y - h - B, 3, 0, Math.PI * 2);
+    ctx.fillStyle = opts.reducedMotion || Math.sin(opts.time / 500 + k) > -0.6 ? palette.magenta : '#3A1A2A';
+    ctx.fill();
+  } else if (tv.state === 'next') {
+    const pulse = opts.reducedMotion ? 1 : 0.6 + 0.4 * Math.sin(opts.time / 300);
+    ctx.globalAlpha = pulse;
+    isoBox(ctx, x, y, 1, 46, { top: 'rgba(230,255,59,0.18)', left: 'rgba(230,255,59,0.05)', right: 'rgba(230,255,59,0.09)', edge: palette.yellow });
+    ctx.globalAlpha = 1;
+  } else {
+    isoBox(ctx, x, y, 1, 40, { top: '#0F171E', left: '#0B1116', right: '#0D141A', edge: tv.state === 'open' ? '#4B6373' : '#22323E' });
+  }
+}

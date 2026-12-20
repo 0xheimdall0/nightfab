@@ -33,7 +33,9 @@ import {
   staticAt,
   type Tool,
 } from './editor';
+import { GOALS, runShift, towerIncome } from './economy';
 import { showInfo } from './infoCard';
+import { drawResultArt } from '../render/resultArt';
 
 export const BEAT_MS = 400;
 const FAST = 4;
@@ -43,6 +45,7 @@ const DRAG_START_PX = 8;
 export interface BuildContext {
   save: Save;
   persist(): void;
+  levels: LoadedLevel[];
   levelNumber: number;
   hasNext: boolean;
   onExit(): void;
@@ -110,22 +113,38 @@ export function openBuildScreen(root: HTMLElement, level: LoadedLevel, ctx: Buil
   const titles = el('div', 'titles');
   titles.append(el('h1', '', def.title), el('p', '', t.factoryOf(t.districtName, ctx.levelNumber)));
   const order = el('div', 'order');
-  const orderIcon = el('canvas', 'order-icon');
-  orderIcon.width = 56;
-  orderIcon.height = 56;
+  const orderIcons = el('div', 'order-icons');
   const orderText = el('div', 'order-text');
   const orderCount = el('strong');
   orderText.append(el('span', '', t.order), orderCount);
-  order.append(orderIcon, orderText);
+  order.append(orderIcons, orderText);
   head.append(back, titles, order);
 
-  const brief = el('p', 'brief', def.brief);
+  // The dispatcher's line for this factory, and the free hint button.
+  const briefRow = el('div', 'brief-row');
+  const brief = el('p', 'brief dispatch');
+  brief.innerHTML = `<b>${t.dispatcher}</b><span></span>`;
+  brief.querySelector('span')!.textContent = def.brief;
+  const hintB = el('button', 'hint-btn', `${icons.hint}<span>${t.hint}</span>`);
+  hintB.type = 'button';
+  briefRow.append(brief, hintB);
   const floorWrap = el('div', 'floor-wrap');
   const canvas = el('canvas', 'floor');
   canvas.setAttribute('aria-label', `${def.title} floor`);
   const toast = el('div', 'toast');
   toast.hidden = true;
+  const bubble = el('div', 'lesson-bubble');
+  bubble.hidden = true;
+  const hand = el('div', 'ghost-hand');
+  hand.hidden = true;
   floorWrap.append(canvas, toast);
+  // Lesson and hint messages take the dispatcher line's place, so they never cover the floor.
+  briefRow.append(bubble);
+  new MutationObserver(() => {
+    brief.hidden = !bubble.hidden;
+    hintB.hidden = !bubble.hidden;
+  }).observe(bubble, { attributes: true, attributeFilter: ['hidden'] });
+  screen.append(hand);
 
   const stats = el('div', 'stats');
   const speedV = el('b');
@@ -171,7 +190,7 @@ export function openBuildScreen(root: HTMLElement, level: LoadedLevel, ctx: Buil
   const sideB = iconButton(icons.fast, t.faster);
   controls.append(undoB, redoB, runB, sideB);
 
-  screen.append(head, brief, floorWrap, stats, tray, controls);
+  screen.prepend(head, briefRow, floorWrap, stats, tray, controls);
   root.replaceChildren(screen);
 
   const view = new FloorView(canvas, def.cols, def.rows);
@@ -194,6 +213,7 @@ export function openBuildScreen(root: HTMLElement, level: LoadedLevel, ctx: Buil
 
   const commit = (next: Layout): void => {
     preview = null;
+    if (hintLayout && hintLayout.size < level.solutions[0]!.layout.size) clearHint();
     if (history.push(next)) {
       sim?.setLayout(history.current);
       persistLayout();
@@ -202,15 +222,183 @@ export function openBuildScreen(root: HTMLElement, level: LoadedLevel, ctx: Buil
   };
 
   const totalOrdered = def.docks.reduce((n, d) => n + d.count, 0);
-  const firstDock = def.docks[0]!;
+  for (const dock of def.docks) {
+    const c = el('canvas', 'order-icon');
+    c.width = 56;
+    c.height = 56;
+    const g = c.getContext('2d')!;
+    g.setTransform(2, 0, 0, 2, 0, 0);
+    drawPiece(g, dock.piece, 14, 14, 30, { glow: false });
+    orderIcons.append(c);
+  }
 
-  const drawOrderIcon = (): void => {
-    const c = orderIcon.getContext('2d')!;
-    c.setTransform(2, 0, 0, 2, 0, 0);
-    c.clearRect(0, 0, 28, 28);
-    drawPiece(c, firstDock.piece, 14, 14, 30, { glow: false });
+  // ---------- hints and lessons ----------
+  let hintLayout: Layout | null = null;
+  let highlight: Cell[] = [];
+  const progressEntry = () => {
+    const entry = ctx.save.levels[def.id] ?? newLevelProgress();
+    ctx.save.levels[def.id] = entry;
+    return entry;
   };
-  drawOrderIcon();
+  let lesson: { started: number; layoutAtStart: Layout } | null = null;
+  const startLesson = (): void => {
+    if (!level.lesson) return;
+    lesson = { started: performance.now(), layoutAtStart: history.current };
+    bubble.innerHTML = '';
+    const text = el('span');
+    text.textContent = level.lesson.text;
+    const ok = el('button', 'secondary small', t.gotIt);
+    ok.type = 'button';
+    ok.addEventListener('click', endLesson);
+    bubble.append(text, ok);
+    bubble.hidden = false;
+    highlight = level.lesson.cells ?? [];
+    progressEntry().lessonSeen = true;
+    ctx.persist();
+  };
+  const endLesson = (): void => {
+    lesson = null;
+    bubble.hidden = true;
+    hand.hidden = true;
+    highlight = [];
+  };
+  /** Moves the ghost finger: along the drag path, or from the tray tool to its tile. */
+  const animateLesson = (now: number): void => {
+    const l = level.lesson;
+    if (!lesson || !l) return;
+    // The lesson ends by itself once the player has built something.
+    if (history.current !== lesson.layoutAtStart && (l.drag || l.tool)) {
+      endLesson();
+      return;
+    }
+    const rect = canvas.getBoundingClientRect();
+    const host = screen.getBoundingClientRect();
+    const cellPx = (c: Cell): { x: number; y: number } => ({
+      x: rect.left - host.left + view.ox + (c.c + 0.5) * view.tile,
+      y: rect.top - host.top + view.oy + (c.r + 0.5) * view.tile,
+    });
+    let pts: { x: number; y: number }[] = [];
+    if (l.drag) pts = l.drag.map(cellPx);
+    else if (l.tool && l.at) {
+      const b = toolButtons.get(l.tool)?.getBoundingClientRect();
+      if (b) pts = [{ x: b.left - host.left + b.width / 2, y: b.top - host.top + b.height / 2 }, cellPx(l.at)];
+    }
+    if (pts.length < 2) {
+      hand.hidden = true;
+      return;
+    }
+    const period = 900 + pts.length * 380;
+    const tt = ((now - lesson.started) % (period + 900)) / period;
+    hand.hidden = tt > 1.05;
+    const k = Math.min(1, Math.max(0, tt)) * (pts.length - 1);
+    const i = Math.min(pts.length - 2, Math.floor(k));
+    const f = reducedMotion ? 0 : k - i;
+    const a = reducedMotion && tt > 0.5 ? pts[pts.length - 1]! : pts[i]!;
+    const b = pts[i + 1]!;
+    hand.style.transform = `translate(${a.x + (b.x - a.x) * f}px, ${a.y + (b.y - a.y) * f}px)`;
+    hand.classList.toggle('pressing', !!l.drag || f > 0.85 || k < 0.15);
+  };
+
+  const showKeyPart = (): void => {
+    const sol = level.solutions[0]!.layout;
+    const keys = new Set(level.key.map((c) => cellKey(def, c)));
+    hintLayout = new Map([...sol].filter(([idx]) => keys.has(idx)));
+    highlight = level.key;
+  };
+  const showFull = (): void => {
+    hintLayout = new Map(level.solutions[0]!.layout);
+    highlight = [];
+  };
+  const clearHint = (): void => {
+    hintLayout = null;
+    if (!lesson) highlight = [];
+  };
+
+  const openHints = (): void => {
+    screen.querySelector('.hint-sheet')?.remove();
+    const entry = progressEntry();
+    const overlay = el('div', 'hint-sheet');
+    const panel = el('div', 'info-panel');
+    panel.append(el('h2', '', t.hints.title), el('p', 'hint-free', t.hints.free));
+    const nudge = el('p', 'hint-nudge');
+    const step = (label: string, n: number, run: () => void): HTMLButtonElement => {
+      const b = el('button', n === entry.hintStep + 1 ? 'primary' : 'secondary', label);
+      b.type = 'button';
+      b.addEventListener('click', () => {
+        entry.hintStep = Math.max(entry.hintStep, n);
+        ctx.persist();
+        run();
+      });
+      return b;
+    };
+    const close = (): void => overlay.remove();
+    const b1 = step(t.hints.nudge, 1, () => {
+      nudge.textContent = level.nudge;
+      openHintsRefresh();
+    });
+    const b2 = step(t.hints.key, 2, () => {
+      showKeyPart();
+      close();
+    });
+    const b3 = step(t.hints.full, 3, () => {
+      showFull();
+      close();
+      offerUse();
+    });
+    const openHintsRefresh = (): void => {
+      for (const [b, n] of [[b1, 1], [b2, 2], [b3, 3]] as const) b.className = n === entry.hintStep + 1 ? 'primary' : 'secondary';
+    };
+    if (entry.hintStep >= 1) nudge.textContent = level.nudge;
+    panel.append(b1, nudge, b2, b3);
+    const extra = el('div', 'hint-extra');
+    if (level.lesson) {
+      const replay = el('button', 'secondary', t.hints.lesson);
+      replay.type = 'button';
+      replay.addEventListener('click', () => {
+        close();
+        startLesson();
+      });
+      extra.append(replay);
+    }
+    if (ctx.hasNext && !entry.completed) {
+      const skip = el('button', 'secondary', t.hints.skip);
+      skip.type = 'button';
+      skip.addEventListener('click', () => {
+        entry.skipped = true;
+        ctx.persist();
+        nudge.textContent = t.hints.skipDone;
+      });
+      extra.append(skip);
+    }
+    const closeB = el('button', 'secondary', t.hints.close);
+    closeB.type = 'button';
+    closeB.addEventListener('click', close);
+    extra.append(closeB);
+    panel.append(extra);
+    overlay.append(panel);
+    overlay.addEventListener('click', (e) => e.target === overlay && close());
+    screen.append(overlay);
+  };
+  /** After showing a full solution: one button puts it on the floor (undoable). */
+  const offerUse = (): void => {
+    bubble.innerHTML = '';
+    const use = el('button', 'primary small', t.hints.use);
+    use.type = 'button';
+    use.addEventListener('click', () => {
+      commit(new Map(level.solutions[0]!.layout));
+      clearHint();
+      bubble.hidden = true;
+    });
+    const no = el('button', 'secondary small', t.hints.close);
+    no.type = 'button';
+    no.addEventListener('click', () => {
+      clearHint();
+      bubble.hidden = true;
+    });
+    bubble.append(use, no);
+    bubble.hidden = false;
+  };
+  hintB.addEventListener('click', openHints);
 
   const refresh = (): void => {
     const l = layout();
@@ -297,17 +485,31 @@ export function openBuildScreen(root: HTMLElement, level: LoadedLevel, ctx: Buil
   const showResult = (): void => {
     if (!sim || sim.completedAt === null) return;
     resultShown = true;
+    endLesson();
+    clearHint();
+    const levelInfos = ctx.levels.map((l) => ({ id: l.def.id, targets: l.def.targets }));
+    const before = ctx.save.levels[def.id]?.best ? { ...ctx.save.levels[def.id]!.best! } : null;
     const grid = layoutToGrid(def, history.current);
     const score = { speed: sim.completedAt, cost: layoutCost(history.current), space: history.current.size };
     const { improved, firstClear } = recordResult(ctx.save, def.id, grid, score);
+    const shift = runShift(ctx.save, levelInfos, def.id, before, firstClear);
     ctx.persist();
     haptics('deliver');
 
+    const index = ctx.levels.findIndex((l) => l.def.id === def.id);
+    const income = towerIncome(index, ctx.save.levels[def.id]?.best ?? null, def.targets);
     const overlay = el('div', 'result');
+    const art = el('canvas', 'result-art');
     const panel = el('div', 'result-panel');
-    panel.append(el('h2', '', t.resultTitle), el('p', 'result-line', t.resultLine(def.title)));
-    const allMet = (['speed', 'cost', 'space'] as const).every((g) => score[g] <= def.targets[g]);
-    for (const goal of ['speed', 'cost', 'space'] as const) {
+    panel.append(el('h2', '', t.resultTitle));
+    const line = el('p', 'result-line');
+    line.textContent = firstClear ? t.earnsLine(def.title, income.toLocaleString('en-US')) : t.resultAgain(def.title);
+    panel.append(line);
+    const shiftLine = el('p', shift.shift ? 'shift-line on' : 'shift-line');
+    shiftLine.textContent = shift.shift ? t.shiftLine(shift.earned.toLocaleString('en-US')) : t.noShift;
+    panel.append(shiftLine);
+    const allMet = GOALS.every((g) => score[g] <= def.targets[g]);
+    for (const goal of GOALS) {
       const met = score[goal] <= def.targets[goal];
       const row = el('div', `goal ${met ? 'met' : 'missed'}`);
       const unit = goal === 'speed' ? ` ${t.beats}` : goal === 'space' ? ` ${t.tiles}` : '';
@@ -318,12 +520,19 @@ export function openBuildScreen(root: HTMLElement, level: LoadedLevel, ctx: Buil
       const fill = el('i');
       const ratio = Math.min(1, def.targets[goal] / Math.max(1, score[goal]));
       fill.style.width = `${Math.round(ratio * 100)}%`;
-      bar.append(fill);
+      const mark = el('u');
+      bar.append(fill, mark);
       row.append(bar);
-      if (!firstClear && improved.includes(goal)) row.append(el('span', 'goal-badge', t.newBest));
+      if (shift.newGoals.includes(goal) && !firstClear) row.append(el('span', 'goal-badge', t.newGoal));
+      else if (!firstClear && improved.includes(goal)) row.append(el('span', 'goal-badge dim', t.newBest));
       panel.append(row);
     }
     if (allMet) panel.append(el('p', 'all-goals', t.allGoals));
+    if (!ctx.levels.every((l) => ctx.save.levels[l.def.id]?.completed)) {
+      const d = el('p', 'dispatch');
+      d.innerHTML = `<b>${t.dispatcher}</b><span>${t.dispatch.result}</span>`;
+      panel.append(d);
+    }
     const actions = el('div', 'result-actions');
     const improveB = el('button', 'secondary', t.improve);
     improveB.type = 'button';
@@ -331,8 +540,9 @@ export function openBuildScreen(root: HTMLElement, level: LoadedLevel, ctx: Buil
     nextB.type = 'button';
     actions.append(improveB, nextB);
     panel.append(actions);
-    overlay.append(panel);
+    overlay.append(art, panel);
     screen.append(overlay);
+    drawResultArt(art, def.docks[0]!.piece, reducedMotion);
     improveB.addEventListener('click', () => {
       overlay.remove();
       stopRun();
@@ -567,10 +777,12 @@ export function openBuildScreen(root: HTMLElement, level: LoadedLevel, ctx: Buil
       stroke: g.kind === 'stroke' ? g.tracker.path : [],
       strokeErase: g.kind === 'stroke' && g.erase,
       ghost: g.kind === 'move' && (g.x || g.y) ? { part: g.part, x: g.x, y: g.y, target: ghostTarget, lift: g.lift } : null,
-      highlight: [],
+      highlight,
+      hint: hintLayout,
       reducedMotion,
       time: now,
     });
+    animateLesson(now);
     frame = requestAnimationFrame(loop);
   };
   frame = requestAnimationFrame(loop);
@@ -579,13 +791,23 @@ export function openBuildScreen(root: HTMLElement, level: LoadedLevel, ctx: Buil
     cancelAnimationFrame(frame);
     ro.disconnect();
     window.removeEventListener('keydown', onKey);
+    document.removeEventListener('visibilitychange', onHide);
     window.clearTimeout(saveTimer);
     persistLayout();
     ctx.persist();
   };
 
   persistLayout();
+  ctx.persist(); // right away: "where I was" must survive the app being closed at once
+  // Leaving the app (home button, app switcher) flushes any pending save.
+  const onHide = (): void => {
+    if (document.visibilityState !== 'hidden') return;
+    window.clearTimeout(saveTimer);
+    ctx.persist();
+  };
+  document.addEventListener('visibilitychange', onHide);
   refresh();
+  if (level.lesson && !progress?.lessonSeen && history.current.size === 0) requestAnimationFrame(startLesson);
   return cleanup;
 }
 

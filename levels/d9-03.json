@@ -50,7 +50,7 @@
   ],
   "nudge": "The wall is in the way: go around it on the right, and tint on the way.",
   "lesson": {
-    "text": "Tap Tint, then a rail: the rail becomes a tint.",
+    "text": "Tap Tint, then a tile on your line: it becomes a tint.",
     "tool": "tint-magenta",
     "at": [
       4,

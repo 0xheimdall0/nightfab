@@ -64,10 +64,12 @@ test('lay rails by touch, run, finish, and find it saved after a reload', async 
   await expect(page.getByText('Dock 9, factory 2')).toBeVisible();
 
   await page.reload();
-  await expect(page.getByText('1 of 5 factories online')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Build Two feeds' })).toBeVisible();
+  await expect(page.getByText('1 of 10 factories online')).toBeVisible();
+  // Coming back: one line about where I was, and a button to continue.
+  await expect(page.getByText('You were building Two feeds')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Continue Two feeds' })).toBeVisible();
   // The layout of the first factory is still there.
-  await page.getByRole('button', { name: /First light/ }).click();
+  await page.locator('.map-label', { hasText: 'First light' }).click();
   await expect(page.locator('.stats')).toContainText('Space 7 tiles');
 });
 
@@ -133,4 +135,53 @@ test('the floor is drawn as soon as a level opens, and after a resize', async ({
   await page.setViewportSize({ width: 393, height: 659 });
   await page.waitForTimeout(300);
   expect(await floorDrawn()).toBe(true);
+});
+
+test('hints: a nudge, then the key part, then a working factory that can be used', async ({ page }) => {
+  await page.goto('/?level=d9-03');
+  await page.getByRole('button', { name: 'Got it' }).click();
+  await page.getByRole('button', { name: 'Hint' }).click();
+  await page.getByRole('button', { name: 'A nudge' }).click();
+  await expect(page.locator('.hint-nudge')).toContainText('go around it');
+  await page.getByRole('button', { name: 'Show a working factory' }).click();
+  await page.getByRole('button', { name: 'Use this factory' }).click();
+  await expect(page.locator('.stats')).toContainText('Space 14 tiles');
+  await page.getByRole('button', { name: 'Faster' }).click();
+  await page.getByRole('button', { name: 'Run' }).click();
+  await expect(page.getByText('Order delivered')).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator('.shift-line')).toContainText('Shift complete');
+});
+
+test('skipping a factory opens the next one on the map', async ({ page }) => {
+  await page.goto('/?level=d9-01');
+  await page.getByRole('button', { name: 'Got it' }).click();
+  await page.getByRole('button', { name: 'Hint' }).click();
+  await page.getByRole('button', { name: 'Skip for now' }).click();
+  await page.getByRole('button', { name: 'Close' }).click();
+  await page.getByRole('button', { name: 'Back' }).click();
+  await expect(page.getByRole('button', { name: 'Build Two feeds' })).toBeVisible();
+  await expect(page.locator('.map-label', { hasText: 'First light' })).toContainText('Skipped');
+});
+
+test('settings: vibration switch and a save file that can be exported and imported', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Settings' }).click();
+  const sw = page.getByRole('switch');
+  await expect(sw).toHaveAttribute('aria-checked', 'true');
+  await sw.click();
+  await expect(sw).toHaveAttribute('aria-checked', 'false');
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Export save' }).click();
+  const file = await download;
+  expect(file.suggestedFilename()).toMatch(/^nightfab-save-\d{4}-\d{2}-\d{2}\.json$/);
+  // Import a save with one finished factory.
+  const save = { version: 3, levels: { 'd9-01': { layout: [], completed: true, best: { speed: 17, cost: 14, space: 7 }, bestLayouts: {} } }, settings: { haptics: true }, lastLevel: null, credits: 99, shifts: 1 };
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByRole('button', { name: 'Import save' }).click();
+  await (await chooser).setFiles({ name: 'save.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(save)) });
+  await page.locator('.info-panel').getByRole('button', { name: 'Import save' }).click();
+  await expect(page.getByText('Save imported.')).toBeVisible();
+  await page.getByRole('button', { name: 'Back' }).click();
+  await expect(page.getByText('1 of 10 factories online')).toBeVisible();
+  await expect(page.locator('.map-credits')).toContainText('99');
 });
