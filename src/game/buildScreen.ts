@@ -12,7 +12,7 @@
 
 import { t } from '../i18n/en';
 import { haptic, prefersReducedMotion } from '../platform/device';
-import { recordResult, type Save } from '../platform/save';
+import { newLevelProgress, recordResult, type Save } from '../platform/save';
 import { FloorView } from '../render/floorView';
 import { drawPiece } from '../render/pieces';
 import { gridToLayout, layoutToGrid, type LoadedLevel } from '../sim/level';
@@ -184,7 +184,7 @@ export function openBuildScreen(root: HTMLElement, level: LoadedLevel, ctx: Buil
 
   let saveTimer = 0;
   const persistLayout = (): void => {
-    const entry = ctx.save.levels[def.id] ?? { layout: [], completed: false, best: null, bestLayouts: {} };
+    const entry = ctx.save.levels[def.id] ?? newLevelProgress();
     entry.layout = layoutToGrid(def, history.current);
     ctx.save.levels[def.id] = entry;
     ctx.save.lastLevel = def.id;

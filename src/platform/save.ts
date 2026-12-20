@@ -16,7 +16,7 @@ export interface KeyValueStore {
 
 export const SAVE_KEY = 'nightfab.save';
 export const BACKUP_KEY = 'nightfab.save.backup';
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 
 export interface ScoreRecord {
   speed: number;
@@ -32,6 +32,16 @@ export interface LevelProgress {
   best: ScoreRecord | null;
   /** The layout that reached each best value. */
   bestLayouts: Partial<Record<keyof ScoreRecord, string[]>>;
+  /** Skipped for now: the next factory opens anyway. */
+  skipped: boolean;
+  /** How many hint steps have been shown (0 to 3). Free, no penalty. */
+  hintStep: number;
+  /** The level's lesson was played once (it can always be replayed). */
+  lessonSeen: boolean;
+}
+
+export function newLevelProgress(): LevelProgress {
+  return { layout: [], completed: false, best: null, bestLayouts: {}, skipped: false, hintStep: 0, lessonSeen: false };
 }
 
 export interface Settings {
@@ -44,10 +54,14 @@ export interface Save {
   settings: Settings;
   /** Last level opened, to offer "continue". */
   lastLevel: string | null;
+  /** Earned by towers on each shift; only buys pleasant things. */
+  credits: number;
+  /** Shifts run so far. */
+  shifts: number;
 }
 
 export function defaultSave(): Save {
-  return { version: SAVE_VERSION, levels: {}, settings: { haptics: true }, lastLevel: null };
+  return { version: SAVE_VERSION, levels: {}, settings: { haptics: true }, lastLevel: null, credits: 0, shifts: 0 };
 }
 
 type Migration = (old: Record<string, unknown>) => Record<string, unknown>;
@@ -55,11 +69,14 @@ type Migration = (old: Record<string, unknown>) => Record<string, unknown>;
 /**
  * migrations[n] turns a version-n save into a version-(n+1) save.
  * Version 0: unversioned prototype `{ count }`. Version 1: milestone 0 `{ counter }`.
+ * Version 2: milestone 1 (levels, settings). Version 3: milestone 2 (economy, hints).
  */
 const migrations: Record<number, Migration> = {
   0: (old) => ({ version: 1, counter: typeof old['count'] === 'number' ? old['count'] : 0 }),
   // The milestone 0 test counter has no meaning in the game; nothing else existed.
-  1: () => ({ ...defaultSave() }),
+  1: () => ({ ...defaultSave(), version: 2 }),
+  // Version 3 adds credits, shifts, skip, hint and lesson state: defaults fill them.
+  2: (old) => ({ ...old, version: 3 }),
 };
 
 /** Returns a valid current save, or null if the data cannot be understood. */
@@ -105,15 +122,21 @@ function validate(data: Record<string, unknown>): Save | null {
         if (isGrid(g)) bestLayouts[goal] = g;
       }
     }
+    const hintStep = entry['hintStep'];
     save.levels[id] = {
       layout: entry['layout'],
       completed: entry['completed'] === true,
       best: readScore(entry['best']),
       bestLayouts,
+      skipped: entry['skipped'] === true,
+      hintStep: isNum(hintStep) ? Math.min(3, Math.floor(hintStep)) : 0,
+      lessonSeen: entry['lessonSeen'] === true,
     };
   }
   if (isObj(data['settings'])) save.settings.haptics = data['settings']['haptics'] !== false;
   if (typeof data['lastLevel'] === 'string') save.lastLevel = data['lastLevel'];
+  if (isNum(data['credits'])) save.credits = Math.floor(data['credits']);
+  if (isNum(data['shifts'])) save.shifts = Math.floor(data['shifts']);
   return save;
 }
 
@@ -143,14 +166,19 @@ export class SaveStore {
   }
 }
 
-/** Records a finished run. Returns which goals got a new best (for "beat a target"). */
+/** Reads a save file chosen by the player (export/import). Returns null if it is not a Nightfab save. */
+export function parseSaveFile(text: string): Save | null {
+  return parse(text);
+}
+
+/** Records a finished run. Returns which goals got a new best. */
 export function recordResult(
   save: Save,
   levelId: string,
   layout: string[],
   score: ScoreRecord,
 ): { firstClear: boolean; improved: (keyof ScoreRecord)[] } {
-  const entry = save.levels[levelId] ?? { layout, completed: false, best: null, bestLayouts: {} };
+  const entry = save.levels[levelId] ?? { ...newLevelProgress(), layout };
   const firstClear = !entry.completed;
   const improved: (keyof ScoreRecord)[] = [];
   const best = entry.best ?? { ...score };

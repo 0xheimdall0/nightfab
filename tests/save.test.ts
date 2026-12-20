@@ -22,6 +22,15 @@ describe('migrate', () => {
     expect(migrate(save)?.levels['d9-01']?.best).toEqual({ speed: 3, cost: 2, space: 1 });
   });
 
+  it('upgrades milestone 1 saves (version 2), keeping progress and adding the economy', () => {
+    const v2 = { version: 2, levels: { 'd9-01': { layout: grid, completed: true, best: { speed: 3, cost: 2, space: 1 }, bestLayouts: {} } }, settings: { haptics: false }, lastLevel: 'd9-01' };
+    const out = migrate(v2);
+    expect(out?.version).toBe(3);
+    expect(out?.levels['d9-01']).toMatchObject({ completed: true, skipped: false, hintStep: 0, lessonSeen: false });
+    expect(out?.settings.haptics).toBe(false);
+    expect(out?.credits).toBe(0);
+  });
+
   it('upgrades milestone 0 saves (version 1) and the unversioned prototype', () => {
     expect(migrate({ version: 1, counter: 4 })).toEqual(defaultSave());
     expect(migrate({ count: 7 })).toEqual(defaultSave());
