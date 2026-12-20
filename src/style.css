@@ -281,12 +281,24 @@ button:active:not(:disabled) {
 .tray {
   display: flex;
   gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tray::-webkit-scrollbar {
+  display: none;
+}
+
+.tool-icon canvas {
+  width: 30px;
+  height: 30px;
+  display: block;
 }
 
 .tool {
   --cut: 10px;
-  flex: 1;
-  min-width: 0;
+  flex: 1 0 64px;
+  min-width: 64px;
   height: 74px;
   display: flex;
   flex-direction: column;
@@ -1019,4 +1031,87 @@ button.small {
 .settings-status {
   color: var(--text-dim);
   font-size: 15px;
+}
+
+/* ---------- developer level editor (?editor) ---------- */
+
+#app:has(.editor) {
+  max-width: none;
+}
+
+.editor {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.editor header {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.editor select {
+  font: inherit;
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--line);
+  min-height: 44px;
+  padding: 0 8px;
+}
+
+.editor-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(320px, 1fr) minmax(300px, 420px);
+  gap: 12px;
+}
+
+.editor .src {
+  width: 100%;
+  height: 100%;
+  resize: none;
+  background: #0b1117;
+  color: var(--text);
+  border: 1px solid var(--line);
+  font: 14px/1.4 ui-monospace, Consolas, monospace;
+  padding: 10px;
+}
+
+.editor .side {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow: auto;
+}
+
+.editor .preview {
+  width: 100%;
+  aspect-ratio: 7 / 8;
+}
+
+.editor .status.ok {
+  color: var(--cyan);
+}
+
+.editor .status.bad,
+.editor .scores .bad {
+  color: var(--magenta);
+}
+
+.editor .scores {
+  color: var(--text-dim);
+  font-size: 14px;
+  padding-left: 20px;
+}
+
+.editor .buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
 }

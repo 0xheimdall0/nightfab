@@ -105,3 +105,6 @@ refuses); CI runs it. Never commit with failing tests.
   build screen shows each level's `brief` as her line.
 - The save is written at once when a factory opens and when the app goes to
   the background; layout edits are batched (300 ms).
+- Machines (milestone 3, user's choice): Split, Bridge, Sorter, Press, Mixer
+  (replaces Buffer), Recycler. Sorters: one tray item per filter (colour or
+  shape), like tints.

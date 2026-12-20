@@ -23,8 +23,51 @@ export interface Cell {
   r: number;
 }
 
+/** Sorters send one kind of piece straight on and everything else to their right. */
+export type SorterKind =
+  | 'sorter-magenta'
+  | 'sorter-cyan'
+  | 'sorter-violet'
+  | 'sorter-raw'
+  | 'sorter-core'
+  | 'sorter-shell'
+  | 'sorter-product';
+
 /** Things the player places. */
-export type PartKind = 'rail' | 'tint-magenta' | 'tint-cyan' | 'fuse';
+export type PartKind =
+  | 'rail'
+  | 'tint-magenta'
+  | 'tint-cyan'
+  | 'fuse'
+  | 'split'
+  | 'bridge'
+  | SorterKind
+  | 'press'
+  | 'mixer'
+  | 'recycler';
+
+export const PART_KINDS: readonly PartKind[] = [
+  'rail',
+  'tint-magenta',
+  'tint-cyan',
+  'fuse',
+  'split',
+  'bridge',
+  'sorter-magenta',
+  'sorter-cyan',
+  'sorter-violet',
+  'sorter-raw',
+  'sorter-core',
+  'sorter-shell',
+  'sorter-product',
+  'press',
+  'mixer',
+  'recycler',
+];
+
+export function isSorter(kind: PartKind): kind is SorterKind {
+  return kind.startsWith('sorter-');
+}
 
 export interface Part {
   kind: PartKind;
@@ -74,4 +117,16 @@ export const PART_COST: Record<PartKind, number> = {
   'tint-magenta': 20,
   'tint-cyan': 20,
   fuse: 30,
+  split: 15,
+  bridge: 8,
+  'sorter-magenta': 25,
+  'sorter-cyan': 25,
+  'sorter-violet': 25,
+  'sorter-raw': 25,
+  'sorter-core': 25,
+  'sorter-shell': 25,
+  'sorter-product': 25,
+  press: 25,
+  mixer: 35,
+  recycler: 20,
 };

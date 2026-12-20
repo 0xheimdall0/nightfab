@@ -17,6 +17,8 @@ import { FloorView } from '../render/floorView';
 import { drawPiece } from '../render/pieces';
 import { gridToLayout, layoutToGrid, type LoadedLevel } from '../sim/level';
 import { Sim, layoutCost } from '../sim/sim';
+import { PART_COST } from '../sim/types';
+import { drawMachineIcon } from '../render/machines';
 import type { Cell, Layout, PartKind } from '../sim/types';
 import { icons } from '../ui/icons';
 import {
@@ -161,23 +163,26 @@ export function openBuildScreen(root: HTMLElement, level: LoadedLevel, ctx: Buil
   const tray = el('div', 'tray');
   const tools: Tool[] = [...def.tray, 'erase'];
   const toolButtons = new Map<Tool, HTMLButtonElement>();
-  const PART_ICON: Record<Tool, string> = {
-    rail: icons.rail,
-    'tint-magenta': icons.drop,
-    'tint-cyan': icons.drop,
-    fuse: icons.fuse,
-    erase: icons.erase,
-  };
-  const PART_PRICE: Partial<Record<Tool, number>> = { rail: 2, 'tint-magenta': 20, 'tint-cyan': 20, fuse: 30 };
   for (const k of tools) {
     const b = el('button', `tool tool-${k}`);
     b.type = 'button';
     b.dataset['tool'] = k;
-    const price = PART_PRICE[k];
-    b.innerHTML = `<span class="tool-icon">${PART_ICON[k]}</span><span class="tool-name">${t.parts[k] ?? k}${
-      price !== undefined ? ` <em>${price}</em>` : ''
-    }</span>`;
-    b.setAttribute('aria-label', `${t.parts[k] ?? k}${k === 'tint-magenta' ? ' magenta' : k === 'tint-cyan' ? ' cyan' : ''}`);
+    const icon = el('span', 'tool-icon');
+    if (k === 'erase') icon.innerHTML = icons.erase;
+    else {
+      const c = el('canvas');
+      c.width = 60;
+      c.height = 60;
+      const g = c.getContext('2d')!;
+      g.setTransform(2, 0, 0, 2, 0, 0);
+      drawMachineIcon(g, k, 15, 15, 11);
+      icon.append(c);
+    }
+    const name = el('span', 'tool-name');
+    name.textContent = t.parts[k] ?? k;
+    if (k !== 'erase') name.append(' ', el('em', '', String(PART_COST[k])));
+    b.append(icon, name);
+    b.setAttribute('aria-label', t.partLabel[k] ?? t.parts[k] ?? k);
     toolButtons.set(k, b);
     tray.append(b);
   }

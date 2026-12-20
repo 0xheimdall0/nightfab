@@ -6,17 +6,38 @@
  *   A>  source A, output east (directions: ^ > v <)
  *   D1  dock 1
  * Solution grids use the same tokens, plus the player's parts:
- *   r>  rail   m>  magenta tint   c>  cyan tint   f>  fuse
+ *   r>  rail   m>  magenta tint   c>  cyan tint   f>  fuse   s>  split
+ *   b>  bridge (direction ignored)   p>  press   x>  mixer   y>  recycler
+ *   sorters by filter: M magenta, K cyan, V violet, R raw, O core, H shell, P product
  * Static tokens in a solution must match the level map exactly.
  */
 
 import { z } from 'zod';
-import type { Cell, Color, Dir, DockDef, Layout, LevelDef, Part, PartKind, PieceSpec, SourceDef } from './types';
+import { PART_KINDS, type Cell, type Color, type Dir, type DockDef, type Layout, type LevelDef, type Part, type PartKind, type PieceSpec, type SourceDef } from './types';
 
 const ARROW: Record<string, Dir> = { '^': 'N', '>': 'E', v: 'S', '<': 'W' };
 export const DIR_ARROW: Record<Dir, string> = { N: '^', E: '>', S: 'v', W: '<' };
-const PART_LETTER: Record<string, PartKind> = { r: 'rail', m: 'tint-magenta', c: 'tint-cyan', f: 'fuse' };
-export const LETTER_OF_PART: Record<PartKind, string> = { rail: 'r', 'tint-magenta': 'm', 'tint-cyan': 'c', fuse: 'f' };
+export const LETTER_OF_PART: Record<PartKind, string> = {
+  rail: 'r',
+  'tint-magenta': 'm',
+  'tint-cyan': 'c',
+  fuse: 'f',
+  split: 's',
+  bridge: 'b',
+  press: 'p',
+  mixer: 'x',
+  recycler: 'y',
+  'sorter-magenta': 'M',
+  'sorter-cyan': 'K',
+  'sorter-violet': 'V',
+  'sorter-raw': 'R',
+  'sorter-core': 'O',
+  'sorter-shell': 'H',
+  'sorter-product': 'P',
+};
+const PART_LETTER: Record<string, PartKind> = Object.fromEntries(
+  Object.entries(LETTER_OF_PART).map(([kind, letter]) => [letter, kind as PartKind]),
+);
 
 const COLORS = ['raw', 'magenta', 'cyan', 'violet'] as const;
 
@@ -50,7 +71,7 @@ export const levelFileSchema = z.strictObject({
   map: gridSchema,
   sources: z.record(z.string().regex(/^[A-C]$/), z.strictObject({ piece: pieceString, interval: z.int().min(1).max(20) })),
   docks: z.record(z.string().regex(/^[1-9]$/), z.strictObject({ piece: pieceString, count: z.int().min(1).max(99) })),
-  tray: z.array(z.enum(['rail', 'tint-magenta', 'tint-cyan', 'fuse'])).min(1),
+  tray: z.array(z.enum(PART_KINDS)).min(1),
   targets: z.strictObject({ speed: z.int().min(1), cost: z.int().min(0), space: z.int().min(0) }),
   /** Hint step 1: one line that points the right way. */
   nudge: z.string().min(1),
@@ -61,7 +82,7 @@ export const levelFileSchema = z.strictObject({
     .strictObject({
       text: z.string().min(1),
       drag: z.array(cellTuple).min(2).optional(),
-      tool: z.enum(['rail', 'tint-magenta', 'tint-cyan', 'fuse']).optional(),
+      tool: z.enum(PART_KINDS).optional(),
       at: cellTuple.optional(),
       cells: z.array(cellTuple).optional(),
     })

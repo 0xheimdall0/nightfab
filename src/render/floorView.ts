@@ -6,9 +6,10 @@
  */
 
 import { DELTA, OPPOSITE } from '../sim/grid';
-import type { Sim, SlotKind } from '../sim/sim';
+import { outputSides, type Sim, type SlotKind } from '../sim/sim';
 import type { Cell, Color, Dir, Layout, LevelDef, Part, PieceSpec } from '../sim/types';
 import { palette } from './palette';
+import { drawMachineIcon, machineColor } from './machines';
 import { COLOR_FILL, drawPiece } from './pieces';
 
 export interface Ghost {
@@ -51,6 +52,10 @@ const SLOT_OFFSET: Record<SlotKind, { x: number; y: number }> = {
   main: { x: 0, y: 0 },
   core: { x: -0.2, y: -0.2 },
   shell: { x: 0.2, y: 0.2 },
+  mag: { x: -0.2, y: -0.2 },
+  cya: { x: 0.2, y: 0.2 },
+  h: { x: 0, y: -0.06 },
+  v: { x: -0.06, y: 0 },
 };
 
 export class FloorView {
@@ -266,7 +271,8 @@ export class FloorView {
       const into = OPPOSITE[side];
       const part = scene.layout.get(n.r * this.cols + n.c);
       const src = scene.level.sources.find((s) => s.at.c === n.c && s.at.r === n.r);
-      if ((part && part.out === into) || (src && src.out === into)) sides.push(side);
+      const pushes = part ? (part.kind === 'bridge' ? true : outputSides(part).includes(into)) : false;
+      if (pushes || (src && src.out === into)) sides.push(side);
     }
     return sides;
   }
@@ -283,10 +289,15 @@ export class FloorView {
     for (const [idx, part] of scene.layout) {
       const cell = { c: idx % this.cols, r: Math.floor(idx / this.cols) };
       const color = colorFor(idx);
-      segs.push({ cell, side: part.out, color });
-      const feeds = this.feeders(scene, cell).filter((s) => s !== part.out);
+      if (part.kind === 'bridge') {
+        // Bridges carry both lanes; drawn by drawMachine on top.
+        continue;
+      }
+      const outs = outputSides(part);
+      for (const side of outs) segs.push({ cell, side, color });
+      const feeds = this.feeders(scene, cell).filter((s) => !outs.includes(s));
       for (const side of feeds) segs.push({ cell, side, color });
-      if (feeds.length === 0 && part.kind === 'rail') segs.push({ cell, side: OPPOSITE[part.out], color });
+      if (feeds.length === 0 && (part.kind === 'rail' || part.kind === 'split')) segs.push({ cell, side: OPPOSITE[part.out], color });
     }
     for (const s of scene.level.sources) segs.push({ cell: s.at, side: s.out, color: palette.line });
     for (const d of scene.level.docks) for (const side of this.feeders(scene, d.at)) segs.push({ cell: d.at, side, color: palette.line });
@@ -405,29 +416,46 @@ export class FloorView {
 
   private drawMachine(ctx: CanvasRenderingContext2D, part: Part, cell: Cell, inset: number, alpha = 1): void {
     const t = this.tile;
-    const color = part.kind === 'tint-magenta' ? palette.magenta : part.kind === 'tint-cyan' ? palette.cyan : palette.text;
+    const c = this.center(cell);
     ctx.save();
     ctx.globalAlpha = alpha;
+    if (part.kind === 'bridge') {
+      // A crossing: the horizontal lane below, the vertical deck above.
+      const band = t * 0.4;
+      const inner = t * 0.28;
+      const x0 = this.px(cell.c);
+      const y0 = this.py(cell.r);
+      ctx.fillStyle = palette.line;
+      ctx.fillRect(x0, c.y - band / 2, t, band);
+      ctx.fillStyle = palette.rail;
+      ctx.fillRect(x0, c.y - inner / 2, t, inner);
+      ctx.fillStyle = palette.background;
+      ctx.fillRect(c.x - band / 2 - 3, y0 + t * 0.12, band + 6, t * 0.76);
+      ctx.fillStyle = '#6F8D9C';
+      ctx.fillRect(c.x - band / 2, y0, band, t);
+      ctx.fillStyle = palette.panel;
+      ctx.fillRect(c.x - inner / 2, y0, inner, t);
+      ctx.restore();
+      return;
+    }
+    const color = machineColor(part.kind);
     this.chamfer(ctx, cell, inset, t * 0.15);
     ctx.fillStyle = palette.panel;
     ctx.fill();
     ctx.lineWidth = 2;
     ctx.strokeStyle = color;
     ctx.stroke();
-    const c = this.center(cell);
-    ctx.fillStyle = color;
-    ctx.strokeStyle = color;
-    if (part.kind === 'fuse') {
-      const h = t * 0.15;
-      ctx.lineWidth = Math.max(2, t * 0.06);
-      ctx.strokeRect(c.x - h, c.y - h, h * 2, h * 2);
-      ctx.beginPath();
-      ctx.arc(c.x, c.y, t * 0.055, 0, Math.PI * 2);
-      ctx.fill();
-    } else {
-      drawDrop(ctx, c.x, c.y, t * 0.17);
-    }
-    this.notch(ctx, cell, part.out, color, inset);
+    // Icons are drawn pointing east, then turned to the part's direction.
+    const angle = { E: 0, S: Math.PI / 2, W: Math.PI, N: -Math.PI / 2 }[part.out];
+    ctx.save();
+    ctx.translate(c.x, c.y);
+    // Drops, mixers, fuses and recyclers stay upright; directional icons turn.
+    const upright = part.kind === 'tint-magenta' || part.kind === 'tint-cyan' || part.kind === 'mixer' || part.kind === 'fuse' || part.kind === 'recycler';
+    if (!upright) ctx.rotate(angle);
+    drawMachineIcon(ctx, part.kind, 0, 0, t * 0.27);
+    ctx.restore();
+    const outs = outputSides(part);
+    outs.forEach((d, i) => this.notch(ctx, cell, d, i === 0 ? color : palette.textDim, inset));
     ctx.restore();
   }
 

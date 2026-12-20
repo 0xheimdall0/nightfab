@@ -73,7 +73,11 @@ async function boot(): Promise<void> {
   // Dev and test shortcuts: ?level=d9-03 opens a factory, ?stress the stress scene.
   const params = new URLSearchParams(location.search);
   const direct = params.get('level') ? LEVELS.findIndex((l) => l.def.id === params.get('level')) : -1;
-  if (params.has('stress')) show(() => openStress(root, map));
+  if (params.has('editor')) {
+    // Developer-only level editor, loaded on demand.
+    const { openEditor } = await import('./dev/editor');
+    openEditor(root);
+  } else if (params.has('stress')) show(() => openStress(root, map));
   else if (direct >= 0) build(direct);
   else map();
 }

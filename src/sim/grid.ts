@@ -9,6 +9,7 @@ export const DELTA: Record<Dir, { dc: number; dr: number }> = {
 
 export const OPPOSITE: Record<Dir, Dir> = { N: 'S', E: 'W', S: 'N', W: 'E' };
 export const CLOCKWISE: Record<Dir, Dir> = { N: 'E', E: 'S', S: 'W', W: 'N' };
+export const COUNTER: Record<Dir, Dir> = { N: 'W', E: 'N', S: 'E', W: 'S' };
 
 export function step(cell: Cell, dir: Dir): Cell {
   return { c: cell.c + DELTA[dir].dc, r: cell.r + DELTA[dir].dr };

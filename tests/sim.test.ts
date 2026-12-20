@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { PART_KINDS } from '../src/sim/types';
 import { loadLevel } from '../src/sim/level';
 import { Sim, evaluate, wrongPieceMessage } from '../src/sim/sim';
 import type { Layout } from '../src/sim/types';
@@ -20,7 +21,7 @@ function make(opts: {
     map: pad(opts.map),
     sources: opts.sources ?? { A: { piece: 'core raw', interval: 1 } },
     docks: opts.docks ?? { '1': { piece: 'core raw', count: 3 } },
-    tray: ['rail', 'tint-magenta', 'tint-cyan', 'fuse'],
+    tray: [...PART_KINDS],
     targets: { speed: 1, cost: 0, space: 0 },
     nudge: 'n',
     solutions: [{ name: 's', grid: pad(opts.layout) }],
@@ -267,5 +268,108 @@ describe('wrong pieces', () => {
       'This core is cyan; the order needs magenta',
     );
     expect(wrongPieceMessage({ kind: 'core', color: 'raw' }, { kind: 'shell', color: 'raw' })).toBe('This is a core; the order needs shells');
+  });
+});
+
+describe('milestone 3 machines', () => {
+  const all = { tray: undefined };
+  void all;
+
+  it('split sends pieces left and right in turn', () => {
+    // Split at (3,1) facing E: it sends to its left (north) and right (south) in turn.
+    const { sim } = make({
+      map: ['.. .. .. .. .. .. ..', 'A> .. .. .. .. .. ..', '.. .. .. .. .. .. ..', '.. .. .. .. .. .. D1'],
+      layout: ['.. .. .. r> r> r> ..', 'A> r> r> s> .. .. ..', '.. .. .. r> r> r> ..', '.. .. .. .. .. .. D1'],
+      docks: { '1': { piece: 'core raw', count: 99 } },
+    });
+    // Track which way pieces leave the split (3,1): up to (3,0) or down to (3,2).
+    const seen: string[] = [];
+    let up = new Set<number>();
+    let down = new Set<number>();
+    for (let i = 0; i < 14; i++) {
+      sim.step();
+      const u = sim.pieceAt({ c: 3, r: 0 });
+      const d = sim.pieceAt({ c: 3, r: 2 });
+      if (u && !up.has(u.id)) {
+        up.add(u.id);
+        seen.push('up');
+      }
+      if (d && !down.has(d.id)) {
+        down.add(d.id);
+        seen.push('down');
+      }
+    }
+    expect(seen.length).toBeGreaterThanOrEqual(4);
+    for (let i = 1; i < seen.length; i++) expect(seen[i]).not.toBe(seen[i - 1]);
+    up = new Set();
+    down = new Set();
+  });
+
+  it('split skips a blocked side', () => {
+    // The top output is a dead end; once it is full, everything goes down.
+    const { sim } = make({
+      map: ['.. .. .. .. .. .. ..', 'A> .. .. .. .. .. ..', '.. .. .. .. .. .. ..', '.. .. .. D1 .. .. ..'],
+      layout: ['.. .. .. r^ .. .. ..', 'A> r> r> s> .. .. ..', '.. .. .. rv .. .. ..', '.. .. .. D1 .. .. ..'],
+      docks: { '1': { piece: 'core raw', count: 8 } },
+    });
+    run(sim, 40);
+    expect(sim.status).toBe('complete');
+  });
+
+  it('bridge lets two lines cross without mixing', () => {
+    const { sim } = make({
+      map: ['.. .. .. Bv .. .. ..', '.. .. .. .. .. .. ..', 'A> .. .. .. .. .. D1', '.. .. .. .. .. .. ..', '.. .. .. D2 .. .. ..'],
+      layout: ['.. .. .. Bv .. .. ..', '.. .. .. rv .. .. ..', 'A> r> r> b> r> r> D1', '.. .. .. rv .. .. ..', '.. .. .. D2 .. .. ..'],
+      sources: { A: { piece: 'core magenta', interval: 1 }, B: { piece: 'core cyan', interval: 1 } },
+      docks: { '1': { piece: 'core magenta', count: 6 }, '2': { piece: 'core cyan', count: 6 } },
+    });
+    run(sim, 30);
+    expect(sim.status).toBe('complete');
+  });
+
+  it('sorter sends its filter straight on and the rest to its right', () => {
+    const { sim } = make({
+      map: ['.. .. .. .. .. .. ..', 'A> .. .. .. .. .. D1', '.. .. .. .. .. .. ..', '.. .. .. D2 .. .. ..'],
+      layout: ['.. .. .. .. .. .. ..', 'A> r> m> M> r> r> D1', '.. .. .. rv .. .. ..', '.. .. .. D2 .. .. ..'],
+      sources: { A: { piece: 'core raw', interval: 1 } },
+      docks: { '1': { piece: 'core magenta', count: 4 }, '2': { piece: 'core cyan', count: 1 } },
+    });
+    run(sim, 20);
+    expect(sim.delivered[0]).toBeGreaterThanOrEqual(4);
+    expect(sim.delivered[1]).toBe(0); // nothing went right: all were magenta
+    expect(sim.status).toBe('running');
+  });
+
+  it('press turns a core into a shell', () => {
+    const { sim } = make({ map: ['A> .. .. D1 .. .. ..'], layout: ['A> r> p> D1 .. .. ..'], docks: { '1': { piece: 'shell raw', count: 3 } } });
+    run(sim, 12);
+    expect(sim.status).toBe('complete');
+  });
+
+  it('mixer makes one violet piece from a magenta and a cyan one, shaped like the magenta one', () => {
+    const { sim } = make({
+      map: ['A> .. .. .. D1 .. ..', '.. .. .. .. .. .. ..', 'B> .. .. .. .. .. ..'],
+      layout: ['A> m> r> x> D1 .. ..', '.. .. .. r^ .. .. ..', 'B> c> r> r^ .. .. ..'],
+      sources: { A: { piece: 'shell raw', interval: 1 }, B: { piece: 'core raw', interval: 1 } },
+      docks: { '1': { piece: 'shell violet', count: 3 } },
+    });
+    run(sim, 20);
+    expect(sim.status).toBe('complete');
+  });
+
+  it('recycler turns any piece into a raw one; a product becomes a raw core', () => {
+    const { sim } = make({ map: ['A> .. .. D1 .. .. ..'], layout: ['A> r> y> D1 .. .. ..'], docks: { '1': { piece: 'core raw', count: 2 } } });
+    sim.place({ c: 1, r: 0 }, { kind: 'product', core: 'magenta', shell: 'cyan' });
+    run(sim, 3);
+    expect(sim.delivered[0]).toBeGreaterThanOrEqual(1);
+    expect(sim.status).not.toBe('wrong');
+  });
+
+  it('no part takes a piece through one of its outputs', () => {
+    // A rail pointing into a split's output side stays put.
+    const { sim } = make({ map: ['A> .. .. .. .. .. D1'], layout: ['A> .. .. sv r< .. D1'] });
+    sim.place({ c: 4, r: 0 }, { kind: 'core', color: 'raw' });
+    run(sim, 3);
+    expect(sim.pieceAt({ c: 4, r: 0 })).toBeDefined();
   });
 });
