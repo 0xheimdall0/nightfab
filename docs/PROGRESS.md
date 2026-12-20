@@ -1,8 +1,9 @@
 # Progress
 
-## Milestone 0: on the phone first (in progress)
+## Milestone 0: on the phone first (done, 20 Dec 2026)
 
-v0.0.1 installed and working on the iPhone (20 Dec 2026). v0.0.2 tests the update path.
+v0.0.1 installed through SideStore and working on the iPhone; updating to v0.0.2
+from SideStore kept the saved counter. Full chain verified.
 
 Done:
 - Vite + TypeScript + Capacitor 9 app: title, one piece moving on a rail loop,
@@ -14,8 +15,7 @@ Done:
 - GitHub Actions: tests, unsigned IPA on `xcode-27`, Release, source update.
 - `docs/INSTALL.md` for SideStore.
 
-Waiting on the user:
-- Install through SideStore, test the counter and vibration on the iPhone.
-- Install an update (second release) and check the counter is kept.
+SideStore notes: LocalDevVPN left the App Store; WireGuard + EMProxy and the
+Anisette sign-in fix are in docs/INSTALL.md.
 
 Next: milestone 1 (simulation, Rail, Tint, Fuse, 5 levels, build screen).
