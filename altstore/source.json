@@ -15,7 +15,17 @@
       "iconURL": "https://raw.githubusercontent.com/0xheimdall0/nightfab/main/assets/icon-1024.png",
       "tintColor": "#E6FF3B",
       "category": "games",
-      "versions": [],
+      "versions": [
+        {
+          "version": "0.0.1",
+          "buildVersion": "1",
+          "date": "2026-12-20",
+          "localizedDescription": "Nightfab 0.0.1 (build 1).",
+          "downloadURL": "https://github.com/0xheimdall0/nightfab/releases/download/v0.0.1/Nightfab.ipa",
+          "size": 539771,
+          "minOSVersion": "16.0"
+        }
+      ],
       "appPermissions": {
         "entitlements": [],
         "privacy": {}
