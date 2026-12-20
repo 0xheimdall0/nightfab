@@ -18,7 +18,7 @@ Done:
 SideStore notes: LocalDevVPN left the App Store; WireGuard + EMProxy and the
 Anisette sign-in fix are in docs/INSTALL.md.
 
-## Milestone 1: does it feel good? (built, waiting for feedback)
+## Milestone 1: does it feel good? (done: feedback applied in v0.1.1)
 
 - Simulation with rails, tint, fuse, fair merges, loops, jams, wrong pieces,
   edits mid-run; 61 unit tests.
@@ -33,4 +33,15 @@ Anisette sign-in fix are in docs/INSTALL.md.
 - Targets currently equal the stored solutions (no trade-offs yet): to revisit
   with the 10 levels of milestone 2.
 
-Next: milestone 2 (result screen, map, credits, shifts, hints, guidance, 10 levels).
+## Milestone 2: the full loop (built, waiting for feedback)
+
+- Dock 9 map (isometric, towers lit per goal, energy line, next job in yellow,
+  welcome-back line, tabs with Contracts/Workshop locked), credits and shifts.
+- Result screen like the mockup (dark panel), shift line, goal bars.
+- 10 levels; levels 2, 6 and 8 have speed/cost/space trade-offs.
+- Hints in three steps, skip, lessons with a ghost finger, dispatcher lines.
+- Settings: vibration, export/import save. Save v3 with migration from v2.
+- 87 unit tests, 9 browser tests (stable over 6 repeats).
+
+Next: milestone 3 (Split, Bridge, Sorter, Press, Buffer, Recycler, level
+editor, districts 2-4).

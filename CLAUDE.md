@@ -32,7 +32,13 @@ refuses); CI runs it. Never commit with failing tests.
 - `src/game/`: build screen (`buildScreen.ts`: input, loop, result),
   pure editing logic with undo (`editor.ts`), long-press card (`infoCard.ts`),
   stress scene (`stress.ts`).
-- `src/ui/`: level list (stand-in for the map until milestone 2), icons.
+- `src/ui/`: map screen (`mapScreen.ts`: next job, unlocks, labels, tabs),
+  settings (vibration, save export/import), icons.
+- `src/game/economy.ts`: credits and shifts (rules in its header).
+- `src/render/cityMap.ts` (isometric district), `resultArt.ts`.
+- `src/platform/saveFile.ts`: export (share sheet in the app, download in a
+  browser) and import (file picker).
+- `docs/SPOILERS.md`: story bible. Never describe its secrets to the user.
 - `src/platform/`: save (versioned, migrations, backup) and device (haptics,
   Capacitor Preferences, Reduce Motion).
 - `src/render/`: canvas drawing; `floorView.ts` (static layer cached, pieces
@@ -85,3 +91,17 @@ refuses); CI runs it. Never commit with failing tests.
 - Rail tiles take the colour of the last piece that crossed them.
 - Save v2: per level layout grid, completed, best per goal and its layout.
 - No magnifier while drawing (tried in v0.1.0, the user disliked it).
+- Economy: tower income = 40 + 10 x level index + 20 per goal reached there.
+  A shift (all towers pay) passes on a first clear or a goal reached for the
+  first time on that level. Workshop (spending) comes in milestone 4.
+- Unlocks: a factory opens when the previous one is finished or skipped.
+  Next job = first open one neither finished nor skipped.
+- Hints: nudge (level `nudge`), key part (level `key`, default the first
+  solution's machines), full solution with "Use this factory" (undoable).
+- Lessons (level `lesson`): ghost finger for `drag`/`tool`+`at`, or highlighted
+  `cells`; auto on first visit to an empty floor, replay from Hints. Lesson and
+  hint messages replace the dispatcher line, never cover the floor.
+- Dispatcher Vey speaks one line on the map/result until Dock 9 is done; the
+  build screen shows each level's `brief` as her line.
+- The save is written at once when a factory opens and when the app goes to
+  the background; layout edits are batched (300 ms).

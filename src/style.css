@@ -33,6 +33,10 @@
   --safe-right: env(safe-area-inset-right, 0px);
 }
 
+[hidden] {
+  display: none !important;
+}
+
 * {
   box-sizing: border-box;
   margin: 0;
