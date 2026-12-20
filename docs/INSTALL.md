@@ -42,7 +42,8 @@ December 2026. If a screen looks different, those pages are the reference.
      configuration.
 
    > SideStore's guide recommends an app called LocalDevVPN for this step. In
-   > December 2026 it is no longer in the App Store, in any country. SideStore's
+   > December 2026 it is no longer in the App Store (checked in 7 countries,
+   > France and the US included). SideStore's
    > documentation still describes WireGuard as an older alternative, and the
    > versions it lists include the current stable SideStore (0.6.4). If
    > LocalDevVPN comes back, either one is fine.
