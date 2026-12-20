@@ -57,3 +57,10 @@ refuses); CI runs it. Never commit with failing tests.
 - Speed is one live beat counter; perf measured with a 100+ piece stress scene
   (the 7×8 floor holds at most 56).
 - Story secrets go only in `docs/SPOILERS.md`; never describe them to the user.
+- Rails flow the way they were drawn (chevrons show it); drawing back over a
+  rail reverses it. A tile never takes input from the tile it outputs to.
+- Tint: one tray item per colour (Tint magenta, Tint cyan); tap only rotates.
+- Fuse: takes one core and one shell from any non-output side, outputs the
+  product on its output side.
+- Orders count matching pieces in any order; a wrong piece pauses the run with
+  one sentence.
