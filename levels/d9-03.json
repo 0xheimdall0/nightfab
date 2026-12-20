@@ -12,10 +12,27 @@
     ".. .. .. .. .. .. ..",
     "D1 .. .. .. .. .. .."
   ],
-  "sources": { "A": { "piece": "core raw", "interval": 2 } },
-  "docks": { "1": { "piece": "core magenta", "count": 6 } },
-  "tray": ["rail", "tint-magenta"],
-  "targets": { "speed": 26, "cost": 46, "space": 14 },
+  "sources": {
+    "A": {
+      "piece": "core raw",
+      "interval": 2
+    }
+  },
+  "docks": {
+    "1": {
+      "piece": "core magenta",
+      "count": 6
+    }
+  },
+  "tray": [
+    "rail",
+    "tint-magenta"
+  ],
+  "targets": {
+    "speed": 26,
+    "cost": 46,
+    "space": 14
+  },
   "solutions": [
     {
       "name": "around the wall",
@@ -30,5 +47,14 @@
         "D1 .. .. .. .. .. .."
       ]
     }
-  ]
+  ],
+  "nudge": "The wall is in the way: go around it on the right, and tint on the way.",
+  "lesson": {
+    "text": "Tap Tint, then a rail: the rail becomes a tint.",
+    "tool": "tint-magenta",
+    "at": [
+      4,
+      2
+    ]
+  }
 }

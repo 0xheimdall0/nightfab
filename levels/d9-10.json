@@ -1,0 +1,66 @@
+{
+  "id": "d9-10",
+  "title": "Night market",
+  "brief": "The market wants light: cells and cyan cores, all at once.",
+  "map": [
+    ".. Cv .. Av .. Bv ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. ## .. .. .. ..",
+    ".. .. ## .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ##",
+    ".. D2 .. .. D1 .. .."
+  ],
+  "sources": {
+    "A": {
+      "piece": "core raw",
+      "interval": 2
+    },
+    "B": {
+      "piece": "shell raw",
+      "interval": 2
+    },
+    "C": {
+      "piece": "core raw",
+      "interval": 2
+    }
+  },
+  "docks": {
+    "1": {
+      "piece": "product magenta/cyan",
+      "count": 6
+    },
+    "2": {
+      "piece": "core cyan",
+      "count": 6
+    }
+  },
+  "tray": [
+    "rail",
+    "tint-magenta",
+    "tint-cyan",
+    "fuse"
+  ],
+  "targets": {
+    "speed": 19,
+    "cost": 118,
+    "space": 18
+  },
+  "nudge": "Three lines that never cross: cyan cores on the left, the fuse on the right.",
+  "solutions": [
+    {
+      "name": "three lines",
+      "grid": [
+        ".. Cv .. Av .. Bv ..",
+        ".. rv .. rv .. rv ..",
+        ".. cv .. mv .. cv ..",
+        ".. rv ## rv .. rv ..",
+        ".. rv ## rv .. rv ..",
+        ".. rv .. r> fv r< ..",
+        ".. rv .. .. rv .. ##",
+        ".. D2 .. .. D1 .. .."
+      ]
+    }
+  ]
+}

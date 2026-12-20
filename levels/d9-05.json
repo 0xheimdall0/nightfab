@@ -12,10 +12,33 @@
     ".. .. .. .. .. .. ..",
     ".. .. .. D1 .. .. .."
   ],
-  "sources": { "A": { "piece": "core raw", "interval": 2 }, "B": { "piece": "shell raw", "interval": 2 } },
-  "docks": { "1": { "piece": "product magenta/cyan", "count": 10 } },
-  "tray": ["rail", "tint-magenta", "tint-cyan", "fuse"],
-  "targets": { "speed": 28, "cost": 92, "space": 14 },
+  "sources": {
+    "A": {
+      "piece": "core raw",
+      "interval": 2
+    },
+    "B": {
+      "piece": "shell raw",
+      "interval": 2
+    }
+  },
+  "docks": {
+    "1": {
+      "piece": "product magenta/cyan",
+      "count": 10
+    }
+  },
+  "tray": [
+    "rail",
+    "tint-magenta",
+    "tint-cyan",
+    "fuse"
+  ],
+  "targets": {
+    "speed": 28,
+    "cost": 92,
+    "space": 14
+  },
   "solutions": [
     {
       "name": "two lanes",
@@ -30,5 +53,6 @@
         ".. .. .. D1 .. .. .."
       ]
     }
-  ]
+  ],
+  "nudge": "Tint each line before the fuse: cores magenta, shells cyan."
 }

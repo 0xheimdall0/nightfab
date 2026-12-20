@@ -1,0 +1,82 @@
+{
+  "id": "d9-08",
+  "title": "Second intake",
+  "brief": "Cores are slow to come. There is a second intake.",
+  "map": [
+    "Av D1 .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. B<",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    "C^ .. .. .. .. .. .."
+  ],
+  "sources": {
+    "A": {
+      "piece": "core raw",
+      "interval": 4
+    },
+    "B": {
+      "piece": "shell raw",
+      "interval": 2
+    },
+    "C": {
+      "piece": "core raw",
+      "interval": 4
+    }
+  },
+  "docks": {
+    "1": {
+      "piece": "product raw/raw",
+      "count": 8
+    }
+  },
+  "tray": [
+    "rail",
+    "fuse"
+  ],
+  "targets": {
+    "speed": 23,
+    "cost": 48,
+    "space": 10
+  },
+  "nudge": "Cores can reach the fuse from two sides. Or save the rails and wait.",
+  "lesson": {
+    "text": "Faster or cheaper? Each goal can be beaten by a different factory.",
+    "cells": [
+      [
+        0,
+        7
+      ]
+    ]
+  },
+  "solutions": [
+    {
+      "name": "both intakes",
+      "grid": [
+        "Av D1 .. .. .. .. ..",
+        "rv r^ .. .. .. .. ..",
+        "rv r^ .. .. .. .. ..",
+        "r> f^ r< r< r< r< B<",
+        "r> r^ .. .. .. .. ..",
+        "r^ .. .. .. .. .. ..",
+        "r^ .. .. .. .. .. ..",
+        "C^ .. .. .. .. .. .."
+      ]
+    },
+    {
+      "name": "one intake",
+      "grid": [
+        "Av D1 .. .. .. .. ..",
+        "rv r^ .. .. .. .. ..",
+        "rv r^ .. .. .. .. ..",
+        "r> f^ r< r< r< r< B<",
+        ".. .. .. .. .. .. ..",
+        ".. .. .. .. .. .. ..",
+        ".. .. .. .. .. .. ..",
+        "C^ .. .. .. .. .. .."
+      ]
+    }
+  ]
+}

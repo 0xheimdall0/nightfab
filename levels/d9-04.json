@@ -12,10 +12,31 @@
     ".. .. .. .. .. .. ..",
     ".. .. .. D1 .. .. .."
   ],
-  "sources": { "A": { "piece": "core raw", "interval": 2 }, "B": { "piece": "shell raw", "interval": 2 } },
-  "docks": { "1": { "piece": "product raw/raw", "count": 5 } },
-  "tray": ["rail", "fuse"],
-  "targets": { "speed": 19, "cost": 58, "space": 15 },
+  "sources": {
+    "A": {
+      "piece": "core raw",
+      "interval": 2
+    },
+    "B": {
+      "piece": "shell raw",
+      "interval": 2
+    }
+  },
+  "docks": {
+    "1": {
+      "piece": "product raw/raw",
+      "count": 5
+    }
+  },
+  "tray": [
+    "rail",
+    "fuse"
+  ],
+  "targets": {
+    "speed": 19,
+    "cost": 58,
+    "space": 15
+  },
   "solutions": [
     {
       "name": "meet in the middle",
@@ -30,5 +51,14 @@
         ".. .. .. D1 .. .. .."
       ]
     }
-  ]
+  ],
+  "nudge": "Bring both lines to the same tile from two sides. Put the fuse there.",
+  "lesson": {
+    "text": "A fuse takes a core from one side and a shell from another.",
+    "tool": "fuse",
+    "at": [
+      3,
+      4
+    ]
+  }
 }

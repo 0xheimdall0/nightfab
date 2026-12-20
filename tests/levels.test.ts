@@ -40,6 +40,7 @@ describe('level schema', () => {
     docks: { '1': { piece: 'core raw', count: 1 } },
     tray: ['rail'],
     targets: { speed: 1, cost: 1, space: 1 },
+    nudge: 'n',
     solutions: [{ name: 's', grid: ['A> r> D1 .. .. .. ..', ...Array.from({ length: 7 }, () => '.. .. .. .. .. .. ..')] }],
   };
 

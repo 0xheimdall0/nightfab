@@ -14,6 +14,7 @@ const level = loadLevel({
   docks: { '1': { piece: 'core raw', count: 1 } },
   tray: ['rail', 'tint-magenta'],
   targets: { speed: 1, cost: 1, space: 1 },
+  nudge: 'n',
   solutions: [{ name: 's', grid: rows(['A> .. .. .. ## .. D1']) }],
 }).def;
 

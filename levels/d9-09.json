@@ -1,0 +1,52 @@
+{
+  "id": "d9-09",
+  "title": "Narrow way",
+  "brief": "Old racks everywhere. Find the way through.",
+  "map": [
+    "A> .. .. ## .. .. ..",
+    "## ## .. ## .. ## ..",
+    ".. .. .. .. .. ## ..",
+    ".. ## ## ## .. ## ..",
+    ".. .. .. ## .. .. ..",
+    "## ## .. ## ## ## ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. D1"
+  ],
+  "sources": {
+    "A": {
+      "piece": "core raw",
+      "interval": 2
+    }
+  },
+  "docks": {
+    "1": {
+      "piece": "core cyan",
+      "count": 8
+    }
+  },
+  "tray": [
+    "rail",
+    "tint-cyan"
+  ],
+  "targets": {
+    "speed": 28,
+    "cost": 42,
+    "space": 12
+  },
+  "nudge": "Start right, then go down where the racks open.",
+  "solutions": [
+    {
+      "name": "through",
+      "grid": [
+        "A> r> rv ## .. .. ..",
+        "## ## rv ## .. ## ..",
+        ".. .. r> r> rv ## ..",
+        ".. ## ## ## cv ## ..",
+        ".. .. .. ## r> r> rv",
+        "## ## .. ## ## ## rv",
+        ".. .. .. .. .. .. rv",
+        ".. .. .. .. .. .. D1"
+      ]
+    }
+  ]
+}

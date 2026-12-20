@@ -22,6 +22,7 @@ function make(opts: {
     docks: opts.docks ?? { '1': { piece: 'core raw', count: 3 } },
     tray: ['rail', 'tint-magenta', 'tint-cyan', 'fuse'],
     targets: { speed: 1, cost: 0, space: 0 },
+    nudge: 'n',
     solutions: [{ name: 's', grid: pad(opts.layout) }],
   });
   const layout = loaded.solutions[0]!.layout;

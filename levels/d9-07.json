@@ -1,0 +1,74 @@
+{
+  "id": "d9-07",
+  "title": "Two docks",
+  "brief": "Two clients, two docks. Each takes only its own order.",
+  "map": [
+    ".. Av .. .. .. Bv ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. D2 .. .. .. D1 .."
+  ],
+  "sources": {
+    "A": {
+      "piece": "core raw",
+      "interval": 2
+    },
+    "B": {
+      "piece": "core raw",
+      "interval": 2
+    }
+  },
+  "docks": {
+    "1": {
+      "piece": "core magenta",
+      "count": 6
+    },
+    "2": {
+      "piece": "core cyan",
+      "count": 6
+    }
+  },
+  "tray": [
+    "rail",
+    "tint-magenta",
+    "tint-cyan"
+  ],
+  "targets": {
+    "speed": 18,
+    "cost": 60,
+    "space": 12
+  },
+  "nudge": "Follow each dock back to an intake, and tint each line its own colour.",
+  "lesson": {
+    "text": "Two docks, two orders. Long-press a dock to see what it takes.",
+    "cells": [
+      [
+        1,
+        7
+      ],
+      [
+        5,
+        7
+      ]
+    ]
+  },
+  "solutions": [
+    {
+      "name": "straight lanes",
+      "grid": [
+        ".. Av .. .. .. Bv ..",
+        ".. rv .. .. .. rv ..",
+        ".. rv .. .. .. rv ..",
+        ".. cv .. .. .. mv ..",
+        ".. rv .. .. .. rv ..",
+        ".. rv .. .. .. rv ..",
+        ".. rv .. .. .. rv ..",
+        ".. D2 .. .. .. D1 .."
+      ]
+    }
+  ]
+}

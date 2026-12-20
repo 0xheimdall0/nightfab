@@ -12,10 +12,26 @@
     ".. .. .. .. .. .. ..",
     ".. .. .. .. .. .. .."
   ],
-  "sources": { "A": { "piece": "core raw", "interval": 2 } },
-  "docks": { "1": { "piece": "core raw", "count": 5 } },
-  "tray": ["rail"],
-  "targets": { "speed": 17, "cost": 14, "space": 7 },
+  "sources": {
+    "A": {
+      "piece": "core raw",
+      "interval": 2
+    }
+  },
+  "docks": {
+    "1": {
+      "piece": "core raw",
+      "count": 5
+    }
+  },
+  "tray": [
+    "rail"
+  ],
+  "targets": {
+    "speed": 17,
+    "cost": 14,
+    "space": 7
+  },
   "solutions": [
     {
       "name": "straight down",
@@ -30,5 +46,47 @@
         ".. .. .. .. .. .. .."
       ]
     }
-  ]
+  ],
+  "nudge": "Start on the intake and keep your finger down until the dock.",
+  "lesson": {
+    "text": "Drag from the intake to the dock.",
+    "drag": [
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        2,
+        5
+      ],
+      [
+        3,
+        5
+      ],
+      [
+        4,
+        5
+      ],
+      [
+        5,
+        5
+      ]
+    ]
+  }
 }

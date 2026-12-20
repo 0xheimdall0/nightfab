@@ -41,6 +41,7 @@ const pieceString = z.string().refine((s) => {
 }, 'piece must look like "core raw", "shell cyan" or "product magenta/cyan"');
 
 const gridSchema = z.array(z.string());
+const cellTuple = z.tuple([z.int().min(0).max(6), z.int().min(0).max(7)]);
 
 export const levelFileSchema = z.strictObject({
   id: z.string().regex(/^[a-z0-9-]+$/),
@@ -51,6 +52,20 @@ export const levelFileSchema = z.strictObject({
   docks: z.record(z.string().regex(/^[1-9]$/), z.strictObject({ piece: pieceString, count: z.int().min(1).max(99) })),
   tray: z.array(z.enum(['rail', 'tint-magenta', 'tint-cyan', 'fuse'])).min(1),
   targets: z.strictObject({ speed: z.int().min(1), cost: z.int().min(0), space: z.int().min(0) }),
+  /** Hint step 1: one line that points the right way. */
+  nudge: z.string().min(1),
+  /** Hint step 2: the cells of the key part (default: the machines of the first solution). */
+  key: z.array(cellTuple).optional(),
+  /** The level's one idea, shown by doing: a ghost finger, a tool to tap, or tiles to look at. */
+  lesson: z
+    .strictObject({
+      text: z.string().min(1),
+      drag: z.array(cellTuple).min(2).optional(),
+      tool: z.enum(['rail', 'tint-magenta', 'tint-cyan', 'fuse']).optional(),
+      at: cellTuple.optional(),
+      cells: z.array(cellTuple).optional(),
+    })
+    .optional(),
   solutions: z
     .array(z.strictObject({ name: z.string().min(1), grid: gridSchema }))
     .min(1),
@@ -75,9 +90,24 @@ function isStatic(tok: string): boolean {
   return tok === '##' || /^[A-C][\^>v<]$/.test(tok) || /^D[1-9]$/.test(tok);
 }
 
+export interface Lesson {
+  text: string;
+  /** A ghost finger draws this path. */
+  drag?: Cell[];
+  /** A ghost finger taps this tray tool, then the cell `at`. */
+  tool?: PartKind;
+  at?: Cell;
+  /** Tiles to point out. */
+  cells?: Cell[];
+}
+
 export interface LoadedLevel {
   def: LevelDef;
   solutions: { name: string; layout: Layout }[];
+  nudge: string;
+  /** Hint step 2. */
+  key: Cell[];
+  lesson: Lesson | null;
 }
 
 /** Checks a level file and turns it into simulation data. Throws with a clear message. */
@@ -150,7 +180,22 @@ export function loadLevel(raw: unknown): LoadedLevel {
     return { name: s.name, layout };
   });
 
-  return { def, solutions };
+  const cell = ([c, r]: [number, number]): Cell => ({ c, r });
+  const first = solutions[0]!.layout;
+  const key = file.key
+    ? file.key.map(cell)
+    : [...first.entries()].filter(([, p]) => p.kind !== 'rail').map(([idx]) => ({ c: idx % COLS, r: Math.floor(idx / COLS) }));
+  const l = file.lesson;
+  const lesson: Lesson | null = l
+    ? {
+        text: l.text,
+        ...(l.drag ? { drag: l.drag.map(cell) } : {}),
+        ...(l.tool ? { tool: l.tool } : {}),
+        ...(l.at ? { at: cell(l.at) } : {}),
+        ...(l.cells ? { cells: l.cells.map(cell) } : {}),
+      }
+    : null;
+  return { def, solutions, nudge: file.nudge, key, lesson };
 }
 
 /** Reads a saved player layout. Unknown or misplaced tokens are skipped, never fatal. */
