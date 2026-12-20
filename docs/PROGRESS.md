@@ -2,6 +2,8 @@
 
 ## Milestone 0: on the phone first (in progress)
 
+v0.0.1 installed and working on the iPhone (20 Dec 2026). v0.0.2 tests the update path.
+
 Done:
 - Vite + TypeScript + Capacitor 9 app: title, one piece moving on a rail loop,
   Vibrate button, saved counter, version and build number.
