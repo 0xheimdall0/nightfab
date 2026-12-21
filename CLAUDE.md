@@ -26,8 +26,9 @@ refuses); CI runs it. Never commit with failing tests.
   (also: long-press the version line on the home screen), `?editor` the
   developer level editor (`src/dev/editor.ts`: live preview, scores, play,
   "Set targets", copy JSON).
-- `src/districts.ts`: the four districts (Dock 9 `d9-`, Glass Row `gr-`, The
-  Spillway `sp-`, The Crown `cr-`), their map styles; level order follows it.
+- `src/districts.ts`: the five districts (Dock 9 `d9-`, Glass Row `gr-`, The
+  Spillway `sp-`, The Crown `cr-`, The Sprawl `sw-`: hard epilogue), their map
+  styles; level order follows it.
 - `src/sim/`: the deterministic simulation (`sim.ts`, rules in its header),
   level file format and schema (`level.ts`), types. Plain TS, no DOM.
 - `levels/*.json`: level files (grid text format, see `src/sim/level.ts`), each
@@ -149,3 +150,8 @@ refuses); CI runs it. Never commit with failing tests.
   opens the next contract. Screens fade in (180 ms, none with Reduce Motion);
   `show()` in main.ts falls back to the map if a screen throws. Size tests
   round boxes (the fade gives sub-pixel heights).
+- Hard content (v1.2, user's choice): The Sprawl, 10 handmade hard levels after
+  The Crown (all machines, no new ones; never lit until done, even after the
+  ending scene; scene `sw` when finished). Hard contracts `hc-n` (kits key
+  `hc-n`), open once The Crown is done: two big recipes, two docks, 5-9
+  blocked tiles. Contracts screen has a Standard / Hard switch.

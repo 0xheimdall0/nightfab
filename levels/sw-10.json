@@ -1,0 +1,74 @@
+{
+  "id": "sw-10",
+  "title": "Lights on",
+  "from": "vey",
+  "brief": "Last one on my board. Violet in violet, from plain cores, old lanterns and cyan shells. Everything you know, on one floor. -V",
+  "reply": "That's every street. Go home, get some sleep. -V",
+  "map": [
+    ".. .. .. Av .. .. ..",
+    ".. .. .. .. .. .. D2",
+    ".. .. .. .. .. .. ..",
+    "Bv .. .. .. .. .. C<",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. D1 .. .. .."
+  ],
+  "sources": {
+    "A": {
+      "piece": "core raw",
+      "interval": 1
+    },
+    "B": {
+      "piece": "product violet/violet",
+      "interval": 2
+    },
+    "C": {
+      "piece": "shell cyan",
+      "interval": 2
+    }
+  },
+  "docks": {
+    "1": {
+      "piece": "product violet/violet",
+      "count": 3
+    },
+    "2": {
+      "piece": "shell cyan",
+      "count": 3
+    }
+  },
+  "tray": [
+    "rail",
+    "split",
+    "bridge",
+    "recycler",
+    "press",
+    "tint-magenta",
+    "tint-cyan",
+    "mixer",
+    "fuse",
+    "sorter-shell"
+  ],
+  "targets": {
+    "speed": 18,
+    "cost": 265,
+    "space": 22
+  },
+  "nudge": "Two mixers: a violet core from the plain feed, a violet shell from a stripped lantern and a cyan shell.",
+  "solutions": [
+    {
+      "name": "main",
+      "grid": [
+        ".. .. .. Av .. .. ..",
+        ".. .. mv sv cv r> D2",
+        ".. .. r> xv r< r^ ..",
+        "Bv .. .. rv .. s< C<",
+        "yv .. rv b> r< r< ..",
+        "pv .. x> fv .. .. ..",
+        "m> r> r^ rv .. .. ..",
+        ".. .. .. D1 .. .. .."
+      ]
+    }
+  ]
+}

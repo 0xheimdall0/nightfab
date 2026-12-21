@@ -11,7 +11,7 @@ import { openScene } from './ui/scene';
 import { openSettings } from './ui/settingsScreen';
 import { openWorkshop } from './ui/workshopScreen';
 import { openContracts } from './ui/contractsScreen';
-import { contractFor, currentContract } from './game/contracts';
+import { contractFor, currentContract, type Series } from './game/contracts';
 
 async function boot(): Promise<void> {
   const root = document.getElementById('app');
@@ -122,12 +122,19 @@ async function boot(): Promise<void> {
         levels: LEVELS,
         persist,
         onExit: map,
+        series: shownSeries,
+        setSeries: (s) => {
+          shownSeries = s;
+          contracts();
+        },
         open: contract,
       }),
     );
 
-  const contract = (n: number): void => {
-    const c = contractFor(save, LEVELS, n);
+  let shownSeries: Series = 'ct';
+  const contract = (n: number, series: Series = 'ct'): void => {
+    shownSeries = series;
+    const c = contractFor(save, LEVELS, n, series);
     if (!c) return contracts();
     save.lastLevel = c.level.def.id;
     welcomeBack = false;
@@ -139,9 +146,9 @@ async function boot(): Promise<void> {
         levels: LEVELS,
         levelNumber: n,
         hasNext: true,
-        contract: n,
+        contract: { n, hard: series === 'hc' },
         onExit: contracts,
-        onNext: () => contract(currentContract(save)),
+        onNext: () => contract(currentContract(save, series), series),
       }),
     );
   };
@@ -188,7 +195,7 @@ async function boot(): Promise<void> {
     openEditor(root);
   } else if (params.has('stress')) show(() => openStress(root, map));
   else if (direct >= 0) build(direct);
-  else if (/^ct-\d+$/.test(params.get('level') ?? '')) contract(Number(params.get('level')!.slice(3)));
+  else if (/^(ct|hc)-\d+$/.test(params.get('level') ?? '')) contract(Number(params.get('level')!.slice(3)), params.get('level')!.slice(0, 2) as Series);
   else map();
 }
 

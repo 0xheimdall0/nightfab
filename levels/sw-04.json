@@ -1,0 +1,73 @@
+{
+  "id": "sw-04",
+  "title": "Crossfire",
+  "from": "halden",
+  "brief": "We need three deliveries, each to the far side of the yard from where it starts. The lanes will cross. We trust you to keep them apart.",
+  "reply": "Three lanes, no collisions. We will remember the name of your company.",
+  "map": [
+    ".. .. .. .. .. .. ..",
+    "A> .. .. .. .. ## D1",
+    "## .. .. ## .. ## ..",
+    "B> .. .. .. .. .. D2",
+    "## .. .. ## .. ## ..",
+    "C> .. .. ## .. .. D3",
+    "## ## ## ## ## ## ##",
+    "## ## ## ## ## ## ##"
+  ],
+  "sources": {
+    "A": {
+      "piece": "core raw",
+      "interval": 2
+    },
+    "B": {
+      "piece": "shell raw",
+      "interval": 2
+    },
+    "C": {
+      "piece": "core magenta",
+      "interval": 2
+    }
+  },
+  "docks": {
+    "1": {
+      "piece": "shell magenta",
+      "count": 5
+    },
+    "2": {
+      "piece": "shell magenta",
+      "count": 5
+    },
+    "3": {
+      "piece": "core cyan",
+      "count": 5
+    }
+  },
+  "tray": [
+    "rail",
+    "bridge",
+    "tint-magenta",
+    "tint-cyan",
+    "press"
+  ],
+  "targets": {
+    "speed": 21,
+    "cost": 121,
+    "space": 22
+  },
+  "nudge": "The top feed ends at the bottom and the bottom feed at the top: bridges where lanes cross.",
+  "solutions": [
+    {
+      "name": "main",
+      "grid": [
+        ".. .. r> p> r> r> rv",
+        "A> r> b> c> rv ## D1",
+        "## .. r^ ## rv ## ..",
+        "B> r> b> m> b> r> D2",
+        "## .. r^ ## rv ## ..",
+        "C> r> r^ ## r> r> D3",
+        "## ## ## ## ## ## ##",
+        "## ## ## ## ## ## ##"
+      ]
+    }
+  ]
+}

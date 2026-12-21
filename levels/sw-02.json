@@ -1,0 +1,64 @@
+{
+  "id": "sw-02",
+  "title": "Bottleneck",
+  "from": "kessler",
+  "brief": "One gap in the wall, two loads to push through it. Plain cores and old magenta lanterns. I want magenta cores in cyan shells out the other side.",
+  "reply": "Through a keyhole. I've seen smugglers do worse.",
+  "map": [
+    ".. A> .. .. .. B< ..",
+    "## ## ## .. ## ## ##",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. ## .. .. ## .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. D1 .. .. .."
+  ],
+  "sources": {
+    "A": {
+      "piece": "core raw",
+      "interval": 2
+    },
+    "B": {
+      "piece": "product magenta/magenta",
+      "interval": 2
+    }
+  },
+  "docks": {
+    "1": {
+      "piece": "product magenta/cyan",
+      "count": 5
+    }
+  },
+  "tray": [
+    "rail",
+    "sorter-core",
+    "sorter-product",
+    "recycler",
+    "press",
+    "tint-magenta",
+    "tint-cyan",
+    "fuse"
+  ],
+  "targets": {
+    "speed": 21,
+    "cost": 156,
+    "space": 14
+  },
+  "nudge": "Merge both feeds into the gap, then sort them apart again below the wall.",
+  "solutions": [
+    {
+      "name": "main",
+      "grid": [
+        ".. A> r> rv r< B< ..",
+        "## ## ## rv ## ## ##",
+        ".. .. mv Pv .. .. ..",
+        ".. .. rv yv .. .. ..",
+        ".. ## rv pv ## .. ..",
+        ".. .. rv cv .. .. ..",
+        ".. .. r> fv .. .. ..",
+        ".. .. .. D1 .. .. .."
+      ]
+    }
+  ]
+}

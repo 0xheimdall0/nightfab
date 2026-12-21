@@ -3,7 +3,7 @@
  * yellow button), finished ones below to open again for more goals.
  */
 
-import { contractFor, currentContract, pastContracts, contractTitle } from '../game/contracts';
+import { contractFor, contractId, contractsOpen, contractTitle, currentContract, pastContracts, type Series } from '../game/contracts';
 import { GOALS, goalsMet } from '../game/economy';
 import { t } from '../i18n/en';
 import type { Save } from '../platform/save';
@@ -16,7 +16,10 @@ export interface ContractsContext {
   levels: LoadedLevel[];
   persist(): void;
   onExit(): void;
-  open(n: number): void;
+  /** Standard or hard contracts on screen. */
+  series: Series;
+  setSeries(series: Series): void;
+  open(n: number, series: Series): void;
 }
 
 /** Finished contracts listed at most (newest first). */
@@ -46,11 +49,28 @@ export function openContracts(root: HTMLElement, ctx: ContractsContext): void {
   credits.innerHTML = `${fmt(save.credits)} <span>cr</span>`;
   head.append(back, el('h1', '', c.title), credits);
 
-  const n = currentContract(save);
-  const contract = contractFor(save, ctx.levels, n);
+  // Standard / Hard switch.
+  const series = ctx.series;
+  const hard = series === 'hc';
+  const switcher = el('div', 'contract-switch');
+  switcher.setAttribute('role', 'group');
+  for (const [s, label] of [
+    ['ct', c.standard],
+    ['hc', c.hard],
+  ] as const) {
+    const b = el('button', `contract-switch-btn${s === series ? ' on' : ''}`, label);
+    b.type = 'button';
+    b.setAttribute('aria-pressed', String(s === series));
+    b.addEventListener('click', () => s !== series && ctx.setSeries(s));
+    switcher.append(b);
+  }
+  const number = (k: number): string => (hard ? c.hardNumber(k) : c.number(k));
+
+  const n = currentContract(save, series);
+  const contract = contractFor(save, ctx.levels, n, series);
   ctx.persist(); // the kit of the contract on offer is now fixed
   if (!contract) {
-    screen.append(head, el('p', 'settings-help', t.locked.contracts));
+    screen.append(head, switcher, el('p', 'settings-help', hard && contractsOpen(save, ctx.levels) ? c.hardLocked : t.locked.contracts));
     root.replaceChildren(screen);
     return;
   }
@@ -66,7 +86,7 @@ export function openContracts(root: HTMLElement, ctx: ContractsContext): void {
     tag.style.color = who.color;
     tag.style.borderColor = who.color;
   }
-  top.append(tag, el('span', 'contract-number', c.number(n)));
+  top.append(tag, el('span', 'contract-number', number(n)));
   const order = el('div', 'contract-order');
   for (const dock of def.docks) {
     const item = el('span', 'contract-piece');
@@ -85,26 +105,26 @@ export function openContracts(root: HTMLElement, ctx: ContractsContext): void {
 
   const progress = save.levels[def.id];
   const started = !!progress && gridToLayout(def, progress.layout).size > 0;
-  const go = el('button', 'primary big', started ? c.resume(n) : c.take(n));
+  const go = el('button', 'primary big', started ? (hard ? c.resumeHard(n) : c.resume(n)) : hard ? c.takeHard(n) : c.take(n));
   go.type = 'button';
-  go.addEventListener('click', () => ctx.open(n));
+  go.addEventListener('click', () => ctx.open(n, series));
 
-  screen.append(head, el('p', 'settings-help', c.help), card, go);
+  screen.append(head, switcher, el('p', 'settings-help', hard ? c.hardHelp : c.help), card, go);
 
   // Finished ones, to open again.
   const list = el('div', 'workshop-list contract-list');
   list.append(el('h2', '', c.finished));
-  const past = pastContracts(save).slice(0, LIST_MAX);
+  const past = pastContracts(save, series).slice(0, LIST_MAX);
   if (past.length === 0) list.append(el('p', 'settings-help', c.none));
   for (const k of past) {
-    const p = save.levels[`ct-${k}`];
+    const p = save.levels[contractId(k, series)];
     const row = el('button', 'contract-row');
     row.type = 'button';
     const name = el('span', 'contract-row-name');
-    name.append(el('small', '', c.number(k)), el('b', '', contractTitle(k)));
+    name.append(el('small', '', number(k)), el('b', '', contractTitle(hard ? k + 300 : k)));
     const marks = el('span', 'contract-marks');
     if (p?.completed) {
-      const targets = contractFor(save, ctx.levels, k)?.level.def.targets;
+      const targets = contractFor(save, ctx.levels, k, series)?.level.def.targets;
       const met = targets ? goalsMet(p.best, targets) : [];
       for (const goal of GOALS) {
         const m = el('i', met.includes(goal) ? 'met' : '');
@@ -114,7 +134,7 @@ export function openContracts(root: HTMLElement, ctx: ContractsContext): void {
       marks.setAttribute('aria-label', `${met.length} of 3 goals`);
     } else marks.append(el('em', '', c.skipped));
     row.append(name, marks);
-    row.addEventListener('click', () => ctx.open(k));
+    row.addEventListener('click', () => ctx.open(k, series));
     list.append(row);
   }
   screen.append(list);

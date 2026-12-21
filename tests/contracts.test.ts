@@ -95,3 +95,30 @@ describe('contracts in a save', () => {
     expect(describeOrder([{ at: { c: 0, r: 0 }, piece: { kind: 'product', core: 'violet', shell: 'raw' }, count: 3 }])).toBe('3 × violet core in plain shell');
   });
 });
+
+import { hardOpen, makeContract as make } from '../src/game/contracts';
+
+describe('hard contracts', () => {
+  const all = kitFor(['d9', 'gr', 'sp', 'cr', 'sw'], ['vey', 'pip']);
+  it('every hard contract can be built, with two docks', () => {
+    for (let n = 1; n <= 40; n++) {
+      const c = make(n, all, true);
+      expect(c, `hard ${n}`).not.toBeNull();
+      expect(c!.level.def.id).toBe(`hc-${n}`);
+      expect(c!.level.def.docks.length).toBeGreaterThanOrEqual(2);
+      expect(evaluate(c!.level.def, c!.level.solutions[0]!.layout)).not.toBeNull();
+    }
+  });
+
+  it('open once The Crown is done, and are numbered apart from standard ones', () => {
+    const save = defaultSave();
+    for (const l of LEVELS.filter((x) => /^(d9|gr|sp)-/.test(x.def.id))) save.levels[l.def.id] = { ...newLevelProgress(), completed: true };
+    expect(hardOpen(save, LEVELS)).toBe(false);
+    expect(contractFor(save, LEVELS, 1, 'hc')).toBeNull();
+    for (const l of LEVELS.filter((x) => x.def.id.startsWith('cr-'))) save.levels[l.def.id] = { ...newLevelProgress(), completed: true };
+    expect(contractFor(save, LEVELS, 1, 'hc')!.level.def.id).toBe('hc-1');
+    save.levels['hc-1'] = { ...newLevelProgress(), completed: true };
+    expect(currentContract(save, 'hc')).toBe(2);
+    expect(currentContract(save)).toBe(1);
+  });
+});

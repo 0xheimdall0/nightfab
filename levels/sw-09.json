@@ -1,0 +1,67 @@
+{
+  "id": "sw-09",
+  "title": "Knot",
+  "from": "orla",
+  "brief": "Cores from the west, shells from the east. Each lantern wants the colours of the other side. The lines will have to pass over each other, twice.",
+  "reply": "A knot that holds. The shrine has never been so bright.",
+  "map": [
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    "A> .. .. .. .. .. B<",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. D1 .. .. .. D2 .."
+  ],
+  "sources": {
+    "A": {
+      "piece": "core raw",
+      "interval": 1
+    },
+    "B": {
+      "piece": "shell raw",
+      "interval": 1
+    }
+  },
+  "docks": {
+    "1": {
+      "piece": "product magenta/cyan",
+      "count": 3
+    },
+    "2": {
+      "piece": "product cyan/magenta",
+      "count": 3
+    }
+  },
+  "tray": [
+    "rail",
+    "split",
+    "bridge",
+    "tint-magenta",
+    "tint-cyan",
+    "press",
+    "fuse"
+  ],
+  "targets": {
+    "speed": 22,
+    "cost": 230,
+    "space": 32
+  },
+  "nudge": "Split both feeds. Each fuse takes one lane from each side, so the lanes cross: use bridges.",
+  "solutions": [
+    {
+      "name": "main",
+      "grid": [
+        ".. .. rv r< r< r< ..",
+        ".. m> b> r> rv r^ ..",
+        "A> s> mv .. rv s< B<",
+        ".. cv rv .. rv rv ..",
+        ".. rv rv .. rv cv ..",
+        ".. r> f> rv fv r< ..",
+        ".. rv r< b> r< .. ..",
+        ".. D1 .. r> r> D2 .."
+      ]
+    }
+  ]
+}

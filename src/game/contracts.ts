@@ -27,6 +27,7 @@ export const KIT_BY_DISTRICT: Record<string, Machine[]> = {
   gr: ['split', 'bridge'],
   sp: ['press', 'mixer'],
   cr: ['recycler'],
+  sw: [],
 };
 
 type Node =
@@ -431,8 +432,10 @@ function realizePlan(b: Board, plan: Plan, count: number): boolean {
 /** Clients who may send contracts, once the player has met them. */
 const CLIENTS: Character[] = ['vey', 'pip', 'kessler', 'halden', 'orla'];
 
-export const contractId = (n: number): string => `ct-${n}`;
-export const isContract = (id: string): boolean => id.startsWith('ct-');
+/** Two series of contracts: standard (`ct-n`) and hard (`hc-n`), numbered apart. */
+export type Series = 'ct' | 'hc';
+export const contractId = (n: number, series: Series = 'ct'): string => `${series}-${n}`;
+export const isContract = (id: string): boolean => /^(ct|hc)-\d+$/.test(id);
 
 /** Two words picked by the number: the same name every time. */
 export function contractTitle(n: number): string {
@@ -478,20 +481,25 @@ export function kitNow(save: Save, levels: readonly LoadedLevel[]): string {
   return kitFor(districts, CLIENTS.filter((c) => met.has(c)));
 }
 
+/** Hard contracts open once The Crown is done: every machine is known by then. */
+export function hardOpen(save: Save, levels: readonly LoadedLevel[]): boolean {
+  return districtDone(save, levels, 3);
+}
+
 /** The contract on offer: the first one neither finished nor skipped. */
-export function currentContract(save: Save): number {
+export function currentContract(save: Save, series: Series = 'ct'): number {
   let n = 1;
   for (;;) {
-    const p = save.levels[contractId(n)];
+    const p = save.levels[contractId(n, series)];
     if (!p || (!p.completed && !p.skipped)) return n;
     n++;
   }
 }
 
 /** Contracts already finished or skipped, newest first. */
-export function pastContracts(save: Save): number[] {
+export function pastContracts(save: Save, series: Series = 'ct'): number[] {
   const out: number[] = [];
-  for (let n = currentContract(save) - 1; n >= 1; n--) out.push(n);
+  for (let n = currentContract(save, series) - 1; n >= 1; n--) out.push(n);
   return out;
 }
 
@@ -499,20 +507,20 @@ export function pastContracts(save: Save): number[] {
  * Contract n for this save: its kit is fixed the first time it is asked for
  * (the save is changed then; the caller persists).
  */
-export function contractFor(save: Save, levels: readonly LoadedLevel[], n: number): Contract | null {
-  const key = String(n);
+export function contractFor(save: Save, levels: readonly LoadedLevel[], n: number, series: Series = 'ct'): Contract | null {
+  const key = series === 'ct' ? String(n) : contractId(n, series);
   if (!save.contracts.kits[key]) {
-    if (!contractsOpen(save, levels)) return null;
+    if (!(series === 'ct' ? contractsOpen(save, levels) : hardOpen(save, levels))) return null;
     save.contracts.kits[key] = kitNow(save, levels);
   }
-  return makeContract(n, save.contracts.kits[key]!);
+  return makeContract(n, save.contracts.kits[key]!, series === 'hc');
 }
 
 /**
  * Generates contract n for a kit. Deterministic. Returns null only if no
  * template fits the kit (needs at least the Dock 9 machines).
  */
-export function makeContract(n: number, kit: string): Contract | null {
+export function makeContract(n: number, kit: string, hard = false): Contract | null {
   const [machinePart = '', clientPart = ''] = kit.split(';');
   const allowed = new Set(machinePart.split(',').filter(Boolean));
   const clients = clientPart.split(',').filter((c): c is Character => (CLIENTS as string[]).includes(c));
@@ -520,23 +528,29 @@ export function makeContract(n: number, kit: string): Contract | null {
   if (!fits.length) return null;
   // Harder templates come in as n grows; easy ones stay possible.
   const cap = Math.min(5, 1 + Math.floor(n / 2));
-  for (let attempt = 0; attempt < 200; attempt++) {
-    const r = rng(hash(`${kit}|${n}|${attempt}`));
+  // Hard: two big recipes on one floor, each with its own dock, and more blocked tiles.
+  const big = fits.filter((tp) => tp.weight >= 3 && tp.name !== 'two-docks');
+  if (hard && big.length === 0) return null;
+  for (let attempt = 0; attempt < (hard ? 400 : 200); attempt++) {
+    const r = rng(hash(`${hard ? 'hard|' : ''}${kit}|${n}|${attempt}`));
     const pool = fits.filter((tp) => tp.weight <= cap);
     const choices = pool.length ? pool : fits;
     // Harder recipes are a little more likely, but every one keeps coming back.
     const total = choices.reduce((sum, c) => sum + 1 + c.weight, 0);
     let roll = r() * total;
-    const tp = choices.find((c) => (roll -= 1 + c.weight) < 0) ?? choices[choices.length - 1]!;
-    const count = 4 + Math.min(4, Math.floor(n / 3)) - (tp.weight >= 4 ? 1 : 0);
+    const tp = hard ? pick(r, big) : (choices.find((c) => (roll -= 1 + c.weight) < 0) ?? choices[choices.length - 1]!);
+    const others = big.filter((c) => c.name !== tp.name);
+    const second = hard ? pick(r, others.length ? others : big) : null;
+    const count = hard ? 3 + Math.min(2, Math.floor(n / 4)) : 4 + Math.min(4, Math.floor(n / 3)) - (tp.weight >= 4 ? 1 : 0);
     const b = new Board(r);
     const plans: Plan[] = [tp.make(r)];
     if (tp.name === 'two-docks') plans.push({ t: 'dock', node: src(raw('core'), ['tint-cyan'], 2) });
+    if (second) plans.push(second.make(r));
     if (!plans.every((p) => realizePlan(b, p, count))) continue;
     if (b.sources.length > 3 || b.docks.length > 9) continue;
-    // A few blocked tiles away from the factory.
+    // Blocked tiles away from the factory: a few, or many for a hard one.
     const blocked: Cell[] = [];
-    const nBlocked = Math.floor(r() * 5);
+    const nBlocked = hard ? 5 + Math.floor(r() * 5) : Math.floor(r() * 5);
     for (let i = 0; i < nBlocked; i++) {
       const c = b.cell(() => true);
       if (!c) break;
@@ -546,8 +560,8 @@ export function makeContract(n: number, kit: string): Contract | null {
     const machines = new Set<string>([...b.parts.values()].map((p) => p.kind));
     const tray: PartKind[] = ['rail', ...(['tint-magenta', 'tint-cyan', 'fuse', 'split', 'bridge', 'press', 'mixer', 'recycler'] as PartKind[]).filter((k) => machines.has(k) || (k === 'bridge' && allowed.has('bridge')))];
     const def: LevelDef = {
-      id: `ct-${n}`,
-      title: contractTitle(n),
+      id: contractId(n, hard ? 'hc' : 'ct'),
+      title: contractTitle(hard ? n + 300 : n),
       brief: '',
       cols: COLS,
       rows: ROWS,
@@ -567,11 +581,11 @@ export function makeContract(n: number, kit: string): Contract | null {
       from,
       reply: pick(r, t.contracts.replies[from] ?? ['']) || null,
       solutions: [{ name: 'contract', layout: b.parts }],
-      nudge: t.contracts.nudge[tp.name] ?? '',
+      nudge: [tp, second].flatMap((x) => (x ? [t.contracts.nudge[x.name] ?? ''] : [])).join(' '),
       key: [...b.parts].filter(([, p]) => p.kind !== 'rail').map(([k]) => ({ c: k % COLS, r: Math.floor(k / COLS) })),
       lesson: null,
     };
-    return { n, level, template: tp.name };
+    return { n, level, template: second ? `${tp.name}+${second.name}` : tp.name };
   }
   return null;
 }

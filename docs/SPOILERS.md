@@ -50,6 +50,10 @@ first orders to the player on purpose.
 3. **The Spillway** (district 3): Kessler sells Loom salvage; Orla finds the
    pattern; Pip's crew traces NULL ADDRESS.
 4. **The Crown** (district 4): the old Loom site; the last orders; the ending.
+5. **The Sprawl** (district 5, v1.2, hard levels): an epilogue past the old
+   city line, never lit even before the Dark (so it does not contradict the
+   ending's "lights everywhere"). Regular clients only, no NULL ADDRESS: its
+   last message stays its last. Halden withdraws his offer "for now".
 
 ## Easter eggs (to place in milestone 4)
 

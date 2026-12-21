@@ -115,3 +115,15 @@ All six milestones are built.
 - The canvas resizes at once again and skips same-size resizes (the 1.0
   deferred resize could leave the floor blank for a frame; CI caught it).
 - 235 unit tests, 20 browser tests.
+
+## 1.2.0 (user's request: harder levels)
+
+- The Sprawl: a fifth district of 10 hard levels after The Crown, mixing every
+  machine (four-lane splits, double mixers, merges through one gap sorted apart
+  again, crossings with bridges, salvage). Goals are the stored solutions'
+  scores. Its own city look and an end scene.
+- Hard contracts: a Standard / Hard switch on the Contracts screen; hard ones
+  open once The Crown is done and put two big recipes with two docks on one
+  crowded floor. 200 generated and checked (none failing, at most ~13 ms each).
+- 277 unit tests, 22 browser tests.
+

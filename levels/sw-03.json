@@ -1,0 +1,59 @@
+{
+  "id": "sw-03",
+  "title": "Violet crown",
+  "from": "orla",
+  "brief": "Violet within violet, for the high window. One plain feed. The sisters say it cannot be done; I say you have not tried.",
+  "reply": "The high window is violet now. Even the sisters went quiet.",
+  "map": [
+    ".. .. .. Av .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. ## .. .. ..",
+    ".. .. .. ## .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. D1 .. .. .."
+  ],
+  "sources": {
+    "A": {
+      "piece": "core raw",
+      "interval": 1
+    }
+  },
+  "docks": {
+    "1": {
+      "piece": "product violet/violet",
+      "count": 3
+    }
+  },
+  "tray": [
+    "rail",
+    "split",
+    "tint-magenta",
+    "tint-cyan",
+    "press",
+    "mixer",
+    "fuse"
+  ],
+  "targets": {
+    "speed": 23,
+    "cost": 274,
+    "space": 23
+  },
+  "nudge": "Two mixers: one makes the violet core, one the violet shell. A mixed piece keeps its magenta half's shape.",
+  "solutions": [
+    {
+      "name": "main",
+      "grid": [
+        ".. rv r< Av r> rv ..",
+        ".. mv s< sv s> pv ..",
+        ".. rv cv .. cv mv ..",
+        ".. r> xv ## xv r< ..",
+        ".. .. rv ## rv .. ..",
+        ".. .. r> fv r< .. ..",
+        ".. .. .. rv .. .. ..",
+        ".. .. .. D1 .. .. .."
+      ]
+    }
+  ]
+}

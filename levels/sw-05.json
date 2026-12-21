@@ -1,0 +1,71 @@
+{
+  "id": "sw-05",
+  "title": "Sieve",
+  "from": "vey",
+  "brief": "Three feeds, one gap in the wall. Shells out right, the cores come back violet. -V",
+  "reply": "Three in, two out, nothing lost. -V",
+  "map": [
+    ".. .. ## .. .. .. ..",
+    "A> .. ## .. .. .. ..",
+    ".. .. ## .. .. .. ..",
+    "B> .. .. .. .. .. D2",
+    ".. .. ## .. .. .. ..",
+    "C> .. ## .. .. .. ..",
+    ".. .. ## .. .. .. ..",
+    ".. .. ## .. D1 .. .."
+  ],
+  "sources": {
+    "A": {
+      "piece": "core magenta",
+      "interval": 2
+    },
+    "B": {
+      "piece": "shell cyan",
+      "interval": 2
+    },
+    "C": {
+      "piece": "core cyan",
+      "interval": 2
+    }
+  },
+  "docks": {
+    "1": {
+      "piece": "core violet",
+      "count": 4
+    },
+    "2": {
+      "piece": "shell cyan",
+      "count": 4
+    }
+  },
+  "tray": [
+    "rail",
+    "bridge",
+    "sorter-magenta",
+    "sorter-cyan",
+    "sorter-shell",
+    "sorter-core",
+    "mixer"
+  ],
+  "targets": {
+    "speed": 21,
+    "cost": 107,
+    "space": 14
+  },
+  "nudge": "All three must squeeze through the gap. Sort them apart after it, one sorter at a time.",
+  "solutions": [
+    {
+      "name": "main",
+      "grid": [
+        ".. .. ## .. .. .. ..",
+        "A> rv ## .. .. .. ..",
+        ".. rv ## .. .. .. ..",
+        "B> r> r> H> r> r> D2",
+        ".. r^ ## M> rv .. ..",
+        "C> r^ ## r> xv .. ..",
+        ".. .. ## .. rv .. ..",
+        ".. .. ## .. D1 .. .."
+      ]
+    }
+  ]
+}

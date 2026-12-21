@@ -61,7 +61,7 @@ export interface BuildContext {
   onExit(): void;
   onNext(): void;
   /** Set for an endless contract: its number. Contracts are not towers. */
-  contract?: number;
+  contract?: { n: number; hard: boolean };
 }
 
 type Mode = 'edit' | 'running' | 'paused';
@@ -125,7 +125,7 @@ export function openBuildScreen(root: HTMLElement, level: LoadedLevel, ctx: Buil
   const titles = el('div', 'titles');
   const district = districtOf(def.id);
   const localNumber = levelsOf(ctx.levels, district).findIndex((i) => ctx.levels[i]!.def.id === def.id) + 1 || ctx.levelNumber;
-  titles.append(el('h1', '', def.title), el('p', '', ctx.contract ? t.contracts.number(ctx.contract) : def.title === district.name ? t.factoryNumber(localNumber) : t.factoryOf(district.name, localNumber)));
+  titles.append(el('h1', '', def.title), el('p', '', ctx.contract ? (ctx.contract.hard ? t.contracts.hardNumber(ctx.contract.n) : t.contracts.number(ctx.contract.n)) : def.title === district.name ? t.factoryNumber(localNumber) : t.factoryOf(district.name, localNumber)));
   const order = el('div', 'order');
   const orderIcons = el('div', 'order-icons');
   const orderText = el('div', 'order-text');

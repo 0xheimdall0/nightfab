@@ -62,9 +62,37 @@ test('a contract is taken, built from the hint, paid, and the next one is offere
 
 test('once every factory is online, the big map button takes the next contract', async ({ page }) => {
   const levels: Record<string, unknown> = {};
-  for (const d of ['d9', 'gr', 'sp', 'cr']) for (let i = 1; i <= 10; i++) levels[`${d}-${String(i).padStart(2, '0')}`] = done;
+  for (const d of ['d9', 'gr', 'sp', 'cr', 'sw']) for (let i = 1; i <= 10; i++) levels[`${d}-${String(i).padStart(2, '0')}`] = done;
   await page.addInitScript((s) => localStorage.setItem('CapacitorStorage.nightfab.save', s), seed(levels));
   await page.goto('/');
   await page.getByRole('button', { name: 'Take contract 1' }).click();
   await expect(page.locator('.build-head')).toContainText('Contract 1');
+});
+
+test('hard contracts: switch to Hard, take one, finish it with the hint', async ({ page }) => {
+  const levels: Record<string, unknown> = {};
+  for (const d of ['d9', 'gr', 'sp', 'cr']) for (let i = 1; i <= 10; i++) levels[`${d}-${String(i).padStart(2, '0')}`] = done;
+  await page.addInitScript((s) => localStorage.setItem('CapacitorStorage.nightfab.save', s), seed(levels));
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Contracts', exact: true }).click();
+  await page.getByRole('button', { name: 'Hard', exact: true }).click();
+  await expect(page.locator('.contract-card')).toContainText('Hard contract 1');
+  await page.getByRole('button', { name: 'Take hard contract 1' }).click();
+  await expect(page.locator('.build-head')).toContainText('Hard contract 1');
+  await page.getByRole('button', { name: 'Hint' }).click();
+  await page.getByRole('button', { name: 'Show a working factory' }).click();
+  await page.getByRole('button', { name: 'Use this factory' }).click();
+  await page.getByRole('button', { name: 'Faster' }).click();
+  await page.getByRole('button', { name: 'Run' }).click();
+  await expect(page.getByText('Order delivered')).toBeVisible({ timeout: 30_000 });
+  await page.getByRole('button', { name: 'Next contract' }).click();
+  await expect(page.locator('.build-head')).toContainText('Hard contract 2');
+});
+
+test('hard contracts stay locked until The Crown is done', async ({ page }) => {
+  await page.addInitScript((s) => localStorage.setItem('CapacitorStorage.nightfab.save', s), seed(dock9));
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Contracts', exact: true }).click();
+  await page.getByRole('button', { name: 'Hard', exact: true }).click();
+  await expect(page.locator('.contracts')).toContainText('Hard contracts open once');
 });

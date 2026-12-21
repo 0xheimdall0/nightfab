@@ -1,0 +1,68 @@
+{
+  "id": "sw-06",
+  "title": "Salvage",
+  "from": "kessler",
+  "brief": "Two crates of returned lanterns. Strip them. I want cyan cores in magenta shells, and a box of plain cores on the side for my stall.",
+  "reply": "Every last scrap used. You'd make a fine dealer.",
+  "map": [
+    ".. Av .. .. .. Bv ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. D2",
+    ".. .. .. D1 .. .. .."
+  ],
+  "sources": {
+    "A": {
+      "piece": "product violet/cyan",
+      "interval": 2
+    },
+    "B": {
+      "piece": "product magenta/magenta",
+      "interval": 2
+    }
+  },
+  "docks": {
+    "1": {
+      "piece": "product cyan/magenta",
+      "count": 4
+    },
+    "2": {
+      "piece": "core raw",
+      "count": 4
+    }
+  },
+  "tray": [
+    "rail",
+    "split",
+    "bridge",
+    "recycler",
+    "press",
+    "tint-magenta",
+    "tint-cyan",
+    "fuse"
+  ],
+  "targets": {
+    "speed": 26,
+    "cost": 186,
+    "space": 22
+  },
+  "nudge": "Recycle both crates first. One crate also feeds the plain-core box: split it, and bridge the lanes.",
+  "solutions": [
+    {
+      "name": "main",
+      "grid": [
+        ".. Av .. .. .. Bv ..",
+        ".. yv .. .. .. yv ..",
+        "cv sv r> r> r> b> rv",
+        "rv .. .. .. .. pv rv",
+        "r> r> r> fv r< m< rv",
+        ".. .. .. rv .. .. rv",
+        ".. .. .. rv .. .. D2",
+        ".. .. .. D1 .. .. .."
+      ]
+    }
+  ]
+}

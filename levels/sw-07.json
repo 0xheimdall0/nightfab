@@ -1,0 +1,65 @@
+{
+  "id": "sw-07",
+  "title": "Scrap run",
+  "from": "pip",
+  "brief": "kessler gave us cyan lanterns AND violet shells?? we need violet cores in plain shells. also keep some lanterns whole pls",
+  "reply": "the market has violet now. kessler pretends he planned it",
+  "map": [
+    ".. .. .. .. .. .. ..",
+    "A> .. .. .. .. .. B<",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. ## .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. ## .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. D2 .. D1 .. .. .."
+  ],
+  "sources": {
+    "A": {
+      "piece": "product cyan/cyan",
+      "interval": 2
+    },
+    "B": {
+      "piece": "shell violet",
+      "interval": 2
+    }
+  },
+  "docks": {
+    "1": {
+      "piece": "product violet/raw",
+      "count": 4
+    },
+    "2": {
+      "piece": "product cyan/cyan",
+      "count": 4
+    }
+  },
+  "tray": [
+    "rail",
+    "split",
+    "recycler",
+    "press",
+    "fuse"
+  ],
+  "targets": {
+    "speed": 24,
+    "cost": 145,
+    "space": 20
+  },
+  "nudge": "A press keeps the colour: violet shells become violet cores. Split the lanterns before you strip any.",
+  "solutions": [
+    {
+      "name": "main",
+      "grid": [
+        ".. r> yv .. .. .. ..",
+        "A> s> pv .. rv p< B<",
+        ".. rv rv .. rv .. ..",
+        ".. rv rv ## rv .. ..",
+        ".. rv r> fv r< .. ..",
+        ".. rv ## rv .. .. ..",
+        ".. rv .. rv .. .. ..",
+        ".. D2 .. D1 .. .. .."
+      ]
+    }
+  ]
+}

@@ -267,8 +267,9 @@ export function openMapScreen(root: HTMLElement, ctx: MapContext): () => void {
       time: now,
       reducedMotion: reduced,
       style: district.style,
-      // A finished district is lit; after the last scene, every district is.
-      districtLit: done === idxs.length || save.scenes.includes('cr'),
+      // A finished district is lit; after the Crown's scene, every district of
+      // the story is (The Sprawl, beyond the old city, only once it is done).
+      districtLit: done === idxs.length || (save.scenes.includes('cr') && district.id !== 'sw'),
       morse: district.id === 'd9',
       binary: district.id === 'd9' ? save.delivered : null,
       decor,

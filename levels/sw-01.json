@@ -1,0 +1,62 @@
+{
+  "id": "sw-01",
+  "title": "Mirror pair",
+  "from": "pip",
+  "brief": "the sprawl never had lights, not even before the dark. first job out there: magenta in cyan AND cyan in magenta, from one feed!!",
+  "reply": "two lanterns, opposite colours. the whole street is talking",
+  "map": [
+    ".. .. .. Av .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. ## .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. ## .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. D1 .. .. .. D2 .."
+  ],
+  "sources": {
+    "A": {
+      "piece": "core raw",
+      "interval": 1
+    }
+  },
+  "docks": {
+    "1": {
+      "piece": "product magenta/cyan",
+      "count": 4
+    },
+    "2": {
+      "piece": "product cyan/magenta",
+      "count": 4
+    }
+  },
+  "tray": [
+    "rail",
+    "split",
+    "tint-magenta",
+    "tint-cyan",
+    "press",
+    "fuse"
+  ],
+  "targets": {
+    "speed": 29,
+    "cost": 267,
+    "space": 27
+  },
+  "nudge": "Split once, then split each half again: four lanes, two fuses.",
+  "solutions": [
+    {
+      "name": "main",
+      "grid": [
+        ".. rv r< Av r> rv ..",
+        ".. mv s< sv s> cv ..",
+        ".. rv pv .. pv rv ..",
+        ".. rv cv ## mv rv ..",
+        ".. r> fv .. fv r< ..",
+        ".. .. rv ## rv .. ..",
+        ".. rv r< .. r> rv ..",
+        ".. D1 .. .. .. D2 .."
+      ]
+    }
+  ]
+}

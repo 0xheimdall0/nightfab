@@ -1,0 +1,69 @@
+{
+  "id": "sw-08",
+  "title": "Spare parts",
+  "from": "halden",
+  "brief": "We require violet cores in cyan shells. Also, our returned lanterns are to be stripped and filed as plain cores. Both, please, on one floor.",
+  "reply": "Efficient. We do like efficient.",
+  "map": [
+    ".. .. .. Av .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. B<",
+    ".. .. .. .. .. .. ..",
+    "D2 .. .. D1 .. .. .."
+  ],
+  "sources": {
+    "A": {
+      "piece": "core raw",
+      "interval": 1
+    },
+    "B": {
+      "piece": "product magenta/cyan",
+      "interval": 2
+    }
+  },
+  "docks": {
+    "1": {
+      "piece": "product violet/cyan",
+      "count": 3
+    },
+    "2": {
+      "piece": "core raw",
+      "count": 4
+    }
+  },
+  "tray": [
+    "rail",
+    "split",
+    "bridge",
+    "recycler",
+    "press",
+    "tint-magenta",
+    "tint-cyan",
+    "mixer",
+    "fuse"
+  ],
+  "targets": {
+    "speed": 22,
+    "cost": 244,
+    "space": 28
+  },
+  "nudge": "Three lanes from one feed: magenta core and cyan core for the mixer, cyan shell for the fuse.",
+  "solutions": [
+    {
+      "name": "main",
+      "grid": [
+        ".. .. .. Av r> rv ..",
+        ".. mv r< sv s> pv ..",
+        ".. rv .. .. cv cv ..",
+        ".. rv rv r< r< rv ..",
+        ".. r> x> fv r< r< ..",
+        "rv r< r< b> r< y< B<",
+        "rv .. .. rv .. .. ..",
+        "D2 .. .. D1 .. .. .."
+      ]
+    }
+  ]
+}

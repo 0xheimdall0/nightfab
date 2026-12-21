@@ -1,5 +1,5 @@
 /**
- * The four districts, in story order. Level ids start with the district's
+ * The five districts, in story order (The Sprawl is the hard epilogue). Level ids start with the district's
  * prefix (d9-01, gr-01...). Unlocking runs through all levels in order, so the
  * first factory of a district opens when the last one of the previous district
  * is finished or skipped.
@@ -56,6 +56,12 @@ export const DISTRICTS: readonly District[] = [
     name: 'The Crown',
     tagline: 'The old towers on the hill.',
     style: { minHeight: 30, maxHeight: 140, density: 0.32, width: 0.75, edge: '#2A2540', windows: ['#4A3B6E', '#5B2A44', '#3B5566'], water: false, monument: true, seed: 47 },
+  },
+  {
+    id: 'sw',
+    name: 'The Sprawl',
+    tagline: 'Past the old city line. Never lit, not even before the Dark.',
+    style: { minHeight: 6, maxHeight: 60, density: 0.6, width: 0.8, edge: '#2A2A22', windows: ['#5A4A2A', '#3B5566', '#5B2A44', '#2F6B5E'], water: false, monument: false, seed: 59 },
   },
 ];
 
