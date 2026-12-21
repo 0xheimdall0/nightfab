@@ -103,3 +103,13 @@ Anisette sign-in fix are in docs/INSTALL.md.
 - 235 unit tests, 19 browser tests (stable over 4 repeats).
 
 All six milestones are built.
+
+## 1.1.0 (user's requests after 1.0)
+
+- Tray: tap a part, then a tile; dragging from the tray is gone, so the tray
+  slides sideways under a finger. Long-press still shows what a part does.
+- Erase tapped twice clears the whole floor (one undoable step, "Floor
+  cleared." with an Undo button).
+- Pieces redrawn: energy cells, armoured shells, cells locked in frames;
+  colour-blind marks kept.
+- 235 unit tests, 20 browser tests.

@@ -49,6 +49,8 @@ const FAST = 4;
 const SIGN_MS = 4200;
 const LONG_PRESS_MS = 450;
 const DRAG_START_PX = 8;
+/** Two taps on Erase within this time clear the floor. */
+const DOUBLE_TAP_MS = 400;
 
 export interface BuildContext {
   save: Save;
@@ -66,7 +68,7 @@ type Mode = 'edit' | 'running' | 'paused';
 
 type Gesture =
   | { kind: 'none' }
-  | { kind: 'pending'; start: Cell; x: number; y: number; id: number; fromTray: PartKind | null }
+  | { kind: 'pending'; start: Cell; x: number; y: number; id: number }
   | { kind: 'stroke'; erase: boolean; base: Layout; tracker: StrokeTracker }
   | { kind: 'move'; from: Cell | null; part: { kind: PartKind; out: 'N' | 'E' | 'S' | 'W' }; x: number; y: number; lift: number };
 
@@ -665,7 +667,7 @@ export function openBuildScreen(root: HTMLElement, level: LoadedLevel, ctx: Buil
     if (gesture.kind !== 'none' || e.button > 0) return;
     capture(canvas, e.pointerId);
     const p = cellAtPoint(e.clientX, e.clientY);
-    gesture = { kind: 'pending', start: p.cell, x: e.clientX, y: e.clientY, id: e.pointerId, fromTray: null };
+    gesture = { kind: 'pending', start: p.cell, x: e.clientX, y: e.clientY, id: e.pointerId };
     longPress = window.setTimeout(() => {
       if (gesture.kind !== 'pending') return;
       const what = infoFor(p.cell);
@@ -677,9 +679,7 @@ export function openBuildScreen(root: HTMLElement, level: LoadedLevel, ctx: Buil
   const beginDrag = (g: Extract<Gesture, { kind: 'pending' }>, e: PointerEvent): void => {
     cancelLongPress();
     const part = history.current.get(cellKey(def, g.start));
-    if (g.fromTray) {
-      gesture = { kind: 'move', from: null, part: { kind: g.fromTray, out: 'E' }, x: 0, y: 0, lift: liftFor(e) };
-    } else if (tool !== 'erase' && part && part.kind !== 'rail' && inside(def, g.start)) {
+    if (tool !== 'erase' && part && part.kind !== 'rail' && inside(def, g.start)) {
       gesture = { kind: 'move', from: g.start, part: { ...part }, x: 0, y: 0, lift: liftFor(e) };
     } else {
       const tracker = new StrokeTracker();
@@ -730,8 +730,7 @@ export function openBuildScreen(root: HTMLElement, level: LoadedLevel, ctx: Buil
     const g = gesture;
     gesture = { kind: 'none' };
     if (g.kind === 'pending') {
-      if (g.fromTray) selectTool(g.fromTray);
-      else tapCell(g.start);
+      tapCell(g.start);
     } else if (g.kind === 'stroke') {
       commit(preview ?? g.base);
     } else if (g.kind === 'move') {
@@ -740,10 +739,6 @@ export function openBuildScreen(root: HTMLElement, level: LoadedLevel, ctx: Buil
       if (g.from) {
         commit(movePart(def, history.current, g.from, target));
         sfx(target ? 'place' : 'erase');
-      } else if (target) {
-        commit(placePart(def, history.current, target, g.part.kind));
-        sfx('place');
-        tool = 'rail';
       }
       refresh();
     }
@@ -762,41 +757,81 @@ export function openBuildScreen(root: HTMLElement, level: LoadedLevel, ctx: Buil
   canvas.addEventListener('pointerup', onUp);
   canvas.addEventListener('pointercancel', onCancel);
 
+  /** Erase tapped twice: the whole floor goes, in one undoable step. */
+  const clearFloor = (): void => {
+    tool = 'rail';
+    if (history.current.size === 0) return refresh();
+    commit(new Map());
+    sfx('erase');
+    haptics('snap');
+    // One line where the brief was, with Undo; it goes away by itself.
+    if (lesson) endLesson();
+    bubble.innerHTML = '';
+    const text = el('span', '', t.floorCleared);
+    const undo = el('button', 'secondary small', t.undo);
+    undo.type = 'button';
+    undo.addEventListener('click', () => {
+      undoB.click();
+      bubble.hidden = true;
+    });
+    bubble.append(text, undo);
+    bubble.hidden = false;
+    window.clearTimeout(clearedTimer);
+    clearedTimer = window.setTimeout(() => {
+      if (bubble.contains(undo)) bubble.hidden = true;
+    }, 4000);
+  };
+  let clearedTimer = 0;
+
   const selectTool = (k: Tool): void => {
     sfx('tap');
     tool = tool === k && k !== 'rail' ? 'rail' : k;
     refresh();
   };
 
-  // Tray: tap to select, drag onto the floor to place, long-press for info.
+  // Tray: tap to select (then tap a tile), long-press for info. No dragging
+  // from the tray, so a finger can slide the tray sideways to see every part.
+  // Erase tapped twice quickly clears the whole floor (undoable).
+  let lastEraseTap = 0;
   for (const [k, b] of toolButtons) {
+    let press: { x: number; y: number } | null = null;
+    let infoShown = false;
+    const stopPress = (): void => {
+      press = null;
+      cancelLongPress();
+    };
     b.addEventListener('pointerdown', (e) => {
-      if (gesture.kind !== 'none' || e.button > 0) return;
-      capture(b, e.pointerId);
-      gesture = { kind: 'pending', start: { c: -1, r: -1 }, x: e.clientX, y: e.clientY, id: e.pointerId, fromTray: k === 'rail' || k === 'erase' ? null : k };
+      if (e.button > 0) return;
+      infoShown = false;
+      press = { x: e.clientX, y: e.clientY };
+      cancelLongPress();
       longPress = window.setTimeout(() => {
-        if (gesture.kind !== 'pending') return;
-        gesture = { kind: 'none' };
+        if (!press) return;
+        press = null;
+        infoShown = true;
         showInfo(screen, k, t.parts[k] ?? k);
       }, LONG_PRESS_MS);
     });
     b.addEventListener('pointermove', (e) => {
-      if (gesture.kind === 'pending' && gesture.fromTray) onMove(e);
-      else if (gesture.kind === 'move') dragMove(e);
+      // A slide is a scroll of the tray, not a press.
+      if (press && Math.hypot(e.clientX - press.x, e.clientY - press.y) > DRAG_START_PX) stopPress();
     });
-    b.addEventListener('pointerup', (e) => {
-      if (gesture.kind === 'pending' && !gesture.fromTray) {
-        cancelLongPress();
-        gesture = { kind: 'none' };
-        selectTool(k);
+    for (const ev of ['pointerup', 'pointercancel', 'pointerleave'] as const) b.addEventListener(ev, stopPress);
+    b.addEventListener('click', () => {
+      if (infoShown) {
+        infoShown = false;
         return;
       }
-      onUp(e);
-    });
-    b.addEventListener('pointercancel', onCancel);
-    b.addEventListener('click', (e) => {
-      // Keyboard activation (pointer clicks are handled above).
-      if (e.detail === 0) selectTool(k);
+      if (k === 'erase') {
+        const now = performance.now();
+        if (now - lastEraseTap < DOUBLE_TAP_MS) {
+          lastEraseTap = 0;
+          clearFloor();
+          return;
+        }
+        lastEraseTap = now;
+      }
+      selectTool(k);
     });
   }
 

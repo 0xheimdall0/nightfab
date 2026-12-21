@@ -80,7 +80,11 @@ refuses); CI runs it. Never commit with failing tests.
 - Colours: yellow `#E6FF3B` only where the player can act; cyan and magenta
   mostly for pieces. No text under 13 px, touch targets ≥ 44 px.
 - Controls: tap a placed machine rotates it; drag it off the floor removes it;
-  long-press anywhere shows what it does.
+  long-press anywhere shows what it does. Tray (v1.1, user's request): tap a
+  part then tap a tile, no dragging from the tray, so the tray slides
+  sideways. Erase tapped twice (400 ms) clears the floor, with Undo offered.
+- Pieces (v1.1): core = glowing energy cell in a notched rim, shell = hollow
+  chamfered armour frame with rivets, product = the cell held in the frame.
 - Mockup "Daily" tab → "Contracts", visible but locked until district 1 is done.
 - Result screen: dark panel, beaten goals cyan, missed goals grey, "Next
   factory" the only yellow button.

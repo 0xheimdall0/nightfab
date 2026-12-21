@@ -338,7 +338,8 @@ button:active:not(:disabled) {
   align-items: center;
   justify-content: center;
   gap: 4px;
-  touch-action: none;
+  /* The tray slides sideways under a finger; taps still select. */
+  touch-action: manipulation;
 }
 
 .tool .tool-icon {

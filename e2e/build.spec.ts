@@ -196,3 +196,35 @@ test('settings: vibration and sound switches, and a save file that can be export
   await expect(page.getByText('1 of 10 factories online')).toBeVisible();
   await expect(page.locator('.map-credits')).toContainText('99');
 });
+
+test('tray: tap a part then a tile places it; sliding the tray selects nothing; Erase twice clears the floor', async ({ page }) => {
+  await page.goto('/?level=cr-10');
+  // Tap then tap.
+  await page.getByRole('button', { name: 'Split', exact: true }).click();
+  const p = await cellCenter(page, 2, 2);
+  await page.mouse.click(p.x, p.y);
+  await expect(page.locator('.stats')).toContainText('Space 1 tiles');
+  await expect(page.locator('.tool.selected')).toHaveAttribute('data-tool', 'rail');
+
+  // A finger sliding across the tray is a scroll: no tool gets picked, nothing is dragged.
+  const split = (await page.getByRole('button', { name: 'Split', exact: true }).boundingBox())!;
+  await page.evaluate(({ x, y }) => {
+    const b = document.elementFromPoint(x, y)!;
+    const fire = (type: string, dx: number): void => {
+      b.dispatchEvent(new PointerEvent(type, { pointerId: 9, pointerType: 'touch', isPrimary: true, clientX: x - dx, clientY: y, bubbles: true }));
+    };
+    fire('pointerdown', 0);
+    for (let k = 1; k <= 6; k++) fire('pointermove', k * 15);
+    fire('pointercancel', 90);
+  }, { x: split.x + split.width / 2, y: split.y + split.height / 2 });
+  await expect(page.locator('.tool.selected')).toHaveAttribute('data-tool', 'rail');
+  await expect(page.locator('.stats')).toContainText('Space 1 tiles');
+
+  // Erase tapped twice quickly: the floor is cleared, and Undo brings it back.
+  await page.getByRole('button', { name: 'Erase' }).click();
+  await page.getByRole('button', { name: 'Erase' }).click();
+  await expect(page.locator('.stats')).toContainText('Space 0 tiles');
+  await expect(page.locator('.lesson-bubble')).toContainText('Floor cleared.');
+  await page.locator('.lesson-bubble').getByRole('button', { name: 'Undo' }).click();
+  await expect(page.locator('.stats')).toContainText('Space 1 tiles');
+});
