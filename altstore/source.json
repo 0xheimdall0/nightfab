@@ -17,6 +17,15 @@
       "category": "games",
       "versions": [
         {
+          "version": "1.2.0",
+          "buildVersion": "12",
+          "date": "2026-12-21",
+          "localizedDescription": "Nightfab 1.2.0 (build 12).",
+          "downloadURL": "https://github.com/0xheimdall0/nightfab/releases/download/v1.2.0/Nightfab.ipa",
+          "size": 712801,
+          "minOSVersion": "16.0"
+        },
+        {
           "version": "1.1.1",
           "buildVersion": "11",
           "date": "2026-12-21",
