@@ -8,6 +8,7 @@
 import { DELTA, OPPOSITE } from '../sim/grid';
 import { outputSides, type Sim, type SlotKind } from '../sim/sim';
 import type { Cell, Color, Dir, Layout, LevelDef, Part, PieceSpec } from '../sim/types';
+import { floorTheme, railMode, type FloorTheme, type RailMode } from './looks';
 import { palette } from './palette';
 import { drawMachineIcon, machineColor } from './machines';
 import { COLOR_FILL, drawPiece } from './pieces';
@@ -74,6 +75,8 @@ export class FloorView {
   /** Tiles, rails, sources, docks and machines, redrawn only when they change. */
   private staticLayer = document.createElement('canvas');
   private staticKey: { layout: Layout | null; rail: number; tile: number; w: number; h: number } = { layout: null, rail: -1, tile: 0, w: 0, h: 0 };
+  private theme: FloorTheme = floorTheme('standard');
+  private railStyle: RailMode = 'standard';
   /** Pre-rendered pieces (glow included), per spec and size. */
   private sprites = new Map<string, HTMLCanvasElement>();
 
@@ -83,6 +86,13 @@ export class FloorView {
     private readonly rows: number,
   ) {
     this.ctx = canvas.getContext('2d')!;
+  }
+
+  /** Workshop looks: floor theme and rail style ids. */
+  setLook(floor: string, rail: string): void {
+    this.theme = floorTheme(floor);
+    this.railStyle = railMode(rail);
+    this.staticKey = { ...this.staticKey, layout: null };
   }
 
   /** Fits the floor to the canvas size. Call when the canvas element resizes. */
@@ -265,24 +275,24 @@ export class FloorView {
     for (let r = 0; r < this.rows; r++) {
       for (let c = 0; c < this.cols; c++) {
         this.chamfer(ctx, { c, r }, gap / 2, t * 0.12);
-        ctx.fillStyle = palette.tile;
+        ctx.fillStyle = this.theme.tile;
         ctx.fill();
-        ctx.strokeStyle = palette.tileEdge;
+        ctx.strokeStyle = this.theme.tileEdge;
         ctx.stroke();
       }
     }
     // Blocked tiles: dark server racks.
     for (const b of scene.level.blocked) {
       this.chamfer(ctx, b, gap / 2, t * 0.12);
-      ctx.fillStyle = '#0A0F14';
+      ctx.fillStyle = this.theme.rack;
       ctx.fill();
-      ctx.strokeStyle = '#1F2E39';
+      ctx.strokeStyle = this.theme.rackEdge;
       ctx.stroke();
       const x = this.px(b.c);
       const y = this.py(b.r);
       for (let i = 0; i < 3; i++) {
         const sy = y + t * (0.24 + i * 0.2);
-        ctx.fillStyle = '#16222B';
+        ctx.fillStyle = this.theme.rackSlot;
         ctx.fillRect(x + t * 0.2, sy, t * 0.6, t * 0.12);
         ctx.fillStyle = i === 1 ? '#3A5262' : '#273947';
         ctx.fillRect(x + t * 0.68, sy + t * 0.035, t * 0.05, t * 0.05);
@@ -303,6 +313,68 @@ export class FloorView {
       if (pushes || (src && src.out === into)) sides.push(side);
     }
     return sides;
+  }
+
+  /** Workshop rail styles: neon tube, twin cable, conveyor belt. */
+  private drawStyledRails(ctx: CanvasRenderingContext2D, segs: { cell: Cell; side: Dir; color: string }[], mode: RailMode): void {
+    const t = this.tile;
+    const seg = (s: { cell: Cell; side: Dir }, offset: number): void => {
+      const c = this.center(s.cell);
+      const e = this.edgePoint(s.cell, s.side);
+      // Offset sideways (for twin cables); extend a little past the centre to join corners.
+      const dx = DELTA[s.side].dc;
+      const dy = DELTA[s.side].dr;
+      const ox = -dy * offset;
+      const oy = dx * offset;
+      ctx.beginPath();
+      ctx.moveTo(c.x + ox - dx * Math.abs(offset), c.y + oy - dy * Math.abs(offset));
+      ctx.lineTo(e.x + ox, e.y + oy);
+      ctx.stroke();
+    };
+    const tint = (color: string): string => (color === palette.line ? '#6F8D9C' : color);
+    ctx.lineCap = 'round';
+    if (mode === 'neon') {
+      for (const s of segs) {
+        ctx.save();
+        ctx.shadowColor = tint(s.color);
+        ctx.shadowBlur = t * 0.25;
+        ctx.strokeStyle = tint(s.color);
+        ctx.globalAlpha = 0.7;
+        ctx.lineWidth = t * 0.14;
+        seg(s, 0);
+        ctx.restore();
+      }
+      ctx.strokeStyle = '#E9FBFF';
+      ctx.lineWidth = t * 0.04;
+      for (const s of segs) seg(s, 0);
+    } else if (mode === 'cable') {
+      ctx.lineWidth = Math.max(2, t * 0.07);
+      for (const s of segs) {
+        ctx.strokeStyle = tint(s.color);
+        seg(s, t * 0.11);
+        seg(s, -t * 0.11);
+      }
+    } else {
+      // Belt: a dark band with treads, edged in the line colour.
+      ctx.lineCap = 'square';
+      ctx.lineWidth = t * 0.5;
+      for (const s of segs) {
+        ctx.strokeStyle = tint(s.color);
+        ctx.globalAlpha = 0.45;
+        seg(s, 0);
+      }
+      ctx.globalAlpha = 1;
+      ctx.lineWidth = t * 0.4;
+      ctx.strokeStyle = '#121A20';
+      for (const s of segs) seg(s, 0);
+      ctx.setLineDash([Math.max(1.5, t * 0.04), Math.max(3, t * 0.1)]);
+      ctx.lineCap = 'butt';
+      ctx.lineWidth = t * 0.34;
+      ctx.strokeStyle = '#25333D';
+      for (const s of segs) seg(s, 0);
+      ctx.setLineDash([]);
+    }
+    ctx.lineCap = 'butt';
   }
 
   private drawRails(ctx: CanvasRenderingContext2D, scene: FloorScene): void {
@@ -330,6 +402,10 @@ export class FloorView {
     for (const s of scene.level.sources) segs.push({ cell: s.at, side: s.out, color: palette.line });
     for (const d of scene.level.docks) for (const side of this.feeders(scene, d.at)) segs.push({ cell: d.at, side, color: palette.line });
 
+    const mode = this.railStyle;
+    if (mode !== 'standard') {
+      this.drawStyledRails(ctx, segs, mode);
+    } else {
     const band = t * 0.4;
     const inner = t * 0.28;
     ctx.lineCap = 'butt';
@@ -350,6 +426,7 @@ export class FloorView {
         ctx.fill();
       }
       ctx.globalAlpha = 1;
+    }
     }
 
     // Direction chevrons on rails.

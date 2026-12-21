@@ -25,6 +25,126 @@ export interface CityOptions {
   morse: boolean;
   /** Blinked in binary by the first tower's roof light, if set. */
   binary: number | null;
+  /** Workshop decorations: spot index -> item id. */
+  decor?: Map<number, string>;
+  /** Spots to offer while placing a decoration (drawn as yellow diamonds). */
+  freeSpots?: number[];
+}
+
+/** Decoration spots: one in front of each tower, on the street below it. */
+export function decorSpots(map: MapLayout): { x: number; y: number }[] {
+  const cx = map.width / 2;
+  return map.towers.map((t) => {
+    const q = toLattice(t.x, t.y, cx);
+    return t.x < cx ? lattice(q.i + 2, q.j + 1, cx) : lattice(q.i + 1, q.j + 2, cx);
+  });
+}
+
+/** Draws a decoration standing on the ground point (x, y). */
+export function drawDecor(ctx: CanvasRenderingContext2D, id: string, x: number, y: number, time: number, reducedMotion: boolean): void {
+  ctx.save();
+  const glow = (color: string, blur: number): void => {
+    ctx.shadowColor = color;
+    ctx.shadowBlur = blur;
+  };
+  switch (id) {
+    case 'decor-lamp': {
+      ctx.fillStyle = '#2A3D4A';
+      ctx.fillRect(x - 1, y - 30, 2, 30);
+      ctx.fillRect(x - 1, y - 30, 9, 2);
+      glow('#FFD696', 14);
+      ctx.fillStyle = '#FFE7A8';
+      ctx.fillRect(x + 5, y - 29, 5, 3);
+      ctx.globalAlpha = 0.18;
+      ctx.beginPath();
+      ctx.moveTo(x + 5, y - 26);
+      ctx.lineTo(x + 10, y - 26);
+      ctx.lineTo(x + 18, y);
+      ctx.lineTo(x - 4, y);
+      ctx.closePath();
+      ctx.fill();
+      break;
+    }
+    case 'decor-antenna': {
+      ctx.strokeStyle = '#4B6373';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(x - 7, y);
+      ctx.lineTo(x, y - 46);
+      ctx.lineTo(x + 7, y);
+      for (let k = 1; k < 5; k++) {
+        const yy = y - k * 9;
+        const w = 7 * (1 - (k * 9) / 46);
+        ctx.moveTo(x - w, yy);
+        ctx.lineTo(x + w, yy);
+      }
+      ctx.stroke();
+      const on = reducedMotion || Math.floor(time / 600) % 2 === 0;
+      glow('#FF2F86', on ? 10 : 0);
+      ctx.fillStyle = on ? '#FF2F86' : '#3A1A2A';
+      ctx.beginPath();
+      ctx.arc(x, y - 48, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+      break;
+    }
+    case 'decor-sign': {
+      ctx.fillStyle = '#2A3D4A';
+      ctx.fillRect(x - 1, y - 12, 2, 12);
+      const flick = reducedMotion || Math.sin(time / 90) > -0.95;
+      glow('#FF2F86', flick ? 12 : 2);
+      ctx.strokeStyle = '#FF2F86';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(x - 6, y - 42, 12, 30);
+      ctx.fillStyle = '#FF7FB4';
+      for (let k = 0; k < 4; k++) ctx.fillRect(x - 3, y - 38 + k * 7, 6, 3);
+      break;
+    }
+    case 'decor-billboard': {
+      ctx.fillStyle = '#2A3D4A';
+      ctx.fillRect(x - 12, y - 16, 2, 16);
+      ctx.fillRect(x + 10, y - 16, 2, 16);
+      glow('#2FE3FF', 12);
+      ctx.fillStyle = '#0E2A33';
+      ctx.fillRect(x - 17, y - 36, 34, 20);
+      ctx.strokeStyle = '#2FE3FF';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(x - 17, y - 36, 34, 20);
+      ctx.shadowBlur = 0;
+      const scroll = reducedMotion ? 0 : (time / 60) % 20;
+      ctx.fillStyle = 'rgba(47, 227, 255, 0.55)';
+      for (let k = 0; k < 3; k++) ctx.fillRect(x - 13, y - 33 + ((k * 6 + scroll) % 18), 26, 2);
+      break;
+    }
+    case 'decor-koi': {
+      const a = reducedMotion ? 0 : time / 1400;
+      const fx = x + Math.cos(a) * 12;
+      const fy = y - 30 + Math.sin(a * 2) * 4;
+      const dir = reducedMotion ? 1 : -Math.sin(a) >= 0 ? 1 : -1;
+      glow('#A97BFF', 16);
+      ctx.globalAlpha = 0.85;
+      ctx.fillStyle = '#C9A8FF';
+      ctx.beginPath();
+      ctx.ellipse(fx, fy, 11, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(fx - dir * 9, fy);
+      ctx.lineTo(fx - dir * 17, fy - 6);
+      ctx.lineTo(fx - dir * 17, fy + 6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#2FE3FF';
+      ctx.beginPath();
+      ctx.arc(fx + dir * 5, fy - 1, 1.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 0.25;
+      ctx.shadowBlur = 0;
+      ctx.beginPath();
+      ctx.ellipse(x, y, 14, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      break;
+    }
+  }
+  ctx.restore();
 }
 
 /** How lit a point is (0..1): near finished towers, more for each goal. */
@@ -278,6 +398,8 @@ export function drawCityMap(
   // Buildings, back to front. Background blocks avoid the towers' plots.
   const rand = mulberry32(st.seed);
   const plots = map.towers.map((t) => toLattice(t.x, t.y, cx));
+  const spotPoints = decorSpots(map);
+  const spotPlots = spotPoints.map((p) => toLattice(p.x, p.y, cx));
   type Item = { y: number; draw: () => void };
   const items: Item[] = [];
   let morseUsed = false;
@@ -288,11 +410,12 @@ export function drawCityMap(
       const p = lattice(i, j, cx);
       if (p.x < -A || p.x > map.width + A || p.y < 20 || p.y > map.height + 40) continue;
       if (plots.some((q) => Math.abs(q.i - i) <= 1 && Math.abs(q.j - j) <= 1)) continue;
+      if (spotPlots.some((q) => Math.abs(q.i - i) <= 1 && Math.abs(q.j - j) <= 1)) continue;
       const roll = rand();
       if (roll > st.density) continue;
       let h = st.minHeight + Math.floor(rand() * (st.maxHeight - st.minHeight));
       // A block standing in front of a tower stays low enough to show it.
-      for (const t of map.towers) {
+      for (const t of [...map.towers, ...spotPoints]) {
         if (p.y > t.y && Math.abs(p.x - t.x) < A * (st.width + 1.2)) h = Math.min(h, Math.max(4, p.y - t.y - 8));
       }
       const base = rand() * 0.06;
@@ -327,6 +450,34 @@ export function drawCityMap(
       draw: () => {
         isoBox(ctx, p.x, p.y, 2.6, 230, { top: '#141026', left: '#0B0914', right: '#0E0B1A', edge: '#3A2F5C' });
         windows(ctx, p.x, p.y, 2.6, 230, mulberry32(77), 0.02, ['#4A3B6E']);
+      },
+    });
+  }
+  const spots = decorSpots(map);
+  for (const [n, id] of opts.decor ?? []) {
+    const p = spots[n];
+    if (p) items.push({ y: p.y + 0.25, draw: () => drawDecor(ctx, id, p.x, p.y, opts.time, opts.reducedMotion) });
+  }
+  for (const n of opts.freeSpots ?? []) {
+    const p = spots[n];
+    if (!p) continue;
+    items.push({
+      y: Infinity,
+      draw: () => {
+        const pulse = opts.reducedMotion ? 1 : 0.65 + 0.35 * Math.sin(opts.time / 250);
+        ctx.globalAlpha = pulse;
+        ctx.strokeStyle = palette.yellow;
+        ctx.fillStyle = 'rgba(230, 255, 59, 0.15)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y - 10);
+        ctx.lineTo(p.x + 18, p.y);
+        ctx.lineTo(p.x, p.y + 10);
+        ctx.lineTo(p.x - 18, p.y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.globalAlpha = 1;
       },
     });
   }

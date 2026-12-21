@@ -9,6 +9,7 @@ import { DISTRICTS, levelsOf } from './districts';
 import { openMapScreen } from './ui/mapScreen';
 import { openScene } from './ui/scene';
 import { openSettings } from './ui/settingsScreen';
+import { openWorkshop } from './ui/workshopScreen';
 
 async function boot(): Promise<void> {
   const root = document.getElementById('app');
@@ -29,6 +30,7 @@ async function boot(): Promise<void> {
 
   let welcomeBack = true;
   let shownDistrict: number | null = null;
+  let placing: string | null = null;
   let leave: (() => void) | null = null;
   const show = (open: () => (() => void) | void): void => {
     leave?.();
@@ -61,6 +63,13 @@ async function boot(): Promise<void> {
           shownDistrict = d;
           map();
         },
+        placing,
+        donePlacing: () => {
+          placing = null;
+          workshop();
+        },
+        persist,
+        openWorkshop: () => workshop(),
         open: build,
         openSettings: settings,
         openStress: () => show(() => openStress(root, map)),
@@ -69,6 +78,19 @@ async function boot(): Promise<void> {
       if (!save.scenes.includes('intro') && !Object.values(save.levels).some((l) => l.completed)) playScene('intro', () => undefined);
       return stop;
     });
+
+  const workshop = (): void =>
+    show(() =>
+      openWorkshop(root, {
+        save,
+        persist,
+        onExit: map,
+        place: (id) => {
+          placing = id;
+          map();
+        },
+      }),
+    );
 
   const settings = (): void =>
     show(() =>
@@ -89,6 +111,7 @@ async function boot(): Promise<void> {
     save.lastLevel = level.def.id;
     welcomeBack = false;
     shownDistrict = null; // back on the map: show this factory's district
+    placing = null;
     show(() =>
       openBuildScreen(root, level, {
         save,

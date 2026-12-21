@@ -38,7 +38,12 @@ refuses); CI runs it. Never commit with failing tests.
   stress scene (`stress.ts`).
 - `src/ui/`: map screen (`mapScreen.ts`: next job, unlocks, labels, tabs),
   settings (vibration, save export/import), icons.
-- `src/game/economy.ts`: credits and shifts (rules in its header).
+- `src/game/economy.ts`: credits and shifts (rules in its header);
+  `src/game/workshop.ts`: catalogue and rules of cosmetics;
+  `src/ui/workshopScreen.ts`, `src/render/looks.ts` (floor themes, rail styles).
+- Story: level files carry `from` (client) and `reply`; characters and scenes
+  live in `src/i18n/en.ts`; `src/ui/scene.ts` plays scenes.
+- `src/platform/sound.ts`: Web Audio effects and ambient loop (no files).
 - `src/render/cityMap.ts` (isometric district, style per district),
   `machines.ts` (machine icons for floor and tray), `resultArt.ts`.
 - `src/platform/saveFile.ts`: export (share sheet in the app, download in a
@@ -95,6 +100,7 @@ refuses); CI runs it. Never commit with failing tests.
   in the mockup.
 - Rail tiles take the colour of the last piece that crossed them.
 - Save v2: per level layout grid, completed, best per goal and its layout.
+  Save v4 adds sound switches, workshop, scenes seen and delivered count.
 - No magnifier while drawing (tried in v0.1.0, the user disliked it).
 - Economy: tower income = 40 + 10 x level index + 20 per goal reached there.
   A shift (all towers pay) passes on a first clear or a goal reached for the

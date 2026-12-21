@@ -43,7 +43,7 @@ Anisette sign-in fix are in docs/INSTALL.md.
 - Settings: vibration, export/import save. Save v3 with migration from v2.
 - 87 unit tests, 9 browser tests (stable over 6 repeats).
 
-## Milestone 3: more machines and districts (built, waiting for feedback)
+## Milestone 3: more machines and districts (done, v0.3.0)
 
 - Machines: Split, Bridge, seven Sorters (magenta, cyan, violet, raw, core,
   shell, product), Press, Mixer (instead of Buffer), Recycler. Simulation
@@ -55,4 +55,18 @@ Anisette sign-in fix are in docs/INSTALL.md.
   machines get a lesson. Crosswind (cr-07) has a speed/cost trade-off.
 - 215 unit tests, 11 browser tests.
 
-Next: milestone 4 (story, city, sound, workshop).
+## Milestone 4: story, city, sound (built, waiting for feedback)
+
+- Story: every factory's order comes from a named client (Vey, Pip, Kessler,
+  Mr. Halden, Sister Orla, and one more), with a reply on the result screen.
+  An intro scene and one scene per finished district; Settings replays them.
+  Secrets and Easter eggs: see docs/SPOILERS.md only.
+- City: streets and buildings light up around finished factories (more for
+  each goal); a finished district lights fully.
+- Workshop (map tab): floor themes, rail styles, city decorations placed on
+  spots next to finished factories. Cosmetic only; save v4.
+- Sound: synthesized effects and a quiet generated ambient loop, each with a
+  switch in Settings; follows the silent switch (audio session "ambient").
+- 223 unit tests, 13 browser tests.
+
+Next: milestone 5 (endless contracts).

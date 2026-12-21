@@ -12,6 +12,7 @@
 
 import { districtOf, levelsOf } from '../districts';
 import { sfx } from '../platform/sound';
+import { floorTheme } from '../render/looks';
 import { t } from '../i18n/en';
 import { haptic, prefersReducedMotion } from '../platform/device';
 import { newLevelProgress, recordResult, type Save } from '../platform/save';
@@ -217,6 +218,8 @@ export function openBuildScreen(root: HTMLElement, level: LoadedLevel, ctx: Buil
   root.replaceChildren(screen);
 
   const view = new FloorView(canvas, def.cols, def.rows);
+  view.setLook(ctx.save.workshop.floor, ctx.save.workshop.rail);
+  floorWrap.style.background = floorTheme(ctx.save.workshop.floor).ground;
   const ro = new ResizeObserver(() => view.resize());
   ro.observe(canvas);
   view.resize();

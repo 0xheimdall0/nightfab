@@ -7,8 +7,10 @@ import { GOALS, goalsMet, shiftIncome, towerIncome } from '../game/economy';
 import { t } from '../i18n/en';
 import { prefersReducedMotion } from '../platform/device';
 import type { Save } from '../platform/save';
-import { drawCityMap, layoutMap, type TowerState, type TowerView } from '../render/cityMap';
+import { decorSpots, drawCityMap, layoutMap, type TowerState, type TowerView } from '../render/cityMap';
 import { DISTRICTS, districtOf, levelsOf, type District } from '../districts';
+import { decorOf, placeDecor } from '../game/workshop';
+import { sfx } from '../platform/sound';
 import type { LoadedLevel } from '../sim/level';
 import { icons } from './icons';
 
@@ -41,6 +43,11 @@ export interface MapContext {
   /** District to show; default: the one holding the next job. */
   district: number | null;
   showDistrict(index: number): void;
+  /** A decoration being placed from the Workshop, or null. */
+  placing: string | null;
+  donePlacing(): void;
+  persist(): void;
+  openWorkshop(): void;
   open(index: number): void;
   openSettings(): void;
   openStress(): void;
@@ -108,6 +115,25 @@ export function openMapScreen(root: HTMLElement, ctx: MapContext): () => void {
   if (say) line.innerHTML = `<b>${t.dispatcher}</b><span>${say}</span>`;
   else line.hidden = true;
 
+  // Placing a decoration: an instruction and a Done button instead.
+  const placing = ctx.placing;
+  const decor = decorOf(save, district.id);
+  let placeBar: HTMLElement | null = null;
+  if (placing) {
+    placeBar = document.createElement('div');
+    placeBar.className = 'place-bar';
+    const p = document.createElement('p');
+    const name = t.workshop.items[placing]?.name ?? placing;
+    const anyDone = idxs.some((i) => save.levels[levels[i]!.def.id]?.completed);
+    p.textContent = anyDone ? t.workshop.placeLine(name) : t.workshop.noSpots;
+    const done = document.createElement('button');
+    done.type = 'button';
+    done.className = 'primary';
+    done.textContent = t.workshop.done;
+    done.addEventListener('click', ctx.donePlacing);
+    placeBar.append(p, done);
+  }
+
   const scroller = document.createElement('div');
   scroller.className = 'map-scroll';
   const canvas = document.createElement('canvas');
@@ -127,7 +153,7 @@ export function openMapScreen(root: HTMLElement, ctx: MapContext): () => void {
 
   const tabs = document.createElement('nav');
   tabs.className = 'tabs';
-  const tab = (icon: string, label: string, active: boolean, locked: string | null): HTMLButtonElement => {
+  const tab = (icon: string, label: string, active: boolean, locked: string | null, open?: () => void): HTMLButtonElement => {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = `tab${active ? ' active' : ''}${locked ? ' locked' : ''}`;
@@ -138,13 +164,13 @@ export function openMapScreen(root: HTMLElement, ctx: MapContext): () => void {
         line.hidden = false;
         line.innerHTML = `<b>${t.dispatcher}</b><span>${locked}</span>`;
       });
-    }
+    } else if (open) b.addEventListener('click', open);
     return b;
   };
   tabs.append(
     tab(icons.tower, t.tabs.company, true, null),
     tab(icons.contract, t.tabs.contracts, false, districtDone(levels, save) ? t.locked.contractsSoon : t.locked.contracts),
-    tab(icons.workshop, t.tabs.workshop, false, t.locked.workshop),
+    tab(icons.workshop, t.tabs.workshop, false, null, ctx.openWorkshop),
   );
   const version = document.createElement('p');
   version.className = 'version';
@@ -158,7 +184,11 @@ export function openMapScreen(root: HTMLElement, ctx: MapContext): () => void {
   view.className = 'map-view';
   view.append(scroller);
   if (nav.childElementCount) view.append(nav);
-  screen.append(head, line, view, foot);
+  if (placeBar) {
+    line.hidden = true;
+    go.hidden = true;
+    screen.append(head, placeBar, view, foot);
+  } else screen.append(head, line, view, foot);
   root.replaceChildren(screen);
   // Long district names shrink until they fit beside the credits.
   const title = head.querySelector('h1')!;
@@ -234,6 +264,8 @@ export function openMapScreen(root: HTMLElement, ctx: MapContext): () => void {
       districtLit: done === idxs.length || save.scenes.includes('cr'),
       morse: district.id === 'd9',
       binary: district.id === 'd9' ? save.delivered : null,
+      decor,
+      freeSpots: placing ? states.flatMap((st, k) => (st.state === 'done' ? [k] : [])) : [],
     });
     if (!reduced) frame = requestAnimationFrame(draw);
   };
@@ -250,6 +282,27 @@ export function openMapScreen(root: HTMLElement, ctx: MapContext): () => void {
     const rect = canvas.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
+    if (placing) {
+      // Tap a spot next to a finished factory: put the decoration up, or take it down.
+      const spots = decorSpots(map);
+      let hit = -1;
+      let near = 30;
+      spots.forEach((p, k) => {
+        const d = Math.hypot(p.x - x, p.y - 12 - y);
+        if (d < near && states[k]?.state === 'done') {
+          near = d;
+          hit = k;
+        }
+      });
+      if (hit < 0) return;
+      placeDecor(save, district.id, hit, decor.get(hit) === placing ? null : placing);
+      const now = decorOf(save, district.id);
+      decor.clear();
+      for (const [k, v] of now) decor.set(k, v);
+      sfx(decor.has(hit) ? 'place' : 'erase');
+      ctx.persist();
+      return;
+    }
     let best = -1;
     let dist = 44;
     map.towers.forEach((p, k) => {
