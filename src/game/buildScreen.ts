@@ -11,6 +11,7 @@
  */
 
 import { districtOf, levelsOf } from '../districts';
+import { sfx } from '../platform/sound';
 import { t } from '../i18n/en';
 import { haptic, prefersReducedMotion } from '../platform/device';
 import { newLevelProgress, recordResult, type Save } from '../platform/save';
@@ -440,6 +441,7 @@ export function openBuildScreen(root: HTMLElement, level: LoadedLevel, ctx: Buil
 
   const startRun = (): void => {
     sim = new Sim(def, history.current);
+    sfx('run');
     view.resetPieces();
     acc = 0;
     resultShown = false;
@@ -472,6 +474,7 @@ export function openBuildScreen(root: HTMLElement, level: LoadedLevel, ctx: Buil
   });
   undoB.addEventListener('click', () => {
     if (history.undo()) {
+      sfx('undo');
       sim?.setLayout(history.current);
       persistLayout();
     }
@@ -479,6 +482,7 @@ export function openBuildScreen(root: HTMLElement, level: LoadedLevel, ctx: Buil
   });
   redoB.addEventListener('click', () => {
     if (history.redo()) {
+      sfx('undo');
       sim?.setLayout(history.current);
       persistLayout();
     }
@@ -503,6 +507,7 @@ export function openBuildScreen(root: HTMLElement, level: LoadedLevel, ctx: Buil
     const shift = runShift(ctx.save, levelInfos, def.id, before, firstClear);
     ctx.persist();
     haptics('deliver');
+    sfx('complete');
 
     const index = ctx.levels.findIndex((l) => l.def.id === def.id);
     const income = towerIncome(index, ctx.save.levels[def.id]?.best ?? null, def.targets);
@@ -586,17 +591,20 @@ export function openBuildScreen(root: HTMLElement, level: LoadedLevel, ctx: Buil
       if (part && part.kind === tool) commit(rotatePart(def, history.current, cell));
       else commit(placePart(def, history.current, cell, tool));
       haptics('snap');
+      sfx(part && part.kind === tool ? 'rotate' : 'place');
       tool = 'rail';
       refresh();
       return;
     }
     if (tool === 'erase') {
+      if (history.current.has(key)) sfx('erase');
       commit(applyErase(def, history.current, [cell]));
       return;
     }
     if (part) {
       commit(rotatePart(def, history.current, cell));
       haptics('snap');
+      sfx('rotate');
     }
   };
 
@@ -642,7 +650,10 @@ export function openBuildScreen(root: HTMLElement, level: LoadedLevel, ctx: Buil
       if (gesture.tracker.move(p.fx, p.fy)) {
         const path = gesture.tracker.path;
         preview = gesture.erase ? applyErase(def, gesture.base, path) : applyStroke(def, gesture.base, path);
-        if (path.length > before) haptics('snap');
+        if (path.length > before) {
+          haptics('snap');
+          sfx(gesture.erase ? 'erase' : 'rail');
+        }
         refresh();
       }
     } else if (gesture.kind === 'move') {
@@ -680,9 +691,12 @@ export function openBuildScreen(root: HTMLElement, level: LoadedLevel, ctx: Buil
     } else if (g.kind === 'move') {
       const target = ghostTarget;
       ghostTarget = null;
-      if (g.from) commit(movePart(def, history.current, g.from, target));
-      else if (target) {
+      if (g.from) {
+        commit(movePart(def, history.current, g.from, target));
+        sfx(target ? 'place' : 'erase');
+      } else if (target) {
         commit(placePart(def, history.current, target, g.part.kind));
+        sfx('place');
         tool = 'rail';
       }
       refresh();
@@ -703,6 +717,7 @@ export function openBuildScreen(root: HTMLElement, level: LoadedLevel, ctx: Buil
   canvas.addEventListener('pointercancel', onCancel);
 
   const selectTool = (k: Tool): void => {
+    sfx('tap');
     tool = tool === k && k !== 'rail' ? 'rail' : k;
     refresh();
   };
@@ -766,12 +781,18 @@ export function openBuildScreen(root: HTMLElement, level: LoadedLevel, ctx: Buil
         acc -= BEAT_MS;
         sim.step();
         view.onBeat(sim);
-        if (sim.departures.some((d) => d.reason === 'delivered')) haptics('snap');
+        const got = sim.departures.filter((d) => d.reason === 'delivered').length;
+        if (got) {
+          haptics('snap');
+          sfx('deliver');
+          ctx.save.delivered += got;
+        }
         refresh();
       }
       if (sim.status !== 'running') {
         acc = BEAT_MS; // finish the last movement
         if (sim.status === 'complete') doneAt = now;
+        if (sim.status === 'wrong') sfx('wrong');
         refresh();
       }
     }

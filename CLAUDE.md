@@ -121,3 +121,9 @@ refuses); CI runs it. Never commit with failing tests.
   open ones. A district opens through the last level of the previous one.
   Each district introduces its machines one level at a time (Glass Row: Split,
   Bridge, Sorters; Spillway: Press, Mixer; Crown: Recycler).
+- Milestone 4 (user's choices): the story comes through the line above the
+  floor (each factory's client, named, with one reply line on the result) and
+  short scenes between districts, no inbox. Workshop sells floor themes, rail
+  styles and city decorations (cosmetic only). Sound: synthesized effects plus
+  a quiet ambient loop, separate switches. Finished factories light the
+  streets and buildings around them.

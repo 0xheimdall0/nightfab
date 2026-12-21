@@ -25,10 +25,38 @@ describe('migrate', () => {
   it('upgrades milestone 1 saves (version 2), keeping progress and adding the economy', () => {
     const v2 = { version: 2, levels: { 'd9-01': { layout: grid, completed: true, best: { speed: 3, cost: 2, space: 1 }, bestLayouts: {} } }, settings: { haptics: false }, lastLevel: 'd9-01' };
     const out = migrate(v2);
-    expect(out?.version).toBe(3);
+    expect(out?.version).toBe(4);
     expect(out?.levels['d9-01']).toMatchObject({ completed: true, skipped: false, hintStep: 0, lessonSeen: false });
     expect(out?.settings.haptics).toBe(false);
     expect(out?.credits).toBe(0);
+  });
+
+  it('upgrades milestone 2 saves (version 3), adding sound, workshop and story defaults', () => {
+    const v3 = { version: 3, levels: {}, settings: { haptics: true }, lastLevel: null, credits: 500, shifts: 4 };
+    const out = migrate(v3);
+    expect(out?.credits).toBe(500);
+    expect(out?.settings).toEqual({ haptics: true, effects: true, music: true });
+    expect(out?.workshop).toEqual({ owned: [], floor: 'standard', rail: 'standard', decor: {} });
+    expect(out?.scenes).toEqual([]);
+    expect(out?.delivered).toBe(0);
+  });
+
+  it('keeps workshop, scenes and switches, and drops unreadable parts of them', () => {
+    const save = {
+      ...defaultSave(),
+      settings: { haptics: true, effects: false, music: false },
+      workshop: { owned: ['floor-rust', 7, 'floor-rust'], floor: 'floor-rust', rail: 3, decor: { 'gr:2': 'decor-sign', 'gr:3': 9 } },
+      scenes: ['d9'],
+      delivered: 42,
+    };
+    const out = migrate(save);
+    expect(out?.settings).toEqual({ haptics: true, effects: false, music: false });
+    expect(out?.workshop.owned).toEqual(defaultSave().workshop.owned);
+    expect(out?.workshop.floor).toBe('floor-rust');
+    expect(out?.workshop.rail).toBe('standard');
+    expect(out?.workshop.decor).toEqual({ 'gr:2': 'decor-sign' });
+    expect(out?.scenes).toEqual(['d9']);
+    expect(out?.delivered).toBe(42);
   });
 
   it('upgrades milestone 0 saves (version 1) and the unversioned prototype', () => {

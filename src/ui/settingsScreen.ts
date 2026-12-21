@@ -1,6 +1,7 @@
 import { t } from '../i18n/en';
 import { parseSaveFile, type Save } from '../platform/save';
 import { exportSaveFile, pickSaveFile } from '../platform/saveFile';
+import { setSound } from '../platform/sound';
 import { icons } from './icons';
 
 export interface SettingsContext {
@@ -41,21 +42,27 @@ export function openSettings(root: HTMLElement, ctx: SettingsContext): void {
     return r;
   };
 
-  const toggle = document.createElement('button');
-  toggle.type = 'button';
-  toggle.className = 'toggle';
-  toggle.setAttribute('role', 'switch');
-  const paint = (): void => {
-    toggle.setAttribute('aria-checked', String(ctx.save.settings.haptics));
-    toggle.textContent = ctx.save.settings.haptics ? s.on : s.off;
-    toggle.classList.toggle('on', ctx.save.settings.haptics);
-  };
-  paint();
-  toggle.addEventListener('click', () => {
-    ctx.save.settings.haptics = !ctx.save.settings.haptics;
+  const toggle = (key: 'haptics' | 'effects' | 'music'): HTMLButtonElement => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'toggle';
+    b.setAttribute('role', 'switch');
+    b.setAttribute('aria-label', s[key]);
+    const paint = (): void => {
+      const on = ctx.save.settings[key];
+      b.setAttribute('aria-checked', String(on));
+      b.textContent = on ? s.on : s.off;
+      b.classList.toggle('on', on);
+    };
     paint();
-    ctx.persist();
-  });
+    b.addEventListener('click', () => {
+      ctx.save.settings[key] = !ctx.save.settings[key];
+      paint();
+      setSound(ctx.save.settings);
+      ctx.persist();
+    });
+    return b;
+  };
 
   const help = document.createElement('p');
   help.className = 'settings-help';
@@ -94,7 +101,7 @@ export function openSettings(root: HTMLElement, ctx: SettingsContext): void {
   saves.className = 'settings-saves';
   saves.append(help, exp, imp);
 
-  screen.append(head, row(s.haptics, toggle), saves, status);
+  screen.append(head, row(s.haptics, toggle('haptics')), row(s.effects, toggle('effects')), row(s.music, toggle('music')), saves, status);
   root.replaceChildren(screen);
 }
 

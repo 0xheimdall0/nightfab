@@ -163,13 +163,15 @@ test('skipping a factory opens the next one on the map', async ({ page }) => {
   await expect(page.locator('.map-label', { hasText: 'First light' })).toContainText('Skipped');
 });
 
-test('settings: vibration switch and a save file that can be exported and imported', async ({ page }) => {
+test('settings: vibration and sound switches, and a save file that can be exported and imported', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Settings' }).click();
-  const sw = page.getByRole('switch');
-  await expect(sw).toHaveAttribute('aria-checked', 'true');
-  await sw.click();
-  await expect(sw).toHaveAttribute('aria-checked', 'false');
+  for (const name of ['Vibration', 'Sound effects', 'Music']) {
+    const sw = page.getByRole('switch', { name });
+    await expect(sw).toHaveAttribute('aria-checked', 'true');
+    await sw.click();
+    await expect(sw).toHaveAttribute('aria-checked', 'false');
+  }
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Export save' }).click();
   const file = await download;

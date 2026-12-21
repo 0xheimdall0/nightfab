@@ -42,6 +42,8 @@ export const en = {
   earnsLine: (title: string, n: string) => `${title} is online and earns ${n} credits a shift.`,
   settingsScreen: {
     haptics: 'Vibration',
+    effects: 'Sound effects',
+    music: 'Music',
     exportSave: 'Export save',
     importSave: 'Import save',
     exportDone: 'Save exported.',

@@ -16,7 +16,7 @@ export interface KeyValueStore {
 
 export const SAVE_KEY = 'nightfab.save';
 export const BACKUP_KEY = 'nightfab.save.backup';
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 
 export interface ScoreRecord {
   speed: number;
@@ -46,6 +46,19 @@ export function newLevelProgress(): LevelProgress {
 
 export interface Settings {
   haptics: boolean;
+  /** Short sound effects. */
+  effects: boolean;
+  /** The quiet ambient loop. */
+  music: boolean;
+}
+
+/** Cosmetics bought with credits (ids from src/game/workshop.ts). */
+export interface Workshop {
+  owned: string[];
+  floor: string;
+  rail: string;
+  /** Decorations on the city map: "district:spot" -> item id. */
+  decor: Record<string, string>;
 }
 
 export interface Save {
@@ -58,10 +71,25 @@ export interface Save {
   credits: number;
   /** Shifts run so far. */
   shifts: number;
+  workshop: Workshop;
+  /** Story scenes already shown (they can be replayed from Settings). */
+  scenes: string[];
+  /** Pieces delivered to docks, all runs together. */
+  delivered: number;
 }
 
 export function defaultSave(): Save {
-  return { version: SAVE_VERSION, levels: {}, settings: { haptics: true }, lastLevel: null, credits: 0, shifts: 0 };
+  return {
+    version: SAVE_VERSION,
+    levels: {},
+    settings: { haptics: true, effects: true, music: true },
+    lastLevel: null,
+    credits: 0,
+    shifts: 0,
+    workshop: { owned: [], floor: 'standard', rail: 'standard', decor: {} },
+    scenes: [],
+    delivered: 0,
+  };
 }
 
 type Migration = (old: Record<string, unknown>) => Record<string, unknown>;
@@ -70,6 +98,7 @@ type Migration = (old: Record<string, unknown>) => Record<string, unknown>;
  * migrations[n] turns a version-n save into a version-(n+1) save.
  * Version 0: unversioned prototype `{ count }`. Version 1: milestone 0 `{ counter }`.
  * Version 2: milestone 1 (levels, settings). Version 3: milestone 2 (economy, hints).
+ * Version 4: milestone 4 (sound settings, workshop, story scenes, delivered count).
  */
 const migrations: Record<number, Migration> = {
   0: (old) => ({ version: 1, counter: typeof old['count'] === 'number' ? old['count'] : 0 }),
@@ -77,6 +106,8 @@ const migrations: Record<number, Migration> = {
   1: () => ({ ...defaultSave(), version: 2 }),
   // Version 3 adds credits, shifts, skip, hint and lesson state: defaults fill them.
   2: (old) => ({ ...old, version: 3 }),
+  // Version 4 adds sound switches, the workshop, scenes and a delivered count.
+  3: (old) => ({ ...old, version: 4 }),
 };
 
 /** Returns a valid current save, or null if the data cannot be understood. */
@@ -133,7 +164,23 @@ function validate(data: Record<string, unknown>): Save | null {
       lessonSeen: entry['lessonSeen'] === true,
     };
   }
-  if (isObj(data['settings'])) save.settings.haptics = data['settings']['haptics'] !== false;
+  if (isObj(data['settings'])) {
+    save.settings.haptics = data['settings']['haptics'] !== false;
+    save.settings.effects = data['settings']['effects'] !== false;
+    save.settings.music = data['settings']['music'] !== false;
+  }
+  const isStrList = (v: unknown): v is string[] => Array.isArray(v) && v.every((x) => typeof x === 'string');
+  const w = data['workshop'];
+  if (isObj(w)) {
+    if (isStrList(w['owned'])) save.workshop.owned = [...new Set(w['owned'])];
+    if (typeof w['floor'] === 'string') save.workshop.floor = w['floor'];
+    if (typeof w['rail'] === 'string') save.workshop.rail = w['rail'];
+    if (isObj(w['decor'])) {
+      for (const [k, v] of Object.entries(w['decor'])) if (typeof v === 'string') save.workshop.decor[k] = v;
+    }
+  }
+  if (isStrList(data['scenes'])) save.scenes = [...new Set(data['scenes'])];
+  if (isNum(data['delivered'])) save.delivered = Math.floor(data['delivered']);
   if (typeof data['lastLevel'] === 'string') save.lastLevel = data['lastLevel'];
   if (isNum(data['credits'])) save.credits = Math.floor(data['credits']);
   if (isNum(data['shifts'])) save.shifts = Math.floor(data['shifts']);

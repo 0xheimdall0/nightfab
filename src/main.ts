@@ -4,6 +4,7 @@ import { openStress } from './game/stress';
 import { LEVELS } from './levels';
 import { preferencesStore } from './platform/device';
 import { SaveStore, type Save } from './platform/save';
+import { initSound, sfx } from './platform/sound';
 import { openMapScreen } from './ui/mapScreen';
 import { openSettings } from './ui/settingsScreen';
 
@@ -12,6 +13,12 @@ async function boot(): Promise<void> {
   if (!root) return;
   const store = new SaveStore(preferencesStore);
   let save: Save = await store.load();
+  initSound(save.settings);
+  // A soft tick for every button; the build screen plays its own sounds.
+  root.addEventListener('click', (e) => {
+    const b = (e.target as Element | null)?.closest?.('button');
+    if (b && !b.closest('.tray, .controls')) sfx('tap');
+  });
   let writing = Promise.resolve();
   const persist = (): void => {
     const snapshot = structuredClone(save);
