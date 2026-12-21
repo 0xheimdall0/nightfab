@@ -32,6 +32,12 @@ async function touchDrag(page: Page, cells: [number, number][]): Promise<void> {
 
 test('lay rails by touch, run, finish, and find it saved after a reload', async ({ page }) => {
   await page.goto('/');
+  // The first visit opens with a short scene, read line by line.
+  const scene = page.getByRole('dialog', { name: 'Evening' });
+  await expect(scene).toBeVisible();
+  while (!(await page.getByRole('button', { name: 'Continue', exact: true }).isVisible())) await page.getByRole('button', { name: 'Next', exact: true }).click();
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await expect(scene).toHaveCount(0);
   await page.getByRole('button', { name: 'Build First light' }).click();
   await expect(page.getByText('Dock 9, factory 1')).toBeVisible();
 
@@ -165,7 +171,10 @@ test('skipping a factory opens the next one on the map', async ({ page }) => {
 
 test('settings: vibration and sound switches, and a save file that can be exported and imported', async ({ page }) => {
   await page.goto('/');
+  await page.getByRole('button', { name: 'Skip', exact: true }).click();
   await page.getByRole('button', { name: 'Settings' }).click();
+  // The skipped intro can be replayed from here.
+  await expect(page.getByRole('button', { name: 'Evening' })).toBeVisible();
   for (const name of ['Vibration', 'Sound effects', 'Music']) {
     const sw = page.getByRole('switch', { name });
     await expect(sw).toHaveAttribute('aria-checked', 'true');

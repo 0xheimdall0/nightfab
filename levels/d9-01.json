@@ -1,7 +1,9 @@
 {
   "id": "d9-01",
   "title": "First light",
-  "brief": "Drag a rail from the intake down to the dock.",
+  "from": "vey",
+  "brief": "First job. Drag a rail from the intake down to the dock.",
+  "reply": "Clean work. That tower is yours now. -V",
   "map": [
     ".. .. .. .. .. .. ..",
     ".. Av .. .. .. .. ..",

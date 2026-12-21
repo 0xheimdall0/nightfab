@@ -1,7 +1,9 @@
 {
   "id": "gr-01",
   "title": "Two floors",
-  "brief": "Same cores, two tenants. Split the line.",
+  "from": "halden",
+  "brief": "Halden Civic. We require the same cores on two floors. Please split the line.",
+  "reply": "We are satisfied. Halden Civic remembers its suppliers.",
   "map": [
     ".. .. .. Av .. .. ..",
     ".. .. .. .. .. .. ..",

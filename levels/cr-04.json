@@ -1,7 +1,9 @@
 {
   "id": "cr-04",
   "title": "Bleach",
-  "brief": "Keep the magenta. Strip the cyan.",
+  "from": "halden",
+  "brief": "Halden Civic owns this hill. Keep our magenta. Strip the cyan.",
+  "reply": "We notice you are building something up here. We would like to know what.",
   "map": [
     "Av .. .. .. .. .. Bv",
     ".. .. .. .. .. .. ..",

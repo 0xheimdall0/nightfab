@@ -1,7 +1,9 @@
 {
   "id": "d9-02",
   "title": "Two feeds",
+  "from": "vey",
   "brief": "Two intakes, one dock. Rails can join.",
+  "reply": "Two lines into one. You will do that a lot. -V",
   "map": [
     ".. .. .. .. .. Bv ..",
     ".. .. .. .. .. .. ..",

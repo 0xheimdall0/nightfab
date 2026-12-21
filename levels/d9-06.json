@@ -1,7 +1,9 @@
 {
   "id": "d9-06",
   "title": "Shared tint",
-  "brief": "Two lines, one colour. Do you need two tints?",
+  "from": "pip",
+  "brief": "two lines, one colour. do you even need two tints? asking for a friend (the friend is our budget)",
+  "reply": "budget friend says thank you",
   "map": [
     "Av .. .. .. .. .. Bv",
     ".. .. .. .. .. .. ..",

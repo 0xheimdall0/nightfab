@@ -1,7 +1,9 @@
 {
   "id": "gr-04",
   "title": "Rush hour",
-  "brief": "Magenta cores go right, cyan shells go left.",
+  "from": "pip",
+  "brief": "rush hour at the towers. magenta cores go right, cyan shells go left. don't crash",
+  "reply": "zero crashes. you'd be a great courier",
   "map": [
     ".. Av .. .. .. Bv ..",
     ".. .. .. ## .. .. ..",

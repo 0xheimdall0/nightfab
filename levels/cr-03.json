@@ -1,7 +1,9 @@
 {
   "id": "cr-03",
   "title": "Reclaim",
-  "brief": "Violet cells nobody wants. Make them cyan shells.",
+  "from": "vey",
+  "brief": "Keep going. Violet cells nobody wants: make them cyan shells.",
+  "reply": "Good. -V",
   "map": [
     "A> .. .. .. .. .. ..",
     ".. .. .. .. .. .. ..",

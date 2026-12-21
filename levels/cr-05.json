@@ -1,7 +1,9 @@
 {
   "id": "cr-05",
   "title": "Rework",
-  "brief": "Plain cells in, magenta cells with cyan shells out.",
+  "from": "vey",
+  "brief": "Nobody else gets these orders. Plain cells in, magenta cores in cyan shells out.",
+  "reply": "Nobody else could have. -V",
   "map": [
     ".. .. .. Av .. .. ..",
     ".. .. .. .. .. .. ..",

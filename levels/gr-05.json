@@ -1,7 +1,9 @@
 {
   "id": "gr-05",
   "title": "Bottleneck",
-  "brief": "One door for everything. Sort it out on the other side.",
+  "from": "kessler",
+  "brief": "One door into that building. Everything goes through it. Sort it out on the other side.",
+  "reply": "Sorted. I should charge you rent on that door.",
   "map": [
     "Av .. .. .. .. .. Bv",
     ".. .. .. .. .. .. ..",

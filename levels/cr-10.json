@@ -1,7 +1,9 @@
 {
   "id": "cr-10",
   "title": "The Crown",
-  "brief": "Last district. Violet cores in cyan shells, and plain cores for the hill.",
+  "from": "null",
+  "brief": "LAST ORDER // 0417-Z // 4 x VIOLET CORE IN CYAN SHELL // 4 x PLAIN CORE FOR THE HILL",
+  "reply": "RECEIVED // COMPLETE",
   "map": [
     ".. .. Av .. .. Bv ..",
     ".. .. .. .. .. .. ..",

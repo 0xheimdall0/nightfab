@@ -1,7 +1,9 @@
 {
   "id": "d9-09",
   "title": "Narrow way",
-  "brief": "Old racks everywhere. Find the way through.",
+  "from": "null",
+  "brief": "DOCK 9-B // 00:00:00 // 8 x CORE CYAN // PATH THROUGH THE OLD RACKS",
+  "reply": "RECEIVED // PART 1 OF ?",
   "map": [
     "A> .. .. ## .. .. ..",
     "## ## .. ## .. ## ..",

@@ -1,7 +1,9 @@
 {
   "id": "sp-03",
   "title": "Violet",
-  "brief": "The Spillway wants violet. Magenta and cyan make it.",
+  "from": "pip",
+  "brief": "spillway kids want VIOLET. magenta and cyan make it. mix them!!",
+  "reply": "violet!!! it glows different down here. like underwater",
   "map": [
     ".. Av .. .. .. Bv ..",
     ".. .. .. ## .. .. ..",

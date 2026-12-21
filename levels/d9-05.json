@@ -1,7 +1,9 @@
 {
   "id": "d9-05",
   "title": "Cell foundry",
-  "brief": "Magenta core, cyan shell, fused. Ten of them.",
+  "from": "kessler",
+  "brief": "Ten cells. Magenta core, cyan shell. Ten, not nine.",
+  "reply": "Ten. Counted twice. We're square.",
   "map": [
     ".. Av .. .. .. Bv ..",
     ".. .. .. ## .. .. ..",

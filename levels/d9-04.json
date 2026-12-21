@@ -1,7 +1,9 @@
 {
   "id": "d9-04",
   "title": "First fuse",
-  "brief": "A fuse joins one core and one shell. Feed it both.",
+  "from": "kessler",
+  "brief": "Kessler. Scrap and parts. I pay for cells: one core, one shell, fused. Feed the fuse both.",
+  "reply": "Hm. Good welds. I pay. Don't tell anyone I said good.",
   "map": [
     "Av .. .. .. .. .. Bv",
     ".. .. .. .. .. .. ..",

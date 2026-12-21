@@ -1,7 +1,9 @@
 {
   "id": "d9-10",
   "title": "Night market",
-  "brief": "The market wants light: cells and cyan cores, all at once.",
+  "from": "pip",
+  "brief": "night market tonight!! cells AND cyan cores, all at once. no pressure (some pressure)",
+  "reply": "the market is LIT. like actually lit. come by sometime",
   "map": [
     ".. Cv .. Av .. Bv ..",
     ".. .. .. .. .. .. ..",

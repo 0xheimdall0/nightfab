@@ -1,7 +1,9 @@
 {
   "id": "gr-10",
   "title": "Switchboard",
-  "brief": "Glass Row lights up tonight: magenta cores and cyan-shelled cells.",
+  "from": "halden",
+  "brief": "Glass Row lights up tonight. We require magenta cores, and cells in cyan shells.",
+  "reply": "Glass Row is lit. We are, as they say, impressed.",
   "map": [
     "Av .. .. .. .. .. Bv",
     ".. .. .. .. .. .. ..",

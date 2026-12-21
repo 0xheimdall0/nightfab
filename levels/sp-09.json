@@ -1,7 +1,9 @@
 {
   "id": "sp-09",
   "title": "Pump house",
-  "brief": "Too much magenta. Mix what you can, press the rest.",
+  "from": "kessler",
+  "brief": "Too much magenta in my yard. Mix what you can, press the rest.",
+  "reply": "Clean yard. First time in ten years.",
   "map": [
     ".. Av .. .. .. Bv ..",
     ".. .. .. .. .. .. ..",

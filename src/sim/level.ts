@@ -15,6 +15,10 @@
 import { z } from 'zod';
 import { PART_KINDS, type Cell, type Color, type Dir, type DockDef, type Layout, type LevelDef, type Part, type PartKind, type PieceSpec, type SourceDef } from './types';
 
+/** The story's speakers (names and colours in i18n/en.ts). */
+export const CHARACTERS = ['vey', 'pip', 'kessler', 'halden', 'orla', 'null'] as const;
+export type Character = (typeof CHARACTERS)[number];
+
 const ARROW: Record<string, Dir> = { '^': 'N', '>': 'E', v: 'S', '<': 'W' };
 export const DIR_ARROW: Record<Dir, string> = { N: '^', E: '>', S: 'v', W: '<' };
 export const LETTER_OF_PART: Record<PartKind, string> = {
@@ -67,7 +71,11 @@ const cellTuple = z.tuple([z.int().min(0).max(6), z.int().min(0).max(7)]);
 export const levelFileSchema = z.strictObject({
   id: z.string().regex(/^[a-z0-9-]+$/),
   title: z.string().min(1),
+  /** Who placed the order: speaks the brief and the reply. */
+  from: z.enum(CHARACTERS).optional(),
   brief: z.string().min(1),
+  /** The client's answer on the result screen. */
+  reply: z.string().min(1).optional(),
   map: gridSchema,
   sources: z.record(z.string().regex(/^[A-C]$/), z.strictObject({ piece: pieceString, interval: z.int().min(1).max(20) })),
   docks: z.record(z.string().regex(/^[1-9]$/), z.strictObject({ piece: pieceString, count: z.int().min(1).max(99) })),
@@ -124,6 +132,8 @@ export interface Lesson {
 
 export interface LoadedLevel {
   def: LevelDef;
+  from: Character;
+  reply: string | null;
   solutions: { name: string; layout: Layout }[];
   nudge: string;
   /** Hint step 2. */
@@ -216,7 +226,7 @@ export function loadLevel(raw: unknown): LoadedLevel {
         ...(l.cells ? { cells: l.cells.map(cell) } : {}),
       }
     : null;
-  return { def, solutions, nudge: file.nudge, key, lesson };
+  return { def, from: file.from ?? 'vey', reply: file.reply ?? null, solutions, nudge: file.nudge, key, lesson };
 }
 
 /** Reads a saved player layout. Unknown or misplaced tokens are skipped, never fatal. */

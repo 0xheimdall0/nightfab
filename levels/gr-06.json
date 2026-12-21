@@ -1,7 +1,9 @@
 {
   "id": "gr-06",
   "title": "Mail room",
-  "brief": "Magenta to the top floor, cyan to the bottom. One door.",
+  "from": "halden",
+  "brief": "Our mail room: magenta to the top floor, cyan to the bottom. There is one door.",
+  "reply": "Each floor received its own. We expected no less.",
   "map": [
     "A> .. .. ## .. .. ..",
     ".. .. .. ## .. .. D1",

@@ -1,7 +1,9 @@
 {
   "id": "d9-07",
   "title": "Two docks",
+  "from": "vey",
   "brief": "Two clients, two docks. Each takes only its own order.",
+  "reply": "Both happy. That is rarer than it sounds. -V",
   "map": [
     ".. Av .. .. .. Bv ..",
     ".. .. .. .. .. .. ..",

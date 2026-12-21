@@ -5,7 +5,9 @@ import { LEVELS } from './levels';
 import { preferencesStore } from './platform/device';
 import { SaveStore, type Save } from './platform/save';
 import { initSound, sfx } from './platform/sound';
+import { DISTRICTS, levelsOf } from './districts';
 import { openMapScreen } from './ui/mapScreen';
+import { openScene } from './ui/scene';
 import { openSettings } from './ui/settingsScreen';
 
 async function boot(): Promise<void> {
@@ -33,6 +35,21 @@ async function boot(): Promise<void> {
     leave = open() ?? null;
   };
 
+  // A scene plays once: before the first job, and when a district is finished.
+  const playScene = (id: string, then: () => void): void => {
+    save.scenes.push(id);
+    persist();
+    openScene(id, then);
+  };
+  const afterLevel = (then: () => void): void => {
+    const done = DISTRICTS.find((d) => {
+      const idxs = levelsOf(LEVELS, d);
+      return idxs.length > 0 && idxs.every((i) => save.levels[LEVELS[i]!.def.id]?.completed) && !save.scenes.includes(d.id);
+    });
+    if (done) playScene(done.id, then);
+    else then();
+  };
+
   const map = (): void =>
     show(() => {
       const stop = openMapScreen(root, {
@@ -49,6 +66,7 @@ async function boot(): Promise<void> {
         openStress: () => show(() => openStress(root, map)),
       });
       welcomeBack = false;
+      if (!save.scenes.includes('intro') && !Object.values(save.levels).some((l) => l.completed)) playScene('intro', () => undefined);
       return stop;
     });
 
@@ -78,8 +96,8 @@ async function boot(): Promise<void> {
         levels: LEVELS,
         levelNumber: index + 1,
         hasNext: index + 1 < LEVELS.length,
-        onExit: map,
-        onNext: () => build(index + 1),
+        onExit: () => afterLevel(map),
+        onNext: () => afterLevel(() => build(index + 1)),
       }),
     );
   };

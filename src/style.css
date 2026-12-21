@@ -1167,3 +1167,76 @@ button.small {
   grid-template-columns: 1fr 1fr;
   gap: 8px;
 }
+
+/* ---------- story scenes ---------- */
+.scene {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: calc(var(--safe-top) + 16px) calc(var(--safe-right) + 16px) calc(var(--safe-bottom) + 16px) calc(var(--safe-left) + 16px);
+  background: rgba(8, 11, 16, 0.96);
+}
+
+.scene-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.scene-head h2 {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.scene-skip {
+  min-width: 88px;
+}
+
+.scene-log {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 16px;
+  cursor: pointer;
+}
+
+.scene-line {
+  font-size: 17px;
+  line-height: 1.4;
+  color: var(--text);
+  animation: scene-in 0.35s ease-out;
+}
+
+.scene-line.old {
+  color: var(--text-dim);
+}
+
+.scene-line b {
+  background: var(--panel);
+}
+
+.scene-next {
+  min-height: 56px;
+  font-size: 18px;
+}
+
+@keyframes scene-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-line {
+    animation: none;
+  }
+}

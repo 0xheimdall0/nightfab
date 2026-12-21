@@ -1,7 +1,9 @@
 {
   "id": "sp-02",
   "title": "Half and half",
-  "brief": "Cells from cores alone. Half of them have to become shells.",
+  "from": "kessler",
+  "brief": "Cells, from cores alone. Half of them have to become shells.",
+  "reply": "Half and half. Even split. My old partner never managed that.",
   "map": [
     ".. .. .. Av .. .. ..",
     ".. .. .. .. .. .. ..",

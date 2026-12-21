@@ -2,6 +2,7 @@ import { t } from '../i18n/en';
 import { parseSaveFile, type Save } from '../platform/save';
 import { exportSaveFile, pickSaveFile } from '../platform/saveFile';
 import { setSound } from '../platform/sound';
+import { openScene } from './scene';
 import { icons } from './icons';
 
 export interface SettingsContext {
@@ -101,7 +102,26 @@ export function openSettings(root: HTMLElement, ctx: SettingsContext): void {
   saves.className = 'settings-saves';
   saves.append(help, exp, imp);
 
-  screen.append(head, row(s.haptics, toggle('haptics')), row(s.effects, toggle('effects')), row(s.music, toggle('music')), saves, status);
+  // Scenes already seen, in story order.
+  const story = document.createElement('div');
+  story.className = 'settings-saves';
+  const seen = Object.keys(t.scenes).filter((id) => ctx.save.scenes.includes(id));
+  if (seen.length) {
+    const h = document.createElement('p');
+    h.className = 'settings-help';
+    h.textContent = `${s.story}. ${s.storyHelp}`;
+    story.append(h);
+    for (const id of seen) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'secondary';
+      b.textContent = t.scenes[id]!.title;
+      b.addEventListener('click', () => openScene(id, () => undefined));
+      story.append(b);
+    }
+  } else story.hidden = true;
+
+  screen.append(head, row(s.haptics, toggle('haptics')), row(s.effects, toggle('effects')), row(s.music, toggle('music')), saves, story, status);
   root.replaceChildren(screen);
 }
 

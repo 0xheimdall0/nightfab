@@ -1,7 +1,9 @@
 {
   "id": "cr-09",
   "title": "Crown jewels",
-  "brief": "Violet cores in plain shells. The shells come from old magenta cells.",
+  "from": "vey",
+  "brief": "We are close. Violet cores in plain shells; the shells come from old magenta cells.",
+  "reply": "Close now. -V",
   "map": [
     ".. Av .. .. .. Bv ..",
     ".. .. .. .. .. .. ..",

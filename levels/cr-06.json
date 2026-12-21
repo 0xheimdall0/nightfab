@@ -1,7 +1,9 @@
 {
   "id": "cr-06",
   "title": "Dye lot",
-  "brief": "Odd cells from the old stock. Make violet cores of them.",
+  "from": "orla",
+  "brief": "Odd cells from the old stock. Make violet cores of them. The shrine light flickered today, as if it answered.",
+  "reply": "It answered again.",
   "map": [
     "A> .. .. .. .. .. ..",
     ".. .. .. .. .. .. ..",

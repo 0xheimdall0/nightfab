@@ -1,7 +1,9 @@
 {
   "id": "sp-04",
   "title": "Lilac shells",
+  "from": "orla",
   "brief": "Violet shells. A violet piece keeps the shape of its magenta half.",
+  "reply": "Shape from one, colour from both. Like a family.",
   "map": [
     ".. .. .. Av .. .. ..",
     ".. .. .. .. .. .. ..",

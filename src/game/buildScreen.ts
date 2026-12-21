@@ -129,8 +129,20 @@ export function openBuildScreen(root: HTMLElement, level: LoadedLevel, ctx: Buil
   // The dispatcher's line for this factory, and the free hint button.
   const briefRow = el('div', 'brief-row');
   const brief = el('p', 'brief dispatch');
-  brief.innerHTML = `<b>${t.dispatcher}</b><span></span>`;
-  brief.querySelector('span')!.textContent = def.brief;
+  const speaker = (line: HTMLElement, who: string, text: string): void => {
+    const c = t.characters[who] ?? { name: t.dispatcher, color: '' };
+    const tag = el('b');
+    tag.textContent = c.name;
+    if (c.color) {
+      tag.style.color = c.color;
+      tag.style.borderColor = c.color;
+    }
+    const span = el('span');
+    span.textContent = text;
+    line.replaceChildren(tag, span);
+  };
+  // The client's order, in their own voice.
+  speaker(brief, level.from, def.brief);
   const hintB = el('button', 'hint-btn', `${icons.hint}<span>${t.hint}</span>`);
   hintB.type = 'button';
   briefRow.append(brief, hintB);
@@ -541,9 +553,13 @@ export function openBuildScreen(root: HTMLElement, level: LoadedLevel, ctx: Buil
       panel.append(row);
     }
     if (allMet) panel.append(el('p', 'all-goals', t.allGoals));
-    if (!ctx.levels.every((l) => ctx.save.levels[l.def.id]?.completed)) {
+    if (level.reply) {
+      const d = el('p', 'dispatch reply');
+      speaker(d, level.from, level.reply);
+      panel.append(d);
+    } else if (!ctx.levels.every((l) => ctx.save.levels[l.def.id]?.completed)) {
       const d = el('p', 'dispatch');
-      d.innerHTML = `<b>${t.dispatcher}</b><span>${t.dispatch.result}</span>`;
+      speaker(d, 'vey', t.dispatch.result);
       panel.append(d);
     }
     const actions = el('div', 'result-actions');

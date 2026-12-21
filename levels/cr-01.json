@@ -1,7 +1,9 @@
 {
   "id": "cr-01",
   "title": "Strip",
-  "brief": "Old magenta stock. The client wants it plain.",
+  "from": "vey",
+  "brief": "I'll keep this short. Old magenta stock up here; the client wants it plain.",
+  "reply": "Plain again. Like new. -V",
   "map": [
     ".. .. .. .. .. .. ..",
     ".. .. .. ## .. .. ..",

@@ -1,7 +1,9 @@
 {
   "id": "sp-08",
   "title": "Canal",
-  "brief": "Violet cores in cyan shells, from two feeds.",
+  "from": "pip",
+  "brief": "we traced the ghost!! its orders run down a dead line under the canal. anyway: violet cores, cyan shells",
+  "reply": "the dead line goes up the hill. we're scared. we're going anyway",
   "map": [
     ".. Av .. .. .. Bv ..",
     ".. .. .. .. .. .. ..",

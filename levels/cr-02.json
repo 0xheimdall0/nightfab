@@ -1,7 +1,9 @@
 {
   "id": "cr-02",
   "title": "Breakdown",
+  "from": "kessler",
   "brief": "Returned cells. Take them apart: plain cores left, plain shells right.",
+  "reply": "Taking things apart is my whole life. You're decent at it.",
   "map": [
     ".. .. .. Av .. .. ..",
     ".. .. .. .. .. .. ..",

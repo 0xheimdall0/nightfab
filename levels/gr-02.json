@@ -1,7 +1,9 @@
 {
   "id": "gr-02",
   "title": "Two colours",
-  "brief": "Magenta upstairs, cyan downstairs. One feed.",
+  "from": "halden",
+  "brief": "We would like magenta upstairs and cyan downstairs, from a single feed.",
+  "reply": "Very tidy. We appreciate tidy.",
   "map": [
     ".. .. .. .. .. .. D1",
     ".. .. .. .. .. .. ..",

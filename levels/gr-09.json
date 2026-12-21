@@ -1,7 +1,9 @@
 {
   "id": "gr-09",
   "title": "Three floors",
-  "brief": "Magenta, plain and cyan, all from one feed.",
+  "from": "orla",
+  "brief": "Magenta, plain and cyan, all from one feed. This order is marked 0417. So was the last one.",
+  "reply": "I have seen 0417 before. On the order from the empty dock.",
   "map": [
     ".. .. .. Av .. .. ..",
     ".. .. .. .. .. .. ..",

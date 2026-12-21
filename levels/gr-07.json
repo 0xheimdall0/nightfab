@@ -1,7 +1,9 @@
 {
   "id": "gr-07",
   "title": "Overpass",
-  "brief": "Cores for both corners, shells straight across.",
+  "from": "orla",
+  "brief": "Cores for both corners. Shells straight across. The cores must pass over them.",
+  "reply": "The shrine has two lamps now. One for each corner.",
   "map": [
     ".. .. .. Av .. .. ..",
     ".. .. .. .. .. .. ..",

@@ -1,7 +1,9 @@
 {
   "id": "gr-08",
   "title": "Lobby",
-  "brief": "Two cores for every shell. Fuse what you can, ship the rest.",
+  "from": "null",
+  "brief": "LOBBY // PART 0417-C // 2 CORE : 1 SHELL // FUSE WHAT FITS // SHIP THE REST",
+  "reply": "RECEIVED // 0417-C // PART 2 OF ?",
   "map": [
     "Av .. .. Bv .. .. Cv",
     ".. .. .. .. .. .. ..",

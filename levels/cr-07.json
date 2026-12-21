@@ -1,7 +1,9 @@
 {
   "id": "cr-07",
   "title": "Crosswind",
-  "brief": "Violet from both sides, plain out on the far sides.",
+  "from": "vey",
+  "brief": "Either way works here: violet from both sides, plain out on the far sides.",
+  "reply": "Either way. You chose well. -V",
   "map": [
     ".. .. .. .. .. .. ..",
     "## .. .. .. .. .. ##",

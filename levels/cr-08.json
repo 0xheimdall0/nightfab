@@ -1,7 +1,9 @@
 {
   "id": "cr-08",
   "title": "Rollback",
-  "brief": "Cells and shells of every colour. All of it back to plain shells.",
+  "from": "halden",
+  "brief": "All of it back to plain shells. We will make you an offer after this order.",
+  "reply": "Our offer stands. Name a price.",
   "map": [
     "Av .. .. .. .. .. Bv",
     ".. .. .. .. .. .. ..",

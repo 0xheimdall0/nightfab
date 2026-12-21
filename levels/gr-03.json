@@ -1,7 +1,9 @@
 {
   "id": "gr-03",
   "title": "Crossing",
-  "brief": "Two feeds, two docks, and the lines have to cross.",
+  "from": "orla",
+  "brief": "Two feeds, two docks, and the paths must cross. A bridge lets one pass over the other.",
+  "reply": "They crossed and never touched. Good.",
   "map": [
     ".. .. .. Bv .. .. ..",
     ".. ## .. .. .. ## ..",

@@ -1,7 +1,9 @@
 {
   "id": "d9-03",
   "title": "Pigment",
-  "brief": "The client wants magenta. Put a tint on the line.",
+  "from": "pip",
+  "brief": "hey new factory!! the market stalls want magenta. put a tint on the line?",
+  "reply": "MAGENTA. the stalls look unreal. you are the best",
   "map": [
     "A> .. .. .. .. .. ..",
     ".. .. .. .. .. .. ..",

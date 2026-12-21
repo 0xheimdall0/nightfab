@@ -36,3 +36,21 @@ test('a factory in a later district names its district and number', async ({ pag
     expect(b?.height ?? 0).toBeGreaterThanOrEqual(44);
   }
 });
+
+test('leaving a finished district plays its scene once, then it can be replayed', async ({ page }) => {
+  await seedDock9Done(page);
+  await page.goto('/?level=d9-10');
+  await expect(page.locator('.brief b')).toHaveText('Pip');
+  await page.getByRole('button', { name: 'Back' }).click();
+  const scene = page.getByRole('dialog', { name: 'Dock 9' });
+  await expect(scene).toBeVisible();
+  await page.getByRole('button', { name: 'Skip', exact: true }).click();
+  await expect(scene).toHaveCount(0);
+  await expect(page.locator('.map-title h1')).toHaveText('Glass Row');
+  await page.locator('.map-label').first().click();
+  await page.getByRole('button', { name: 'Back' }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByRole('button', { name: 'Dock 9' }).click();
+  await expect(scene).toBeVisible();
+});

@@ -1,7 +1,9 @@
 {
   "id": "sp-07",
   "title": "Flatten",
-  "brief": "Everything through the sluice, everything out as shells.",
+  "from": "orla",
+  "brief": "Everything through the sluice, everything out as shells. I drew every order on one map. They make a shape.",
+  "reply": "The shape is a building. On the hill.",
   "map": [
     "Av .. .. .. .. .. Bv",
     ".. .. .. .. .. .. ..",

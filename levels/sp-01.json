@@ -1,7 +1,9 @@
 {
   "id": "sp-01",
   "title": "Reshape",
-  "brief": "They ordered shells. We make cores. Press them.",
+  "from": "kessler",
+  "brief": "Bought a pile of shell moulds cheap. They ordered shells; we make cores. Press them.",
+  "reply": "Presses work. Told you they would.",
   "map": [
     ".. .. .. .. .. .. ..",
     ".. ## ## .. ## ## ..",
