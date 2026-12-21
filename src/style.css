@@ -278,11 +278,33 @@ button:active:not(:disabled) {
   font-variant-numeric: tabular-nums;
 }
 
+.tray-bar {
+  display: flex;
+  gap: 8px;
+}
+
 .tray {
+  flex: 1 1 auto;
+  min-width: 0;
   display: flex;
   gap: 8px;
   overflow-x: auto;
   scrollbar-width: none;
+}
+
+.tray.more-right {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent);
+}
+
+.tray.more-left.more-right {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 36px, #000 calc(100% - 36px), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 36px, #000 calc(100% - 36px), transparent);
+}
+
+.tray.more-left:not(.more-right) {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 36px);
+  mask-image: linear-gradient(to right, transparent, #000 36px);
 }
 
 .tray::-webkit-scrollbar {
@@ -337,7 +359,7 @@ button:active:not(:disabled) {
 }
 
 .tool-erase {
-  flex: 0.75;
+  flex: 0 0 64px;
 }
 
 .tool.selected {

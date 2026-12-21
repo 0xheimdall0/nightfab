@@ -179,7 +179,9 @@ export function openBuildScreen(root: HTMLElement, level: LoadedLevel, ctx: Buil
   };
   stats.append(stat(t.speed, speedV, t.beats), stat(t.cost, costV), stat(t.space, spaceV, t.tiles));
 
+  const trayBar = el('div', 'tray-bar');
   const tray = el('div', 'tray');
+  trayBar.append(tray);
   const tools: Tool[] = [...def.tray, 'erase'];
   const toolButtons = new Map<Tool, HTMLButtonElement>();
   for (const k of tools) {
@@ -203,7 +205,8 @@ export function openBuildScreen(root: HTMLElement, level: LoadedLevel, ctx: Buil
     b.append(icon, name);
     b.setAttribute('aria-label', t.partLabel[k] ?? t.parts[k] ?? k);
     toolButtons.set(k, b);
-    tray.append(b);
+    // Erase stays in view at the end, however many machines the tray holds.
+    (k === 'erase' ? trayBar : tray).append(b);
   }
 
   const controls = el('div', 'controls');
@@ -214,7 +217,14 @@ export function openBuildScreen(root: HTMLElement, level: LoadedLevel, ctx: Buil
   const sideB = iconButton(icons.fast, t.faster);
   controls.append(undoB, redoB, runB, sideB);
 
-  screen.prepend(head, briefRow, floorWrap, stats, tray, controls);
+  screen.prepend(head, briefRow, floorWrap, stats, trayBar, controls);
+  // A fade on the edge that still hides machines tells the tray scrolls.
+  const trayFade = (): void => {
+    tray.classList.toggle('more-right', tray.scrollLeft + tray.clientWidth < tray.scrollWidth - 2);
+    tray.classList.toggle('more-left', tray.scrollLeft > 2);
+  };
+  tray.addEventListener('scroll', trayFade, { passive: true });
+  requestAnimationFrame(trayFade);
   root.replaceChildren(screen);
 
   const view = new FloorView(canvas, def.cols, def.rows);

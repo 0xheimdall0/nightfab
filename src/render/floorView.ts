@@ -534,12 +534,7 @@ export class FloorView {
       ctx.fillRect(x0, c.y - band / 2, t, band);
       ctx.fillStyle = palette.rail;
       ctx.fillRect(x0, c.y - inner / 2, t, inner);
-      ctx.fillStyle = palette.background;
-      ctx.fillRect(c.x - band / 2 - 3, y0 + t * 0.12, band + 6, t * 0.76);
-      ctx.fillStyle = '#6F8D9C';
-      ctx.fillRect(c.x - band / 2, y0, band, t);
-      ctx.fillStyle = palette.panel;
-      ctx.fillRect(c.x - inner / 2, y0, inner, t);
+      this.bridgeDeck(ctx, cell);
       ctx.restore();
       return;
     }
@@ -648,7 +643,14 @@ export class FloorView {
     const t = this.tile;
     const p = Math.min(1, Math.max(0, scene.progress));
     const glow = !scene.reducedMotion;
-    for (const track of this.tracks.values()) {
+    const isBridge = (pt: { x: number; y: number }): boolean => {
+      const c = Math.floor(pt.x);
+      const r = Math.floor(pt.y);
+      return scene.layout.get(r * this.cols + c)?.kind === 'bridge';
+    };
+    // Pieces crossing a bridge sideways go under its deck: drawn first, then the decks.
+    const under = (track: Track): boolean => Math.abs(track.to.y - track.from.y) < 0.2 && Math.abs(track.to.x - track.from.x) > 0.2 && (isBridge(track.from) || isBridge(track.to));
+    const draw = (track: Track): void => {
       const x = this.ox + (track.from.x + (track.to.x - track.from.x) * p) * t;
       const y = this.oy + (track.from.y + (track.to.y - track.from.y) * p) * t;
       let alpha = 1;
@@ -661,8 +663,33 @@ export class FloorView {
       const size = t * scale;
       ctx.globalAlpha = alpha;
       ctx.drawImage(this.sprite(track.spec, glow), x - size / 2, y - size / 2, size, size);
+    };
+    const tracks = [...this.tracks.values()];
+    const below = tracks.filter(under);
+    if (below.length) {
+      for (const track of below) draw(track);
+      ctx.globalAlpha = 1;
+      for (const [idx, part] of scene.layout) {
+        if (part.kind === 'bridge') this.bridgeDeck(ctx, { c: idx % this.cols, r: Math.floor(idx / this.cols) });
+      }
     }
+    for (const track of tracks) if (!below.includes(track)) draw(track);
     ctx.globalAlpha = 1;
+  }
+
+  /** The vertical deck of a bridge (the upper lane). */
+  private bridgeDeck(ctx: CanvasRenderingContext2D, cell: Cell): void {
+    const t = this.tile;
+    const band = t * 0.4;
+    const inner = t * 0.28;
+    const c = this.center(cell);
+    const y0 = this.py(cell.r);
+    ctx.fillStyle = palette.background;
+    ctx.fillRect(c.x - band / 2 - 3, y0 + t * 0.12, band + 6, t * 0.76);
+    ctx.fillStyle = '#6F8D9C';
+    ctx.fillRect(c.x - band / 2, y0, band, t);
+    ctx.fillStyle = palette.panel;
+    ctx.fillRect(c.x - inner / 2, y0, inner, t);
   }
 
   private drawGhost(ctx: CanvasRenderingContext2D, scene: FloorScene): void {
