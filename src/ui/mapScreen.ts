@@ -8,6 +8,7 @@ import { t } from '../i18n/en';
 import { prefersReducedMotion } from '../platform/device';
 import type { Save } from '../platform/save';
 import { drawCityMap, layoutMap, type TowerState, type TowerView } from '../render/cityMap';
+import { DISTRICTS, districtOf, levelsOf, type District } from '../districts';
 import type { LoadedLevel } from '../sim/level';
 import { icons } from './icons';
 
@@ -27,8 +28,9 @@ export function nextJob(levels: readonly LoadedLevel[], save: Save): number {
   return levels.findIndex((l) => !save.levels[l.def.id]?.completed);
 }
 
-export function districtDone(levels: readonly LoadedLevel[], save: Save): boolean {
-  return levels.every((l) => save.levels[l.def.id]?.completed);
+/** Every factory of the district (default: Dock 9, the first) is finished. */
+export function districtDone(levels: readonly LoadedLevel[], save: Save, district: District = DISTRICTS[0]!): boolean {
+  return levelsOf(levels, district).every((i) => save.levels[levels[i]!.def.id]?.completed);
 }
 
 export interface MapContext {
@@ -36,6 +38,9 @@ export interface MapContext {
   levels: LoadedLevel[];
   /** Show "where you were" once, on the first screen after launch. */
   welcomeBack: boolean;
+  /** District to show; default: the one holding the next job. */
+  district: number | null;
+  showDistrict(index: number): void;
   open(index: number): void;
   openSettings(): void;
   openStress(): void;
@@ -45,11 +50,20 @@ const fmt = (n: number): string => n.toLocaleString('en-US');
 
 export function openMapScreen(root: HTMLElement, ctx: MapContext): () => void {
   const { save, levels } = ctx;
-  const done = levels.filter((l) => save.levels[l.def.id]?.completed).length;
   const next = nextJob(levels, save);
   const last = save.lastLevel ? levels.findIndex((l) => l.def.id === save.lastLevel) : -1;
   const resume = ctx.welcomeBack && last >= 0 && !save.levels[levels[last]!.def.id]?.completed ? last : -1;
   const target = resume >= 0 ? resume : next;
+
+  // Which district: asked for, else the one with the next job.
+  const dIndex = ctx.district ?? Math.max(0, DISTRICTS.indexOf(districtOf(levels[target >= 0 ? target : 0]?.def.id ?? 'd9-')));
+  const district = DISTRICTS[dIndex]!;
+  const idxs = levelsOf(levels, district);
+  const done = idxs.filter((i) => save.levels[levels[i]!.def.id]?.completed).length;
+  const unlocked = (d: number): boolean => {
+    const first = levelsOf(levels, DISTRICTS[d]!)[0];
+    return first !== undefined && isOpen(levels, save, first);
+  };
 
   const screen = document.createElement('section');
   screen.className = 'map';
@@ -57,7 +71,7 @@ export function openMapScreen(root: HTMLElement, ctx: MapContext): () => void {
   const head = document.createElement('header');
   head.className = 'map-head';
   head.innerHTML = `
-    <div class="map-title"><h1>${t.districtName}</h1><p>${t.factoriesOnline(done, levels.length)}</p></div>
+    <div class="map-title"><h1></h1><p>${t.factoriesOnline(done, idxs.length)}</p></div>
     <div class="map-credits"><strong>${fmt(save.credits)} <span>cr</span></strong><p>${t.perShift(fmt(shiftIncome(save, levels.map((l) => ({ id: l.def.id, targets: l.def.targets })))))}</p></div>`;
   const gear = document.createElement('button');
   gear.type = 'button';
@@ -66,11 +80,28 @@ export function openMapScreen(root: HTMLElement, ctx: MapContext): () => void {
   gear.innerHTML = icons.gear;
   gear.addEventListener('click', ctx.openSettings);
   head.append(gear);
+  // District name, with arrows to the other open districts.
+  const h1 = head.querySelector('h1')!;
+  const arrow = (d: number, label: string, icon: string): HTMLButtonElement | null => {
+    if (d < 0 || d >= DISTRICTS.length || !unlocked(d)) return null;
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'district-arrow';
+    b.setAttribute('aria-label', `${label}: ${DISTRICTS[d]!.name}`);
+    b.innerHTML = icon;
+    b.addEventListener('click', () => ctx.showDistrict(d));
+    return b;
+  };
+  const prevB = arrow(dIndex - 1, t.prevDistrict, icons.back);
+  const nextB = arrow(dIndex + 1, t.nextDistrict, icons.forward);
+  const name = document.createElement('span');
+  name.textContent = district.name;
+  h1.append(...[prevB, name, nextB].filter((x): x is HTMLButtonElement | HTMLSpanElement => x !== null));
 
   // One line from the dispatcher: where you were, or what to do here.
   const line = document.createElement('p');
   line.className = 'dispatch';
-  const say = resume >= 0 ? t.welcomeBack(levels[resume]!.def.title) : !districtDone(levels, save) ? t.dispatch.map : '';
+  const say = resume >= 0 ? t.welcomeBack(levels[resume]!.def.title) : !districtDone(levels, save) ? t.dispatch.map : district.tagline;
   if (say) line.innerHTML = `<b>${t.dispatcher}</b><span>${say}</span>`;
   else line.hidden = true;
 
@@ -109,7 +140,7 @@ export function openMapScreen(root: HTMLElement, ctx: MapContext): () => void {
   };
   tabs.append(
     tab(icons.tower, t.tabs.company, true, null),
-    tab(icons.contract, t.tabs.contracts, false, t.locked.contracts),
+    tab(icons.contract, t.tabs.contracts, false, districtDone(levels, save) ? t.locked.contractsSoon : t.locked.contracts),
     tab(icons.workshop, t.tabs.workshop, false, t.locked.workshop),
   );
   const version = document.createElement('p');
@@ -123,8 +154,9 @@ export function openMapScreen(root: HTMLElement, ctx: MapContext): () => void {
   screen.append(head, line, scroller, foot);
   root.replaceChildren(screen);
 
-  // ---- map ----
-  const states: TowerView[] = levels.map((l, i) => {
+  // ---- map: one tower per factory of this district (k local, i global) ----
+  const states: TowerView[] = idxs.map((i) => {
+    const l = levels[i]!;
     const p = save.levels[l.def.id];
     let state: TowerState = 'locked';
     if (p?.completed) state = 'done';
@@ -133,33 +165,34 @@ export function openMapScreen(root: HTMLElement, ctx: MapContext): () => void {
     return { state, goals: goalsMet(p?.best ?? null, l.def.targets).length };
   });
 
-  let map = layoutMap(scroller.clientWidth || 360, levels.length);
+  let map = layoutMap(scroller.clientWidth || 360, idxs.length);
   const reduced = prefersReducedMotion();
   const placeLabels = (): void => {
     labels.replaceChildren();
     labels.style.height = `${map.height}px`;
-    const firstLocked = states.findIndex((s) => s.state === 'locked');
-    map.towers.forEach((p, i) => {
-      const s = states[i]!;
-      if (s.state === 'locked' && i !== firstLocked) return;
+    const firstLocked = states.findIndex((st) => st.state === 'locked');
+    map.towers.forEach((p, k) => {
+      const st = states[k]!;
+      if (st.state === 'locked' && k !== firstLocked) return;
+      const i = idxs[k]!;
       const level = levels[i]!;
       const b = document.createElement('button');
       b.type = 'button';
-      b.className = `map-label label-${s.state}`;
+      b.className = `map-label label-${st.state}`;
       const right = p.x < map.width / 2;
       b.style.top = `${p.y - 4}px`;
       if (right) b.style.left = `${p.x + 30}px`;
       else b.style.right = `${map.width - p.x + 30}px`;
       const progress = save.levels[level.def.id];
       let sub = '';
-      if (s.state === 'done') {
+      if (st.state === 'done') {
         const marks = GOALS.map((g) => `<i class="${goalsMet(progress?.best ?? null, level.def.targets).includes(g) ? 'on' : ''}"></i>`).join('');
         sub = `${t.perShift(fmt(towerIncome(i, progress?.best ?? null, level.def.targets)))}<span class="marks">${marks}</span>`;
-      } else if (s.state === 'next') sub = t.levelState.next;
-      else if (s.state === 'open') sub = progress?.skipped ? t.levelState.skipped : t.levelState.open;
+      } else if (st.state === 'next') sub = t.levelState.next;
+      else if (st.state === 'open') sub = progress?.skipped ? t.levelState.skipped : t.levelState.open;
       else sub = t.levelState.locked;
       b.innerHTML = `<b>${level.def.title}</b><small>${sub}</small>`;
-      if (s.state === 'locked') b.disabled = true;
+      if (st.state === 'locked') b.disabled = true;
       else b.addEventListener('click', () => ctx.open(i));
       labels.append(b);
     });
@@ -170,7 +203,7 @@ export function openMapScreen(root: HTMLElement, ctx: MapContext): () => void {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const w = scroller.clientWidth;
     if (w && Math.abs(w - map.width) > 1) {
-      map = layoutMap(w, levels.length);
+      map = layoutMap(w, idxs.length);
       placeLabels();
     }
     const W = Math.round(map.width * dpr);
@@ -183,14 +216,15 @@ export function openMapScreen(root: HTMLElement, ctx: MapContext): () => void {
     }
     const c = canvas.getContext('2d')!;
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
-    drawCityMap(c, map, states, { time: now, reducedMotion: reduced, seed: 9 });
+    drawCityMap(c, map, states, { time: now, reducedMotion: reduced, style: district.style });
     if (!reduced) frame = requestAnimationFrame(draw);
   };
   placeLabels();
   frame = requestAnimationFrame((now) => {
     draw(now);
-    // Bring the next job into view.
-    const focus = map.towers[target >= 0 ? target : 0];
+    // Bring the next job (or the district's first open tower) into view.
+    const k = Math.max(0, idxs.indexOf(target));
+    const focus = map.towers[k];
     if (focus) scroller.scrollTop = Math.max(0, focus.y - scroller.clientHeight / 2);
   });
 
@@ -200,11 +234,11 @@ export function openMapScreen(root: HTMLElement, ctx: MapContext): () => void {
     const y = e.clientY - rect.top;
     let best = -1;
     let dist = 44;
-    map.towers.forEach((p, i) => {
+    map.towers.forEach((p, k) => {
       const d = Math.hypot(p.x - x, p.y - 30 - y);
-      if (d < dist && states[i]!.state !== 'locked') {
+      if (d < dist && states[k]!.state !== 'locked') {
         dist = d;
-        best = i;
+        best = idxs[k]!;
       }
     });
     if (best >= 0) ctx.open(best);

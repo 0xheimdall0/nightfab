@@ -4,6 +4,7 @@
  * the rest are dark silhouettes. Deterministic: the same seed draws the same city.
  */
 
+import type { CityStyle } from '../districts';
 import { palette } from './palette';
 
 export type TowerState = 'done' | 'next' | 'open' | 'locked';
@@ -137,11 +138,30 @@ export function drawCityMap(
   ctx: CanvasRenderingContext2D,
   map: MapLayout,
   towers: TowerView[],
-  opts: { time: number; reducedMotion: boolean; seed: number },
+  opts: { time: number; reducedMotion: boolean; style: CityStyle },
 ): void {
+  const st = opts.style;
   const cx = map.width / 2;
   ctx.fillStyle = palette.background;
   ctx.fillRect(0, 0, map.width, map.height);
+
+  if (st.water) {
+    // Flood channels: dark water bands along one street axis.
+    ctx.fillStyle = '#0B1A1F';
+    for (let k = -40; k < 80; k += 7) {
+      const a = lattice(k, -40, cx);
+      const b = lattice(k, 80, cx);
+      const c2 = lattice(k + 1.4, 80, cx);
+      const d = lattice(k + 1.4, -40, cx);
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(b.x, b.y);
+      ctx.lineTo(c2.x, c2.y);
+      ctx.lineTo(d.x, d.y);
+      ctx.closePath();
+      ctx.fill();
+    }
+  }
 
   // Ground lattice: faint street grid.
   ctx.strokeStyle = '#0F171E';
@@ -190,7 +210,7 @@ export function drawCityMap(
   }
 
   // Buildings, back to front. Background blocks avoid the towers' plots.
-  const rand = mulberry32(opts.seed);
+  const rand = mulberry32(st.seed);
   const plots = map.towers.map((t) => toLattice(t.x, t.y, cx));
   type Item = { y: number; draw: () => void };
   const items: Item[] = [];
@@ -202,18 +222,30 @@ export function drawCityMap(
       if (p.x < -A || p.x > map.width + A || p.y < 20 || p.y > map.height + 40) continue;
       if (plots.some((q) => Math.abs(q.i - i) <= 1 && Math.abs(q.j - j) <= 1)) continue;
       const roll = rand();
-      if (roll < 0.58) continue;
-      const h = 10 + Math.floor(rand() * 30);
+      if (roll > st.density) continue;
+      const h = st.minHeight + Math.floor(rand() * (st.maxHeight - st.minHeight));
       const lit = rand() * 0.06;
       const seedW = rand();
       items.push({
         y: p.y,
         draw: () => {
-          isoBox(ctx, p.x, p.y, 0.9, h, { top: '#121B23', left: '#0C1218', right: '#0E161D', edge: '#1A2731' });
-          windows(ctx, p.x, p.y, 0.9, h, mulberry32(Math.floor(seedW * 1e9)), lit, ['#3B5566', '#5B2A44', '#1F5A66']);
+          isoBox(ctx, p.x, p.y, st.width, h, { top: '#121B23', left: '#0C1218', right: '#0E161D', edge: st.edge });
+          windows(ctx, p.x, p.y, st.width, h, mulberry32(Math.floor(seedW * 1e9)), lit, st.windows);
         },
       });
     }
+  }
+  if (st.monument) {
+    // One huge dark block in the middle of the district.
+    const mid = map.towers[Math.floor(map.towers.length / 2)] ?? { x: cx, y: map.height / 2 };
+    const p = lattice(toLattice(map.width * 0.5, mid.y + 60, cx).i, toLattice(map.width * 0.5, mid.y + 60, cx).j, cx);
+    items.push({
+      y: p.y,
+      draw: () => {
+        isoBox(ctx, p.x, p.y, 2.6, 230, { top: '#141026', left: '#0B0914', right: '#0E0B1A', edge: '#3A2F5C' });
+        windows(ctx, p.x, p.y, 2.6, 230, mulberry32(77), 0.02, ['#4A3B6E']);
+      },
+    });
   }
   map.towers.forEach((p, k) => {
     const tv = towers[k] ?? { state: 'locked', goals: 0 };

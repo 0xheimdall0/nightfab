@@ -10,6 +10,8 @@ export const en = {
   levelState: { done: 'Online', next: 'Ready to build', open: 'Open', skipped: 'Skipped for now', locked: 'Opens next' },
   perShift: (n: string) => `${n} a shift`,
   settings: 'Settings',
+  prevDistrict: 'Previous district',
+  nextDistrict: 'Next district',
   dispatcher: 'Vey',
   welcomeBack: (title: string) => `Welcome back. You were building ${title}.`,
   dispatch: {
@@ -20,6 +22,7 @@ export const en = {
   locked: {
     contracts: 'Contracts open once every Dock 9 factory is online.',
     workshop: 'The workshop opens in a later build. Your credits are kept.',
+    contractsSoon: 'Contracts arrive in a later build.',
   },
   hint: 'Hint',
   hints: {

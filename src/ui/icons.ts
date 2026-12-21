@@ -7,6 +7,7 @@ const svg = (body: string, fill = false): string =>
 
 export const icons = {
   back: svg('<path d="M15 5l-7 7 7 7"/>'),
+  forward: svg('<path d="M9 5l7 7-7 7"/>'),
   undo: svg('<path d="M9 7H5V3"/><path d="M5 7c2.5-2.6 5.4-3.6 8.4-2.9 3.8.9 6.1 4.8 5.2 8.6-.8 3.3-3.8 5.6-7.1 5.4"/>'),
   redo: svg('<path d="M15 7h4V3"/><path d="M19 7c-2.5-2.6-5.4-3.6-8.4-2.9-3.8.9-6.1 4.8-5.2 8.6.8 3.3 3.8 5.6 7.1 5.4"/>'),
   play: svg('<path d="M7 4l13 8-13 8z"/>', true),

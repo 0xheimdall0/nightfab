@@ -19,6 +19,7 @@ async function boot(): Promise<void> {
   };
 
   let welcomeBack = true;
+  let shownDistrict: number | null = null;
   let leave: (() => void) | null = null;
   const show = (open: () => (() => void) | void): void => {
     leave?.();
@@ -31,6 +32,11 @@ async function boot(): Promise<void> {
         save,
         levels: LEVELS,
         welcomeBack,
+        district: shownDistrict,
+        showDistrict: (d) => {
+          shownDistrict = d;
+          map();
+        },
         open: build,
         openSettings: settings,
         openStress: () => show(() => openStress(root, map)),
@@ -57,6 +63,7 @@ async function boot(): Promise<void> {
     if (!level) return map();
     save.lastLevel = level.def.id;
     welcomeBack = false;
+    shownDistrict = null; // back on the map: show this factory's district
     show(() =>
       openBuildScreen(root, level, {
         save,
