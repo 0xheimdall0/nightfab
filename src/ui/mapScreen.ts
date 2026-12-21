@@ -10,6 +10,7 @@ import type { Save } from '../platform/save';
 import { decorSpots, drawCityMap, layoutMap, type TowerState, type TowerView } from '../render/cityMap';
 import { DISTRICTS, districtOf, levelsOf, type District } from '../districts';
 import { decorOf, placeDecor } from '../game/workshop';
+import { contractsOpen, currentContract } from '../game/contracts';
 import { sfx } from '../platform/sound';
 import type { LoadedLevel } from '../sim/level';
 import { icons } from './icons';
@@ -49,6 +50,8 @@ export interface MapContext {
   persist(): void;
   openWorkshop(): void;
   openContracts(): void;
+  /** Open contract n directly (the next step once every factory is online). */
+  openContract(n: number): void;
   open(index: number): void;
   openSettings(): void;
   openStress(): void;
@@ -148,9 +151,12 @@ export function openMapScreen(root: HTMLElement, ctx: MapContext): () => void {
   const go = document.createElement('button');
   go.type = 'button';
   go.className = 'primary big';
-  go.textContent = target >= 0 ? (resume >= 0 ? t.continueTo(levels[target]!.def.title) : t.buildNext(levels[target]!.def.title)) : t.allDone;
-  go.disabled = target < 0;
-  go.addEventListener('click', () => target >= 0 && ctx.open(target));
+  // Once every factory is online, the next step is the contract on offer.
+  const contractNext = target < 0 && contractsOpen(save, levels) ? currentContract(save) : 0;
+  go.textContent =
+    target >= 0 ? (resume >= 0 ? t.continueTo(levels[target]!.def.title) : t.buildNext(levels[target]!.def.title)) : contractNext ? t.contracts.take(contractNext) : t.allDone;
+  go.disabled = target < 0 && !contractNext;
+  go.addEventListener('click', () => (target >= 0 ? ctx.open(target) : contractNext && ctx.openContract(contractNext)));
 
   const tabs = document.createElement('nav');
   tabs.className = 'tabs';

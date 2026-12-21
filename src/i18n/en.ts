@@ -3,6 +3,7 @@ export const en = {
   appTitle: 'Nightfab',
   factoriesOnline: (n: number, total: number) => `${n} of ${total} factories online`,
   factoryOf: (district: string, n: number) => `${district}, factory ${n}`,
+  factoryNumber: (n: number) => `Factory ${n}`,
   continueTo: (title: string) => `Continue ${title}`,
   buildNext: (title: string) => `Build ${title}`,
   allDone: 'Every factory is online',

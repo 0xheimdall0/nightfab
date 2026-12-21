@@ -141,3 +141,7 @@ refuses); CI runs it. Never commit with failing tests.
   verified by simulation; clients only among those already met (not
   `null`); `?level=ct-4` opens one. Erase is pinned outside the
   scrolling tray.
+- Polish (milestone 6): when all factories are done, the map's yellow button
+  opens the next contract. Screens fade in (180 ms, none with Reduce Motion);
+  `show()` in main.ts falls back to the map if a screen throws. Size tests
+  round boxes (the fade gives sub-pixel heights).

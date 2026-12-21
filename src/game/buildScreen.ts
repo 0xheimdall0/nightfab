@@ -10,6 +10,7 @@
  * - Erase tool: drag to remove.
  */
 
+import { describeOrder } from './contracts';
 import { districtOf, levelsOf } from '../districts';
 import { sfx } from '../platform/sound';
 import { floorTheme } from '../render/looks';
@@ -122,7 +123,7 @@ export function openBuildScreen(root: HTMLElement, level: LoadedLevel, ctx: Buil
   const titles = el('div', 'titles');
   const district = districtOf(def.id);
   const localNumber = levelsOf(ctx.levels, district).findIndex((i) => ctx.levels[i]!.def.id === def.id) + 1 || ctx.levelNumber;
-  titles.append(el('h1', '', def.title), el('p', '', ctx.contract ? t.contracts.number(ctx.contract) : t.factoryOf(district.name, localNumber)));
+  titles.append(el('h1', '', def.title), el('p', '', ctx.contract ? t.contracts.number(ctx.contract) : def.title === district.name ? t.factoryNumber(localNumber) : t.factoryOf(district.name, localNumber)));
   const order = el('div', 'order');
   const orderIcons = el('div', 'order-icons');
   const orderText = el('div', 'order-text');
@@ -134,6 +135,7 @@ export function openBuildScreen(root: HTMLElement, level: LoadedLevel, ctx: Buil
   // The dispatcher's line for this factory, and the free hint button.
   const briefRow = el('div', 'brief-row');
   const brief = el('p', 'brief dispatch');
+  brief.setAttribute('aria-live', 'polite'); // lesson, hint and wrong-piece lines are read out
   const speaker = (line: HTMLElement, who: string, text: string): void => {
     const c = t.characters[who] ?? { name: t.dispatcher, color: '' };
     const tag = el('b');
@@ -153,6 +155,7 @@ export function openBuildScreen(root: HTMLElement, level: LoadedLevel, ctx: Buil
   briefRow.append(brief, hintB);
   const floorWrap = el('div', 'floor-wrap');
   const canvas = el('canvas', 'floor');
+  canvas.setAttribute('role', 'img');
   canvas.setAttribute('aria-label', `${def.title} floor`);
   const toast = el('div', 'toast');
   toast.hidden = true;
@@ -232,7 +235,12 @@ export function openBuildScreen(root: HTMLElement, level: LoadedLevel, ctx: Buil
   const view = new FloorView(canvas, def.cols, def.rows);
   view.setLook(ctx.save.workshop.floor, ctx.save.workshop.rail);
   floorWrap.style.background = floorTheme(ctx.save.workshop.floor).ground;
-  const ro = new ResizeObserver(() => view.resize());
+  // Resize on the next frame: resizing inside the observer re-triggers it.
+  let resizeFrame = 0;
+  const ro = new ResizeObserver(() => {
+    cancelAnimationFrame(resizeFrame);
+    resizeFrame = requestAnimationFrame(() => view.resize());
+  });
   ro.observe(canvas);
   view.resize();
 
@@ -449,6 +457,7 @@ export function openBuildScreen(root: HTMLElement, level: LoadedLevel, ctx: Buil
     speedV.textContent = sim ? String(sim.beat) : '0';
     const delivered = sim ? sim.delivered.reduce((a, b) => a + b, 0) : 0;
     orderCount.textContent = t.orderCount(Math.min(delivered, totalOrdered), totalOrdered);
+    order.setAttribute('aria-label', `${t.order}: ${describeOrder(def.docks)}. ${orderCount.textContent}`);
     undoB.disabled = !history.canUndo;
     redoB.disabled = !history.canRedo;
     for (const [k, b] of toolButtons) b.classList.toggle('selected', k === tool);

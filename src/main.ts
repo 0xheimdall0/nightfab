@@ -34,9 +34,28 @@ async function boot(): Promise<void> {
   let shownDistrict: number | null = null;
   let placing: string | null = null;
   let leave: (() => void) | null = null;
+  let failed = false;
   const show = (open: () => (() => void) | void): void => {
     leave?.();
-    leave = open() ?? null;
+    leave = null;
+    try {
+      leave = open() ?? null;
+      failed = false;
+    } catch (err) {
+      // A screen that fails to open falls back to the map; the save is untouched.
+      console.error(err);
+      if (failed) throw err;
+      failed = true;
+      map();
+      return;
+    }
+    // A short fade between screens (none with Reduce Motion, see style.css).
+    const screen = root.firstElementChild;
+    if (screen) {
+      screen.classList.remove('enter');
+      void (screen as HTMLElement).offsetWidth;
+      screen.classList.add('enter');
+    }
   };
 
   // A scene plays once: before the first job, and when a district is finished.
@@ -73,6 +92,7 @@ async function boot(): Promise<void> {
         persist,
         openWorkshop: () => workshop(),
         openContracts: () => contracts(),
+        openContract: (n) => contract(n),
         open: build,
         openSettings: settings,
         openStress: () => show(() => openStress(root, map)),

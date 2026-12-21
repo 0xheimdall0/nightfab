@@ -188,6 +188,17 @@ button:active:not(:disabled) {
   gap: 12px;
 }
 
+.titles {
+  min-width: 0;
+}
+
+.titles h1,
+.titles p {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .titles h1 {
   font-size: 22px;
   font-weight: 700;
@@ -1257,8 +1268,21 @@ button.small {
   }
 }
 
+/* Screen changes: a short fade and lift. */
+#app > .enter {
+  animation: screen-in 180ms ease-out;
+}
+
+@keyframes screen-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .scene-line {
+  .scene-line,
+  #app > .enter {
     animation: none;
   }
 }

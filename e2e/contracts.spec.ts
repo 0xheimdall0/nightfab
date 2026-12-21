@@ -59,3 +59,12 @@ test('a contract is taken, built from the hint, paid, and the next one is offere
   await page.getByRole('button', { name: 'Contracts', exact: true }).click();
   await expect(page.locator('.contract-row', { hasText: title! })).toBeVisible();
 });
+
+test('once every factory is online, the big map button takes the next contract', async ({ page }) => {
+  const levels: Record<string, unknown> = {};
+  for (const d of ['d9', 'gr', 'sp', 'cr']) for (let i = 1; i <= 10; i++) levels[`${d}-${String(i).padStart(2, '0')}`] = done;
+  await page.addInitScript((s) => localStorage.setItem('CapacitorStorage.nightfab.save', s), seed(levels));
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Take contract 1' }).click();
+  await expect(page.locator('.build-head')).toContainText('Contract 1');
+});

@@ -17,7 +17,7 @@ test('after Dock 9 the map opens on Glass Row, with an arrow back to Dock 9', as
 
   const back = page.getByRole('button', { name: 'Previous district: Dock 9' });
   const box = await back.boundingBox();
-  expect(box?.width ?? 0).toBeGreaterThanOrEqual(44);
+  expect(Math.round(box?.width ?? 0)).toBeGreaterThanOrEqual(44);
   await back.click();
   await expect(page.locator('.map-title h1')).toHaveText('Dock 9');
   await expect(page.locator('.map-title p')).toHaveText(/10 of 10/);
@@ -28,12 +28,14 @@ test('after Dock 9 the map opens on Glass Row, with an arrow back to Dock 9', as
 test('a factory in a later district names its district and number', async ({ page }) => {
   await page.goto('/?level=cr-10');
   await expect(page.locator('.build-head h1')).toHaveText('The Crown');
-  await expect(page.getByText('The Crown, factory 10')).toBeVisible();
+  await expect(page.locator('.build-head .titles p')).toHaveText('Factory 10');
+  await page.goto('/?level=cr-09');
+  await expect(page.locator('.build-head .titles p')).toHaveText('The Crown, factory 9');
   for (const button of await page.getByRole('button').all()) {
     if (!(await button.isVisible())) continue;
     const b = await button.boundingBox();
     // Tray items scroll sideways; only check their height.
-    expect(b?.height ?? 0).toBeGreaterThanOrEqual(44);
+    expect(Math.round(b?.height ?? 0)).toBeGreaterThanOrEqual(44);
   }
 });
 

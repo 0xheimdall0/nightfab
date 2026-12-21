@@ -71,7 +71,7 @@ Anisette sign-in fix are in docs/INSTALL.md.
 - Feedback applied in 0.5.0: Erase stays in view with a long tray, richer
   machine icons, pieces pass under bridge decks.
 
-## Milestone 5: endless contracts (built, waiting for feedback)
+## Milestone 5: endless contracts (done, v0.5.0)
 
 - Contracts tab opens when Dock 9 is done. Contract n is generated from n and
   the kit fixed when it was first offered (machines of finished districts,
@@ -84,4 +84,22 @@ Anisette sign-in fix are in docs/INSTALL.md.
   it is not a tower. Skip works as for factories. Save v5 keeps the kits.
 - 235 unit tests, 15 browser tests.
 
-Next: milestone 6 (polish).
+## Milestone 6: polish (built, v1.0.0, waiting for feedback)
+
+- Every screen audited at iPhone SE (375 × 667) and Pro Max (430 × 932) sizes:
+  no sideways overflow, text ≥ 13 px, buttons ≥ 44 px; SE checks are now
+  browser tests.
+- Once every factory is online, the map's yellow button takes the next
+  contract (it used to be a dead "Every factory is online" button).
+- Build header: title and subtitle stay on one line; "Factory 10" when the
+  factory has its district's name.
+- Short fade between screens (off with Reduce Motion). A screen that fails to
+  open falls back to the map.
+- VoiceOver: the floor is labelled as an image, the order box reads what is
+  ordered, lesson/hint/wrong-piece lines are announced.
+- Canvas resize moved to the next frame (no more ResizeObserver loop warning).
+- Performance: stress scene draws 56 pieces (floor maximum) in about 2.3 ms a
+  frame in headless WebKit; JS bundle 272 kB (85 kB gzipped), fully offline.
+- 235 unit tests, 19 browser tests (stable over 4 repeats).
+
+All six milestones are built.
