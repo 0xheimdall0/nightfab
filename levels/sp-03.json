@@ -1,0 +1,66 @@
+{
+  "id": "sp-03",
+  "title": "Violet",
+  "brief": "The Spillway wants violet. Magenta and cyan make it.",
+  "map": [
+    ".. Av .. .. .. Bv ..",
+    ".. .. .. ## .. .. ..",
+    ".. .. .. ## .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    "## ## .. .. .. ## ##",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. D1 .. .. .."
+  ],
+  "sources": {
+    "A": {
+      "piece": "core raw",
+      "interval": 2
+    },
+    "B": {
+      "piece": "core raw",
+      "interval": 2
+    }
+  },
+  "docks": {
+    "1": {
+      "piece": "core violet",
+      "count": 5
+    }
+  },
+  "tray": [
+    "rail",
+    "tint-magenta",
+    "tint-cyan",
+    "mixer"
+  ],
+  "targets": {
+    "speed": 18,
+    "cost": 93,
+    "space": 12
+  },
+  "nudge": "Tint one line magenta, the other cyan, and meet them in a mixer.",
+  "lesson": {
+    "text": "A mixer takes one magenta and one cyan piece and makes one violet piece. Tap Mixer, then where your lines meet.",
+    "tool": "mixer",
+    "at": [
+      3,
+      3
+    ]
+  },
+  "solutions": [
+    {
+      "name": "meet",
+      "grid": [
+        ".. Av .. .. .. Bv ..",
+        ".. mv .. ## .. cv ..",
+        ".. rv .. ## .. rv ..",
+        ".. r> r> xv r< r< ..",
+        ".. .. .. rv .. .. ..",
+        "## ## .. rv .. ## ##",
+        ".. .. .. rv .. .. ..",
+        ".. .. .. D1 .. .. .."
+      ]
+    }
+  ]
+}

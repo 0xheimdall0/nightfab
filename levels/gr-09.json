@@ -1,0 +1,62 @@
+{
+  "id": "gr-09",
+  "title": "Three floors",
+  "brief": "Magenta, plain and cyan, all from one feed.",
+  "map": [
+    ".. .. .. Av .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. ## .. .. .. ## ..",
+    ".. ## .. .. .. ## ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    "D1 .. .. D2 .. .. D3"
+  ],
+  "sources": {
+    "A": {
+      "piece": "core raw",
+      "interval": 1
+    }
+  },
+  "docks": {
+    "1": {
+      "piece": "core magenta",
+      "count": 4
+    },
+    "2": {
+      "piece": "core raw",
+      "count": 4
+    },
+    "3": {
+      "piece": "core cyan",
+      "count": 4
+    }
+  },
+  "tray": [
+    "rail",
+    "split",
+    "tint-magenta",
+    "tint-cyan"
+  ],
+  "targets": {
+    "speed": 25,
+    "cost": 112,
+    "space": 25
+  },
+  "nudge": "One split makes two lines. Split one of them again to make three.",
+  "solutions": [
+    {
+      "name": "split twice",
+      "grid": [
+        ".. .. .. Av c> r> rv",
+        ".. .. mv sv s> .. rv",
+        ".. ## rv .. rv ## rv",
+        ".. ## rv .. rv ## rv",
+        ".. .. rv .. rv .. rv",
+        ".. .. rv .. rv .. rv",
+        ".. rv r< rv r< .. rv",
+        "D1 r< .. D2 .. .. D3"
+      ]
+    }
+  ]
+}

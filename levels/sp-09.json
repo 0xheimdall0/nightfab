@@ -1,0 +1,62 @@
+{
+  "id": "sp-09",
+  "title": "Pump house",
+  "brief": "Too much magenta. Mix what you can, press the rest.",
+  "map": [
+    ".. Av .. .. .. Bv ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. ## ##",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    "D2 .. .. D1 .. .. .."
+  ],
+  "sources": {
+    "A": {
+      "piece": "core magenta",
+      "interval": 1
+    },
+    "B": {
+      "piece": "core cyan",
+      "interval": 2
+    }
+  },
+  "docks": {
+    "1": {
+      "piece": "core violet",
+      "count": 5
+    },
+    "2": {
+      "piece": "shell magenta",
+      "count": 5
+    }
+  },
+  "tray": [
+    "rail",
+    "split",
+    "press",
+    "mixer"
+  ],
+  "targets": {
+    "speed": 18,
+    "cost": 101,
+    "space": 16
+  },
+  "nudge": "A split skips a side that is full. Put one before the mixer.",
+  "solutions": [
+    {
+      "name": "overflow",
+      "grid": [
+        ".. Av .. .. .. Bv ..",
+        ".. rv .. .. .. rv ..",
+        "pv sv r> xv r< r< ..",
+        "rv .. .. rv .. .. ..",
+        "rv .. .. rv .. ## ##",
+        "rv .. .. rv .. .. ..",
+        "rv .. .. rv .. .. ..",
+        "D2 .. .. D1 .. .. .."
+      ]
+    }
+  ]
+}

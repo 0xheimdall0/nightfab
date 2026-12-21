@@ -1,0 +1,69 @@
+{
+  "id": "gr-05",
+  "title": "Bottleneck",
+  "brief": "One door for everything. Sort it out on the other side.",
+  "map": [
+    "Av .. .. .. .. .. Bv",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    "## ## ## .. ## ## ##",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    "D1 .. .. .. .. .. D2"
+  ],
+  "sources": {
+    "A": {
+      "piece": "core raw",
+      "interval": 2
+    },
+    "B": {
+      "piece": "shell raw",
+      "interval": 2
+    }
+  },
+  "docks": {
+    "1": {
+      "piece": "core raw",
+      "count": 5
+    },
+    "2": {
+      "piece": "shell raw",
+      "count": 5
+    }
+  },
+  "tray": [
+    "rail",
+    "sorter-core",
+    "sorter-shell"
+  ],
+  "targets": {
+    "speed": 23,
+    "cost": 63,
+    "space": 20
+  },
+  "nudge": "Merge both lines through the door. Right after it, a sorter splits them again.",
+  "lesson": {
+    "text": "A sorter sends its shape straight on and turns the rest to its right. Tap a sorter, then the tile after the door.",
+    "tool": "sorter-shell",
+    "at": [
+      3,
+      4
+    ]
+  },
+  "solutions": [
+    {
+      "name": "merge and sort",
+      "grid": [
+        "Av .. .. .. .. .. Bv",
+        "r> r> r> rv r< r< r<",
+        ".. .. .. rv .. .. ..",
+        "## ## ## rv ## ## ##",
+        "rv r< r< Hv .. .. ..",
+        "rv .. .. rv .. .. ..",
+        "rv .. .. r> r> r> rv",
+        "D1 .. .. .. .. .. D2"
+      ]
+    }
+  ]
+}

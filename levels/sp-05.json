@@ -1,0 +1,63 @@
+{
+  "id": "sp-05",
+  "title": "Flood lamps",
+  "brief": "Violet cores in plain shells. Three feeds.",
+  "map": [
+    "Av .. Bv .. .. .. Cv",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. ## .. ..",
+    ".. .. .. .. ## .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. D1 .. .. .."
+  ],
+  "sources": {
+    "A": {
+      "piece": "core raw",
+      "interval": 2
+    },
+    "B": {
+      "piece": "core raw",
+      "interval": 2
+    },
+    "C": {
+      "piece": "shell raw",
+      "interval": 2
+    }
+  },
+  "docks": {
+    "1": {
+      "piece": "product violet/raw",
+      "count": 4
+    }
+  },
+  "tray": [
+    "rail",
+    "tint-magenta",
+    "tint-cyan",
+    "mixer",
+    "fuse"
+  ],
+  "targets": {
+    "speed": 17,
+    "cost": 135,
+    "space": 19
+  },
+  "nudge": "Mix a violet core on the left, then fuse it with the shell from the right.",
+  "solutions": [
+    {
+      "name": "mix then fuse",
+      "grid": [
+        "Av .. Bv .. .. .. Cv",
+        "mv .. cv .. .. .. rv",
+        "rv .. rv .. ## .. rv",
+        "r> xv r< .. ## .. rv",
+        ".. rv .. .. .. .. rv",
+        ".. r> r> fv r< r< r<",
+        ".. .. .. rv .. .. ..",
+        ".. .. .. D1 .. .. .."
+      ]
+    }
+  ]
+}

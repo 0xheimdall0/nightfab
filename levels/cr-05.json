@@ -1,0 +1,57 @@
+{
+  "id": "cr-05",
+  "title": "Rework",
+  "brief": "Plain cells in, magenta cells with cyan shells out.",
+  "map": [
+    ".. .. .. Av .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. ## .. .. .. ## ..",
+    ".. .. .. D1 .. .. .."
+  ],
+  "sources": {
+    "A": {
+      "piece": "product raw/raw",
+      "interval": 1
+    }
+  },
+  "docks": {
+    "1": {
+      "piece": "product magenta/cyan",
+      "count": 4
+    }
+  },
+  "tray": [
+    "rail",
+    "split",
+    "press",
+    "tint-magenta",
+    "tint-cyan",
+    "fuse",
+    "recycler"
+  ],
+  "targets": {
+    "speed": 17,
+    "cost": 140,
+    "space": 11
+  },
+  "nudge": "Recycle into cores, split them, and rebuild each half.",
+  "solutions": [
+    {
+      "name": "take apart, rebuild",
+      "grid": [
+        ".. .. .. Av .. .. ..",
+        ".. .. .. yv .. .. ..",
+        ".. .. mv sv pv .. ..",
+        ".. .. rv .. cv .. ..",
+        ".. .. r> fv r< .. ..",
+        ".. .. .. rv .. .. ..",
+        ".. ## .. rv .. ## ..",
+        ".. .. .. D1 .. .. .."
+      ]
+    }
+  ]
+}

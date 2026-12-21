@@ -1,0 +1,61 @@
+{
+  "id": "sp-10",
+  "title": "High water",
+  "brief": "The Spillway lights up tonight: all violet, inside and out.",
+  "map": [
+    "Av .. .. .. .. .. Bv",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    "## ## .. .. .. ## ##",
+    ".. .. .. D1 .. .. .."
+  ],
+  "sources": {
+    "A": {
+      "piece": "core raw",
+      "interval": 1
+    },
+    "B": {
+      "piece": "core raw",
+      "interval": 1
+    }
+  },
+  "docks": {
+    "1": {
+      "piece": "product violet/violet",
+      "count": 4
+    }
+  },
+  "tray": [
+    "rail",
+    "split",
+    "press",
+    "tint-magenta",
+    "tint-cyan",
+    "mixer",
+    "fuse"
+  ],
+  "targets": {
+    "speed": 20,
+    "cost": 169,
+    "space": 18
+  },
+  "nudge": "One mixer, then split its violet: press one half into shells and fuse the halves.",
+  "solutions": [
+    {
+      "name": "mix, split, fuse",
+      "grid": [
+        "Av .. .. .. .. .. Bv",
+        "mv .. .. .. .. .. cv",
+        "r> r> r> xv r< r< r<",
+        ".. .. rv sv pv .. ..",
+        ".. .. rv .. rv .. ..",
+        ".. .. r> fv r< .. ..",
+        "## ## .. rv .. ## ##",
+        ".. .. .. D1 .. .. .."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "id": "sp-07",
+  "title": "Flatten",
+  "brief": "Everything through the sluice, everything out as shells.",
+  "map": [
+    "Av .. .. .. .. .. Bv",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    "## ## ## .. ## ## ##",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. D1 .. .. .."
+  ],
+  "sources": {
+    "A": {
+      "piece": "core raw",
+      "interval": 2
+    },
+    "B": {
+      "piece": "shell raw",
+      "interval": 2
+    }
+  },
+  "docks": {
+    "1": {
+      "piece": "shell raw",
+      "count": 8
+    }
+  },
+  "tray": [
+    "rail",
+    "press",
+    "sorter-core",
+    "sorter-shell"
+  ],
+  "targets": {
+    "speed": 19,
+    "cost": 76,
+    "space": 15
+  },
+  "nudge": "A press would turn the shells into cores. Sort the cores out and press only them.",
+  "solutions": [
+    {
+      "name": "sort, press, merge",
+      "grid": [
+        "Av .. .. .. .. .. Bv",
+        "r> r> r> rv r< r< r<",
+        ".. .. .. rv .. .. ..",
+        "## ## ## rv ## ## ##",
+        ".. .. rv Ov .. .. ..",
+        ".. .. rv pv .. .. ..",
+        ".. .. r> rv .. .. ..",
+        ".. .. .. D1 .. .. .."
+      ]
+    }
+  ]
+}

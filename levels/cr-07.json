@@ -1,0 +1,76 @@
+{
+  "id": "cr-07",
+  "title": "Crosswind",
+  "brief": "Violet from both sides, plain out on the far sides.",
+  "map": [
+    ".. .. .. .. .. .. ..",
+    "## .. .. .. .. .. ##",
+    "A> .. .. .. .. .. B<",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    "D2 .. .. .. .. .. D1",
+    "## .. .. .. .. .. ##",
+    ".. .. .. .. .. .. .."
+  ],
+  "sources": {
+    "A": {
+      "piece": "core violet",
+      "interval": 2
+    },
+    "B": {
+      "piece": "shell violet",
+      "interval": 2
+    }
+  },
+  "docks": {
+    "1": {
+      "piece": "core raw",
+      "count": 5
+    },
+    "2": {
+      "piece": "shell raw",
+      "count": 5
+    }
+  },
+  "tray": [
+    "rail",
+    "recycler",
+    "bridge",
+    "sorter-core",
+    "sorter-shell"
+  ],
+  "targets": {
+    "speed": 18,
+    "cost": 67,
+    "space": 13
+  },
+  "nudge": "Two recyclers and a bridge, or one recycler for both lines and a sorter after it.",
+  "solutions": [
+    {
+      "name": "two recyclers",
+      "grid": [
+        ".. .. .. .. .. .. ..",
+        "## .. .. .. .. .. ##",
+        "A> yv .. rv r< y< B<",
+        ".. r> r> b> r> r> rv",
+        "rv r< r< r< .. .. rv",
+        "D2 .. .. .. .. .. D1",
+        "## .. .. .. .. .. ##",
+        ".. .. .. .. .. .. .."
+      ]
+    },
+    {
+      "name": "one recycler",
+      "grid": [
+        ".. .. .. .. .. .. ..",
+        "## .. .. .. .. .. ##",
+        "A> r> r> rv r< r< B<",
+        ".. .. .. yv .. .. ..",
+        ".. .. .. O> r> r> rv",
+        "D2 r< r< r< .. .. D1",
+        "## .. .. .. .. .. ##",
+        ".. .. .. .. .. .. .."
+      ]
+    }
+  ]
+}

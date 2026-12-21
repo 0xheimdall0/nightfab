@@ -1,0 +1,67 @@
+{
+  "id": "gr-08",
+  "title": "Lobby",
+  "brief": "Two cores for every shell. Fuse what you can, ship the rest.",
+  "map": [
+    "Av .. .. Bv .. .. Cv",
+    ".. .. .. .. .. .. ..",
+    "## ## ## .. ## ## ##",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. D1 .. .. .. D2 .."
+  ],
+  "sources": {
+    "A": {
+      "piece": "core raw",
+      "interval": 2
+    },
+    "B": {
+      "piece": "shell raw",
+      "interval": 2
+    },
+    "C": {
+      "piece": "core raw",
+      "interval": 2
+    }
+  },
+  "docks": {
+    "1": {
+      "piece": "product raw/raw",
+      "count": 5
+    },
+    "2": {
+      "piece": "core raw",
+      "count": 5
+    }
+  },
+  "tray": [
+    "rail",
+    "split",
+    "fuse",
+    "sorter-core",
+    "sorter-shell"
+  ],
+  "targets": {
+    "speed": 26,
+    "cost": 108,
+    "space": 22
+  },
+  "nudge": "Sort the shells out first. Then split the cores: half to the fuse, half to the dock.",
+  "solutions": [
+    {
+      "name": "sort, split, fuse",
+      "grid": [
+        "Av .. .. Bv .. .. Cv",
+        "r> r> r> rv r< r< r<",
+        "## ## ## rv ## ## ##",
+        ".. rv r< Ov .. .. ..",
+        ".. rv rv sv r> rv ..",
+        ".. r> fv .. .. rv ..",
+        ".. rv r< .. .. rv ..",
+        ".. D1 .. .. .. D2 .."
+      ]
+    }
+  ]
+}

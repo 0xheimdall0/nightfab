@@ -1,0 +1,63 @@
+{
+  "id": "gr-06",
+  "title": "Mail room",
+  "brief": "Magenta to the top floor, cyan to the bottom. One door.",
+  "map": [
+    "A> .. .. ## .. .. ..",
+    ".. .. .. ## .. .. D1",
+    ".. .. .. ## .. .. ..",
+    ".. .. .. ## .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. ## .. .. ..",
+    ".. .. .. ## .. .. D2",
+    "B> .. .. ## .. .. .."
+  ],
+  "sources": {
+    "A": {
+      "piece": "core raw",
+      "interval": 2
+    },
+    "B": {
+      "piece": "core raw",
+      "interval": 2
+    }
+  },
+  "docks": {
+    "1": {
+      "piece": "core magenta",
+      "count": 5
+    },
+    "2": {
+      "piece": "core cyan",
+      "count": 5
+    }
+  },
+  "tray": [
+    "rail",
+    "tint-magenta",
+    "tint-cyan",
+    "sorter-magenta",
+    "sorter-cyan"
+  ],
+  "targets": {
+    "speed": 22,
+    "cost": 97,
+    "space": 19
+  },
+  "nudge": "Tint each line before the door. After it, a colour sorter parts them.",
+  "solutions": [
+    {
+      "name": "tint then sort",
+      "grid": [
+        "A> r> mv ## .. .. ..",
+        ".. .. rv ## r> r> D1",
+        ".. .. rv ## r^ .. ..",
+        ".. .. rv ## r^ .. ..",
+        ".. .. r> r> M^ rv ..",
+        ".. .. r^ ## .. rv ..",
+        ".. .. c^ ## .. r> D2",
+        "B> r> r^ ## .. .. .."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "id": "sp-06",
+  "title": "Two tides",
+  "brief": "Violet cores on the left, violet shells on the right.",
+  "map": [
+    "Av .. .. .. .. .. Bv",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    "## .. ## .. .. ## ##",
+    ".. .. .. .. .. .. ..",
+    ".. D1 .. .. .. D2 .."
+  ],
+  "sources": {
+    "A": {
+      "piece": "core raw",
+      "interval": 2
+    },
+    "B": {
+      "piece": "core raw",
+      "interval": 2
+    }
+  },
+  "docks": {
+    "1": {
+      "piece": "core violet",
+      "count": 4
+    },
+    "2": {
+      "piece": "shell violet",
+      "count": 4
+    }
+  },
+  "tray": [
+    "rail",
+    "split",
+    "press",
+    "tint-magenta",
+    "tint-cyan",
+    "mixer"
+  ],
+  "targets": {
+    "speed": 27,
+    "cost": 143,
+    "space": 19
+  },
+  "nudge": "One mixer is enough. A press works on violet too.",
+  "solutions": [
+    {
+      "name": "mix, split, press",
+      "grid": [
+        "Av .. .. .. .. .. Bv",
+        "mv .. .. .. .. .. cv",
+        "r> r> r> xv r< r< r<",
+        ".. .. .. rv .. .. ..",
+        ".. rv r< sv pv .. ..",
+        "## rv ## .. rv ## ##",
+        ".. rv .. .. r> rv ..",
+        ".. D1 .. .. .. D2 .."
+      ]
+    }
+  ]
+}

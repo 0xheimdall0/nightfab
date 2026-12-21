@@ -223,7 +223,11 @@ export function drawCityMap(
       if (plots.some((q) => Math.abs(q.i - i) <= 1 && Math.abs(q.j - j) <= 1)) continue;
       const roll = rand();
       if (roll > st.density) continue;
-      const h = st.minHeight + Math.floor(rand() * (st.maxHeight - st.minHeight));
+      let h = st.minHeight + Math.floor(rand() * (st.maxHeight - st.minHeight));
+      // A block standing in front of a tower stays low enough to show it.
+      for (const t of map.towers) {
+        if (p.y > t.y && Math.abs(p.x - t.x) < A * (st.width + 1.2)) h = Math.min(h, Math.max(4, p.y - t.y - 8));
+      }
       const lit = rand() * 0.06;
       const seedW = rand();
       items.push({
@@ -239,8 +243,9 @@ export function drawCityMap(
     // One huge dark block in the middle of the district.
     const mid = map.towers[Math.floor(map.towers.length / 2)] ?? { x: cx, y: map.height / 2 };
     const p = lattice(toLattice(map.width * 0.5, mid.y + 60, cx).i, toLattice(map.width * 0.5, mid.y + 60, cx).j, cx);
+    // Drawn first: a backdrop that never hides a tower.
     items.push({
-      y: p.y,
+      y: -Infinity,
       draw: () => {
         isoBox(ctx, p.x, p.y, 2.6, 230, { top: '#141026', left: '#0B0914', right: '#0E0B1A', edge: '#3A2F5C' });
         windows(ctx, p.x, p.y, 2.6, 230, mulberry32(77), 0.02, ['#4A3B6E']);

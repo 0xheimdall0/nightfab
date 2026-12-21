@@ -1,0 +1,64 @@
+{
+  "id": "gr-10",
+  "title": "Switchboard",
+  "brief": "Glass Row lights up tonight: magenta cores and cyan-shelled cells.",
+  "map": [
+    "Av .. .. .. .. .. Bv",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. ## .. .. ..",
+    ".. .. .. ## .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    "D2 .. .. .. .. .. D1"
+  ],
+  "sources": {
+    "A": {
+      "piece": "core raw",
+      "interval": 2
+    },
+    "B": {
+      "piece": "shell raw",
+      "interval": 2
+    }
+  },
+  "docks": {
+    "1": {
+      "piece": "core magenta",
+      "count": 4
+    },
+    "2": {
+      "piece": "product raw/cyan",
+      "count": 4
+    }
+  },
+  "tray": [
+    "rail",
+    "split",
+    "bridge",
+    "tint-magenta",
+    "tint-cyan",
+    "fuse"
+  ],
+  "targets": {
+    "speed": 28,
+    "cost": 143,
+    "space": 27
+  },
+  "nudge": "Split the cores: one half for the fuse on the left, one half tinted for the right. The lines cross once.",
+  "solutions": [
+    {
+      "name": "two bridges",
+      "grid": [
+        "Av .. .. .. .. .. Bv",
+        "rv .. .. .. .. .. cv",
+        "rv m> r> r> r> rv rv",
+        "r> s> .. ## .. rv rv",
+        ".. rv .. ## .. rv rv",
+        "rv b< r< r< r< b< r<",
+        "fv r< .. .. .. rv ..",
+        "D2 .. .. .. .. r> D1"
+      ]
+    }
+  ]
+}

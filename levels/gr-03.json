@@ -1,0 +1,68 @@
+{
+  "id": "gr-03",
+  "title": "Crossing",
+  "brief": "Two feeds, two docks, and the lines have to cross.",
+  "map": [
+    ".. .. .. Bv .. .. ..",
+    ".. ## .. .. .. ## ..",
+    ".. .. .. .. .. .. ..",
+    "A> .. .. .. .. .. D1",
+    ".. .. .. .. .. .. ..",
+    ".. ## .. .. .. ## ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. D2 .. .. .."
+  ],
+  "sources": {
+    "A": {
+      "piece": "core raw",
+      "interval": 2
+    },
+    "B": {
+      "piece": "shell raw",
+      "interval": 2
+    }
+  },
+  "docks": {
+    "1": {
+      "piece": "core raw",
+      "count": 6
+    },
+    "2": {
+      "piece": "shell raw",
+      "count": 6
+    }
+  },
+  "tray": [
+    "rail",
+    "bridge"
+  ],
+  "targets": {
+    "speed": 18,
+    "cost": 26,
+    "space": 10
+  },
+  "nudge": "Draw both lines straight. Where they meet, put a bridge.",
+  "lesson": {
+    "text": "Lines can't share a tile. A bridge lets two lines cross: tap Bridge, then the crossing.",
+    "tool": "bridge",
+    "at": [
+      3,
+      3
+    ]
+  },
+  "solutions": [
+    {
+      "name": "straight",
+      "grid": [
+        ".. .. .. Bv .. .. ..",
+        ".. ## .. rv .. ## ..",
+        ".. .. .. rv .. .. ..",
+        "A> r> r> b> r> r> D1",
+        ".. .. .. rv .. .. ..",
+        ".. ## .. rv .. ## ..",
+        ".. .. .. rv .. .. ..",
+        ".. .. .. D2 .. .. .."
+      ]
+    }
+  ]
+}

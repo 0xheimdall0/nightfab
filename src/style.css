@@ -835,39 +835,57 @@ button.small {
 }
 
 .map-title h1 {
-  display: flex;
-  align-items: center;
-  font-size: 30px;
+  font-size: 34px;
   font-weight: 700;
   line-height: 1;
   white-space: nowrap;
-}
-
-.map-title h1 span {
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.district-arrow {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  margin: -8px -6px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--text-dim);
+.map-view {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
 }
 
-.district-arrow:first-child {
-  margin-left: -14px;
+/* Neighbouring districts, on the map's top edge. */
+.district-nav {
+  position: absolute;
+  top: 8px;
+  left: -6px;
+  right: -6px;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.district-arrow {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 44px;
+  padding: 0 12px 0 4px;
+  border: 1px solid var(--line);
+  background: rgba(17, 26, 34, 0.92);
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.district-arrow.next {
+  margin-left: auto;
+  padding: 0 4px 0 12px;
 }
 
 .district-arrow svg {
   width: 22px;
   height: 22px;
+  color: var(--text-dim);
 }
 
 .map-title p,

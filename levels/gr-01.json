@@ -1,0 +1,64 @@
+{
+  "id": "gr-01",
+  "title": "Two floors",
+  "brief": "Same cores, two tenants. Split the line.",
+  "map": [
+    ".. .. .. Av .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. D1 .. .. .. D2 .."
+  ],
+  "sources": {
+    "A": {
+      "piece": "core raw",
+      "interval": 1
+    }
+  },
+  "docks": {
+    "1": {
+      "piece": "core raw",
+      "count": 6
+    },
+    "2": {
+      "piece": "core raw",
+      "count": 6
+    }
+  },
+  "tray": [
+    "rail",
+    "split"
+  ],
+  "targets": {
+    "speed": 21,
+    "cost": 33,
+    "space": 10
+  },
+  "nudge": "One line down the middle, then a split sends pieces left and right in turn.",
+  "lesson": {
+    "text": "A split sends pieces left, right, left... Tap Split, then a tile on your line.",
+    "tool": "split",
+    "at": [
+      3,
+      6
+    ]
+  },
+  "solutions": [
+    {
+      "name": "split low",
+      "grid": [
+        ".. .. .. Av .. .. ..",
+        ".. .. .. rv .. .. ..",
+        ".. .. .. rv .. .. ..",
+        ".. .. .. rv .. .. ..",
+        ".. .. .. rv .. .. ..",
+        ".. .. .. rv .. .. ..",
+        ".. rv r< sv r> rv ..",
+        ".. D1 .. .. .. D2 .."
+      ]
+    }
+  ]
+}

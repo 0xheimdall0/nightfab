@@ -10,6 +10,7 @@
  * - Erase tool: drag to remove.
  */
 
+import { districtOf, levelsOf } from '../districts';
 import { t } from '../i18n/en';
 import { haptic, prefersReducedMotion } from '../platform/device';
 import { newLevelProgress, recordResult, type Save } from '../platform/save';
@@ -113,7 +114,9 @@ export function openBuildScreen(root: HTMLElement, level: LoadedLevel, ctx: Buil
   const head = el('header', 'build-head');
   const back = iconButton(icons.back, t.back);
   const titles = el('div', 'titles');
-  titles.append(el('h1', '', def.title), el('p', '', t.factoryOf(t.districtName, ctx.levelNumber)));
+  const district = districtOf(def.id);
+  const localNumber = levelsOf(ctx.levels, district).findIndex((i) => ctx.levels[i]!.def.id === def.id) + 1 || ctx.levelNumber;
+  titles.append(el('h1', '', def.title), el('p', '', t.factoryOf(district.name, localNumber)));
   const order = el('div', 'order');
   const orderIcons = el('div', 'order-icons');
   const orderText = el('div', 'order-text');

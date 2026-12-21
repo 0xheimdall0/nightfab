@@ -1,0 +1,56 @@
+{
+  "id": "cr-06",
+  "title": "Dye lot",
+  "brief": "Odd cells from the old stock. Make violet cores of them.",
+  "map": [
+    "A> .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. ## ## ..",
+    "## ## .. .. ## ## ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. D1 .. .. .. .."
+  ],
+  "sources": {
+    "A": {
+      "piece": "product cyan/magenta",
+      "interval": 1
+    }
+  },
+  "docks": {
+    "1": {
+      "piece": "core violet",
+      "count": 4
+    }
+  },
+  "tray": [
+    "rail",
+    "split",
+    "tint-magenta",
+    "tint-cyan",
+    "mixer",
+    "recycler"
+  ],
+  "targets": {
+    "speed": 19,
+    "cost": 124,
+    "space": 12
+  },
+  "nudge": "Recycle first: a cell becomes a plain core. Then split and tint for the mixer.",
+  "solutions": [
+    {
+      "name": "strip and mix",
+      "grid": [
+        "A> y> rv .. .. .. ..",
+        ".. mv sv cv .. .. ..",
+        ".. r> xv r< .. .. ..",
+        ".. .. rv .. ## ## ..",
+        "## ## rv .. ## ## ..",
+        ".. .. rv .. .. .. ..",
+        ".. .. rv .. .. .. ..",
+        ".. .. D1 .. .. .. .."
+      ]
+    }
+  ]
+}

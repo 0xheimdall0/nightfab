@@ -1,0 +1,62 @@
+{
+  "id": "cr-04",
+  "title": "Bleach",
+  "brief": "Keep the magenta. Strip the cyan.",
+  "map": [
+    "Av .. .. .. .. .. Bv",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    "## ## ## ## .. ## ##",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    "D1 .. .. .. .. .. D2"
+  ],
+  "sources": {
+    "A": {
+      "piece": "core magenta",
+      "interval": 2
+    },
+    "B": {
+      "piece": "core cyan",
+      "interval": 2
+    }
+  },
+  "docks": {
+    "1": {
+      "piece": "core magenta",
+      "count": 4
+    },
+    "2": {
+      "piece": "core raw",
+      "count": 4
+    }
+  },
+  "tray": [
+    "rail",
+    "recycler",
+    "sorter-magenta",
+    "sorter-cyan"
+  ],
+  "targets": {
+    "speed": 22,
+    "cost": 81,
+    "space": 20
+  },
+  "nudge": "Sort after the door, then recycle only the cyan.",
+  "solutions": [
+    {
+      "name": "sort then strip",
+      "grid": [
+        "Av .. .. .. .. .. Bv",
+        "r> r> r> r> rv r< r<",
+        ".. .. .. .. rv .. ..",
+        "## ## ## ## rv ## ##",
+        "rv r< r< r< Kv .. ..",
+        "rv .. .. .. yv .. ..",
+        "rv .. .. .. r> r> rv",
+        "D1 .. .. .. .. .. D2"
+      ]
+    }
+  ]
+}

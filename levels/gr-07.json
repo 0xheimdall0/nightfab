@@ -1,0 +1,78 @@
+{
+  "id": "gr-07",
+  "title": "Overpass",
+  "brief": "Cores for both corners, shells straight across.",
+  "map": [
+    ".. .. .. Av .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. ## .. .. .. ## ..",
+    ".. .. .. .. .. .. ..",
+    "B> .. .. .. .. .. D3",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    "D1 .. .. .. .. .. D2"
+  ],
+  "sources": {
+    "A": {
+      "piece": "core raw",
+      "interval": 1
+    },
+    "B": {
+      "piece": "shell raw",
+      "interval": 2
+    }
+  },
+  "docks": {
+    "1": {
+      "piece": "core raw",
+      "count": 5
+    },
+    "2": {
+      "piece": "core raw",
+      "count": 5
+    },
+    "3": {
+      "piece": "shell raw",
+      "count": 5
+    }
+  },
+  "tray": [
+    "rail",
+    "split",
+    "bridge"
+  ],
+  "targets": {
+    "speed": 20,
+    "cost": 49,
+    "space": 15
+  },
+  "nudge": "Split after the crossing, not before: one bridge instead of two.",
+  "solutions": [
+    {
+      "name": "split late",
+      "grid": [
+        ".. .. .. Av .. .. ..",
+        ".. .. .. rv .. .. ..",
+        ".. ## .. rv .. ## ..",
+        ".. .. .. rv .. .. ..",
+        "B> r> r> b> r> r> D3",
+        ".. .. .. rv .. .. ..",
+        ".. .. .. rv .. .. ..",
+        "D1 r< r< sv r> r> D2"
+      ]
+    },
+    {
+      "name": "split early",
+      "grid": [
+        ".. .. .. Av .. .. ..",
+        ".. .. rv sv rv .. ..",
+        ".. ## rv .. rv ## ..",
+        ".. .. rv .. rv .. ..",
+        "B> r> b> r> b> r> D3",
+        ".. .. rv .. rv .. ..",
+        ".. rv r< .. r> rv ..",
+        "D1 r< .. .. .. r> D2"
+      ]
+    }
+  ]
+}

@@ -23,7 +23,11 @@ refuses); CI runs it. Never commit with failing tests.
 
 - `src/main.ts`: entry point and screen switching; `src/i18n/en.ts`: **all**
   interface text. `?level=d9-03` opens a level, `?stress` the stress scene
-  (also: long-press the version line on the home screen).
+  (also: long-press the version line on the home screen), `?editor` the
+  developer level editor (`src/dev/editor.ts`: live preview, scores, play,
+  "Set targets", copy JSON).
+- `src/districts.ts`: the four districts (Dock 9 `d9-`, Glass Row `gr-`, The
+  Spillway `sp-`, The Crown `cr-`), their map styles; level order follows it.
 - `src/sim/`: the deterministic simulation (`sim.ts`, rules in its header),
   level file format and schema (`level.ts`), types. Plain TS, no DOM.
 - `levels/*.json`: level files (grid text format, see `src/sim/level.ts`), each
@@ -35,7 +39,8 @@ refuses); CI runs it. Never commit with failing tests.
 - `src/ui/`: map screen (`mapScreen.ts`: next job, unlocks, labels, tabs),
   settings (vibration, save export/import), icons.
 - `src/game/economy.ts`: credits and shifts (rules in its header).
-- `src/render/cityMap.ts` (isometric district), `resultArt.ts`.
+- `src/render/cityMap.ts` (isometric district, style per district),
+  `machines.ts` (machine icons for floor and tray), `resultArt.ts`.
 - `src/platform/saveFile.ts`: export (share sheet in the app, download in a
   browser) and import (file picker).
 - `docs/SPOILERS.md`: story bible. Never describe its secrets to the user.
@@ -108,3 +113,11 @@ refuses); CI runs it. Never commit with failing tests.
 - Machines (milestone 3, user's choice): Split, Bridge, Sorter, Press, Mixer
   (replaces Buffer), Recycler. Sorters: one tray item per filter (colour or
   shape), like tints.
+- Split: outputs left and right of its facing, in turn, skipping a full side.
+  Sorter: match straight on, the rest to its right; colour filters match loose
+  pieces only. Mixer: violet piece with the magenta piece's shape. Recycler: a
+  product becomes a raw core. Bridge: no direction.
+- Districts: one map per district, arrows on the map's top edge to the other
+  open ones. A district opens through the last level of the previous one.
+  Each district introduces its machines one level at a time (Glass Row: Split,
+  Bridge, Sorters; Spillway: Press, Mixer; Crown: Recycler).

@@ -1,0 +1,62 @@
+{
+  "id": "cr-09",
+  "title": "Crown jewels",
+  "brief": "Violet cores in plain shells. The shells come from old magenta cells.",
+  "map": [
+    ".. Av .. .. .. Bv ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. ## .. .. ..",
+    ".. .. .. ## .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. D1 .. .. .."
+  ],
+  "sources": {
+    "A": {
+      "piece": "core raw",
+      "interval": 1
+    },
+    "B": {
+      "piece": "product magenta/magenta",
+      "interval": 2
+    }
+  },
+  "docks": {
+    "1": {
+      "piece": "product violet/raw",
+      "count": 4
+    }
+  },
+  "tray": [
+    "rail",
+    "split",
+    "press",
+    "tint-magenta",
+    "tint-cyan",
+    "mixer",
+    "fuse",
+    "recycler"
+  ],
+  "targets": {
+    "speed": 19,
+    "cost": 189,
+    "space": 19
+  },
+  "nudge": "Left: split, tint and mix a violet core. Right: recycle and press a plain shell.",
+  "solutions": [
+    {
+      "name": "both halves",
+      "grid": [
+        ".. Av .. .. .. Bv ..",
+        "mv sv cv .. .. yv ..",
+        "rv .. rv .. .. pv ..",
+        "r> xv r< ## .. rv ..",
+        ".. rv .. ## .. rv ..",
+        ".. r> r> fv r< r< ..",
+        ".. .. .. rv .. .. ..",
+        ".. .. .. D1 .. .. .."
+      ]
+    }
+  ]
+}

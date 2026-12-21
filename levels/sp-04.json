@@ -1,0 +1,56 @@
+{
+  "id": "sp-04",
+  "title": "Lilac shells",
+  "brief": "Violet shells. A violet piece keeps the shape of its magenta half.",
+  "map": [
+    ".. .. .. Av .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    "## .. .. .. .. .. ##",
+    "## ## .. .. .. ## ##",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. D1 .. .. .."
+  ],
+  "sources": {
+    "A": {
+      "piece": "core raw",
+      "interval": 1
+    }
+  },
+  "docks": {
+    "1": {
+      "piece": "shell violet",
+      "count": 5
+    }
+  },
+  "tray": [
+    "rail",
+    "split",
+    "press",
+    "tint-magenta",
+    "tint-cyan",
+    "mixer"
+  ],
+  "targets": {
+    "speed": 19,
+    "cost": 127,
+    "space": 11
+  },
+  "nudge": "Only the magenta side decides the shape. Press that side before the mixer.",
+  "solutions": [
+    {
+      "name": "press the magenta",
+      "grid": [
+        ".. .. .. Av .. .. ..",
+        ".. .. mv sv cv .. ..",
+        ".. .. pv .. rv .. ..",
+        ".. .. r> xv r< .. ..",
+        "## .. .. rv .. .. ##",
+        "## ## .. rv .. ## ##",
+        ".. .. .. rv .. .. ..",
+        ".. .. .. D1 .. .. .."
+      ]
+    }
+  ]
+}

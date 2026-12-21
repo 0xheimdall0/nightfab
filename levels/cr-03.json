@@ -1,0 +1,55 @@
+{
+  "id": "cr-03",
+  "title": "Reclaim",
+  "brief": "Violet cells nobody wants. Make them cyan shells.",
+  "map": [
+    "A> .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    "## ## ## ## ## .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. ## ## ## ## ##",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. D1"
+  ],
+  "sources": {
+    "A": {
+      "piece": "product violet/violet",
+      "interval": 2
+    }
+  },
+  "docks": {
+    "1": {
+      "piece": "shell cyan",
+      "count": 5
+    }
+  },
+  "tray": [
+    "rail",
+    "recycler",
+    "press",
+    "tint-magenta",
+    "tint-cyan"
+  ],
+  "targets": {
+    "speed": 32,
+    "cost": 103,
+    "space": 22
+  },
+  "nudge": "Recycle, press, tint, in that order.",
+  "solutions": [
+    {
+      "name": "the long way",
+      "grid": [
+        "A> y> p> c> r> r> rv",
+        ".. .. .. .. .. .. rv",
+        "## ## ## ## ## .. rv",
+        ".. .. .. .. .. .. rv",
+        ".. rv r< r< r< r< r<",
+        ".. rv ## ## ## ## ##",
+        ".. r> r> r> r> r> rv",
+        ".. .. .. .. .. .. D1"
+      ]
+    }
+  ]
+}

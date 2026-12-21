@@ -1,0 +1,60 @@
+{
+  "id": "sp-01",
+  "title": "Reshape",
+  "brief": "They ordered shells. We make cores. Press them.",
+  "map": [
+    ".. .. .. .. .. .. ..",
+    ".. ## ## .. ## ## ..",
+    ".. .. .. .. .. .. ..",
+    "A> .. .. .. .. .. D1",
+    ".. .. .. .. .. .. ..",
+    ".. ## ## .. ## ## ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. .."
+  ],
+  "sources": {
+    "A": {
+      "piece": "core raw",
+      "interval": 2
+    }
+  },
+  "docks": {
+    "1": {
+      "piece": "shell raw",
+      "count": 6
+    }
+  },
+  "tray": [
+    "rail",
+    "press"
+  ],
+  "targets": {
+    "speed": 17,
+    "cost": 33,
+    "space": 5
+  },
+  "nudge": "Draw the line, then put a press anywhere on it.",
+  "lesson": {
+    "text": "A press turns a core into a shell, and a shell back into a core. Tap Press, then a tile on your line.",
+    "tool": "press",
+    "at": [
+      3,
+      3
+    ]
+  },
+  "solutions": [
+    {
+      "name": "straight",
+      "grid": [
+        ".. .. .. .. .. .. ..",
+        ".. ## ## .. ## ## ..",
+        ".. .. .. .. .. .. ..",
+        "A> r> r> p> r> r> D1",
+        ".. .. .. .. .. .. ..",
+        ".. ## ## .. ## ## ..",
+        ".. .. .. .. .. .. ..",
+        ".. .. .. .. .. .. .."
+      ]
+    }
+  ]
+}

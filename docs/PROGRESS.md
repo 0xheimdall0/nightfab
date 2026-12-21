@@ -33,7 +33,7 @@ Anisette sign-in fix are in docs/INSTALL.md.
 - Targets currently equal the stored solutions (no trade-offs yet): to revisit
   with the 10 levels of milestone 2.
 
-## Milestone 2: the full loop (built, waiting for feedback)
+## Milestone 2: the full loop (done, v0.2.0)
 
 - Dock 9 map (isometric, towers lit per goal, energy line, next job in yellow,
   welcome-back line, tabs with Contracts/Workshop locked), credits and shifts.
@@ -43,5 +43,16 @@ Anisette sign-in fix are in docs/INSTALL.md.
 - Settings: vibration, export/import save. Save v3 with migration from v2.
 - 87 unit tests, 9 browser tests (stable over 6 repeats).
 
-Next: milestone 3 (Split, Bridge, Sorter, Press, Buffer, Recycler, level
-editor, districts 2-4).
+## Milestone 3: more machines and districts (built, waiting for feedback)
+
+- Machines: Split, Bridge, seven Sorters (magenta, cyan, violet, raw, core,
+  shell, product), Press, Mixer (instead of Buffer), Recycler. Simulation
+  rewritten with named slots per tile; each machine has a long-press example.
+- Developer level editor at `?editor`.
+- Districts: Glass Row, The Spillway, The Crown, each with its own city look;
+  the map shows one district, with buttons to the other open ones.
+- 30 new levels (40 in all), each with a nudge and stored solutions; new
+  machines get a lesson. Crosswind (cr-07) has a speed/cost trade-off.
+- 215 unit tests, 11 browser tests.
+
+Next: milestone 4 (story, city, sound, workshop).

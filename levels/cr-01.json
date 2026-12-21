@@ -1,0 +1,60 @@
+{
+  "id": "cr-01",
+  "title": "Strip",
+  "brief": "Old magenta stock. The client wants it plain.",
+  "map": [
+    ".. .. .. .. .. .. ..",
+    ".. .. .. ## .. .. ..",
+    "A> .. .. ## .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. ## .. .. D1",
+    ".. .. .. ## .. .. ..",
+    ".. .. .. .. .. .. .."
+  ],
+  "sources": {
+    "A": {
+      "piece": "core magenta",
+      "interval": 2
+    }
+  },
+  "docks": {
+    "1": {
+      "piece": "core raw",
+      "count": 6
+    }
+  },
+  "tray": [
+    "rail",
+    "recycler"
+  ],
+  "targets": {
+    "speed": 20,
+    "cost": 34,
+    "space": 8
+  },
+  "nudge": "Any line to the dock, with a recycler on it.",
+  "lesson": {
+    "text": "A recycler strips any piece back to raw. Tap Recycler, then a tile on your line.",
+    "tool": "recycler",
+    "at": [
+      3,
+      3
+    ]
+  },
+  "solutions": [
+    {
+      "name": "through the gap",
+      "grid": [
+        ".. .. .. .. .. .. ..",
+        ".. .. .. ## .. .. ..",
+        "A> r> rv ## .. .. ..",
+        ".. .. r> y> r> rv ..",
+        ".. .. .. .. .. rv ..",
+        ".. .. .. ## .. r> D1",
+        ".. .. .. ## .. .. ..",
+        ".. .. .. .. .. .. .."
+      ]
+    }
+  ]
+}

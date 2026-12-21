@@ -1,0 +1,58 @@
+{
+  "id": "gr-02",
+  "title": "Two colours",
+  "brief": "Magenta upstairs, cyan downstairs. One feed.",
+  "map": [
+    ".. .. .. .. .. .. D1",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. ## ..",
+    "A> .. .. .. .. ## ..",
+    ".. .. .. .. .. ## ..",
+    ".. .. .. .. .. ## ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. D2"
+  ],
+  "sources": {
+    "A": {
+      "piece": "core raw",
+      "interval": 1
+    }
+  },
+  "docks": {
+    "1": {
+      "piece": "core magenta",
+      "count": 5
+    },
+    "2": {
+      "piece": "core cyan",
+      "count": 5
+    }
+  },
+  "tray": [
+    "rail",
+    "split",
+    "tint-magenta",
+    "tint-cyan"
+  ],
+  "targets": {
+    "speed": 20,
+    "cost": 81,
+    "space": 16
+  },
+  "nudge": "Split first, then tint each branch on its way.",
+  "solutions": [
+    {
+      "name": "split at once",
+      "grid": [
+        ".. .. .. .. .. .. D1",
+        ".. r> r> r> r> r> r^",
+        ".. m^ .. .. .. ## ..",
+        "A> s> .. .. .. ## ..",
+        ".. cv .. .. .. ## ..",
+        ".. rv .. .. .. ## ..",
+        ".. r> r> r> r> r> rv",
+        ".. .. .. .. .. .. D2"
+      ]
+    }
+  ]
+}

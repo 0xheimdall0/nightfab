@@ -1,0 +1,54 @@
+{
+  "id": "sp-02",
+  "title": "Half and half",
+  "brief": "Cells from cores alone. Half of them have to become shells.",
+  "map": [
+    ".. .. .. Av .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    "## ## .. .. .. ## ##",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    "## ## .. .. .. ## ##",
+    ".. .. .. D1 .. .. .."
+  ],
+  "sources": {
+    "A": {
+      "piece": "core raw",
+      "interval": 1
+    }
+  },
+  "docks": {
+    "1": {
+      "piece": "product raw/raw",
+      "count": 5
+    }
+  },
+  "tray": [
+    "rail",
+    "split",
+    "press",
+    "fuse"
+  ],
+  "targets": {
+    "speed": 19,
+    "cost": 84,
+    "space": 10
+  },
+  "nudge": "Split the cores. Press one side, then bring both sides into a fuse.",
+  "solutions": [
+    {
+      "name": "split, press, fuse",
+      "grid": [
+        ".. .. .. Av .. .. ..",
+        ".. .. rv sv pv .. ..",
+        ".. .. r> fv r< .. ..",
+        "## ## .. rv .. ## ##",
+        ".. .. .. rv .. .. ..",
+        ".. .. .. rv .. .. ..",
+        "## ## .. rv .. ## ##",
+        ".. .. .. D1 .. .. .."
+      ]
+    }
+  ]
+}

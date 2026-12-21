@@ -1,0 +1,66 @@
+{
+  "id": "cr-10",
+  "title": "The Crown",
+  "brief": "Last district. Violet cores in cyan shells, and plain cores for the hill.",
+  "map": [
+    ".. .. Av .. .. Bv ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. ## .. D2",
+    ".. .. .. ## .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. D1 .. .. .."
+  ],
+  "sources": {
+    "A": {
+      "piece": "product magenta/magenta",
+      "interval": 1
+    },
+    "B": {
+      "piece": "shell raw",
+      "interval": 2
+    }
+  },
+  "docks": {
+    "1": {
+      "piece": "product violet/cyan",
+      "count": 4
+    },
+    "2": {
+      "piece": "core raw",
+      "count": 4
+    }
+  },
+  "tray": [
+    "rail",
+    "split",
+    "bridge",
+    "tint-magenta",
+    "tint-cyan",
+    "mixer",
+    "fuse",
+    "recycler"
+  ],
+  "targets": {
+    "speed": 28,
+    "cost": 213,
+    "space": 24
+  },
+  "nudge": "Recycle, then split: one half to the plain dock, the other split again for the mixer.",
+  "solutions": [
+    {
+      "name": "the whole works",
+      "grid": [
+        ".. .. Av .. .. Bv ..",
+        ".. .. yv .. .. cv ..",
+        ".. rv sv r> r> bv rv",
+        "mv sv cv .. ## rv D2",
+        "rv .. rv ## .. rv ..",
+        "r> xv r< .. .. rv ..",
+        ".. r> r> fv r< r< ..",
+        ".. .. .. D1 .. .. .."
+      ]
+    }
+  ]
+}

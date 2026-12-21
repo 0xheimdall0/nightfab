@@ -1,0 +1,59 @@
+{
+  "id": "cr-08",
+  "title": "Rollback",
+  "brief": "Cells and shells of every colour. All of it back to plain shells.",
+  "map": [
+    "Av .. .. .. .. .. Bv",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    "## ## .. ## ## ## ##",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. D1 .."
+  ],
+  "sources": {
+    "A": {
+      "piece": "product cyan/cyan",
+      "interval": 2
+    },
+    "B": {
+      "piece": "shell magenta",
+      "interval": 2
+    }
+  },
+  "docks": {
+    "1": {
+      "piece": "shell raw",
+      "count": 8
+    }
+  },
+  "tray": [
+    "rail",
+    "recycler",
+    "press",
+    "sorter-core",
+    "sorter-shell"
+  ],
+  "targets": {
+    "speed": 21,
+    "cost": 102,
+    "space": 19
+  },
+  "nudge": "One recycler for everything. After it, only the cores need the press.",
+  "solutions": [
+    {
+      "name": "recycle, sort, press",
+      "grid": [
+        "Av .. .. .. .. .. Bv",
+        "r> r> rv r< r< r< r<",
+        ".. .. yv .. .. .. ..",
+        "## ## rv ## ## ## ##",
+        ".. .. O> p> r> rv ..",
+        ".. .. rv .. .. rv ..",
+        ".. .. r> r> r> rv ..",
+        ".. .. .. .. .. D1 .."
+      ]
+    }
+  ]
+}

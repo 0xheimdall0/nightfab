@@ -1,0 +1,62 @@
+{
+  "id": "gr-04",
+  "title": "Rush hour",
+  "brief": "Magenta cores go right, cyan shells go left.",
+  "map": [
+    ".. Av .. .. .. Bv ..",
+    ".. .. .. ## .. .. ..",
+    ".. .. .. ## .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. .. .. .. .. .. ..",
+    ".. D2 .. .. .. D1 .."
+  ],
+  "sources": {
+    "A": {
+      "piece": "core raw",
+      "interval": 2
+    },
+    "B": {
+      "piece": "shell raw",
+      "interval": 2
+    }
+  },
+  "docks": {
+    "1": {
+      "piece": "core magenta",
+      "count": 6
+    },
+    "2": {
+      "piece": "shell cyan",
+      "count": 6
+    }
+  },
+  "tray": [
+    "rail",
+    "tint-magenta",
+    "tint-cyan",
+    "bridge"
+  ],
+  "targets": {
+    "speed": 24,
+    "cost": 84,
+    "space": 21
+  },
+  "nudge": "The two lines must cross once. Cross them where both run straight.",
+  "solutions": [
+    {
+      "name": "one bridge",
+      "grid": [
+        ".. Av .. .. .. Bv ..",
+        ".. mv .. ## .. cv ..",
+        ".. rv .. ## .. rv ..",
+        ".. r> r> r> r> b> rv",
+        ".. .. .. .. .. rv rv",
+        ".. rv r< r< r< r< rv",
+        ".. rv .. .. .. .. rv",
+        ".. D2 .. .. .. D1 r<"
+      ]
+    }
+  ]
+}

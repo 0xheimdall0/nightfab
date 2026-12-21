@@ -1,7 +1,6 @@
 /** All interface text lives here so other languages can be added later. */
 export const en = {
   appTitle: 'Nightfab',
-  districtName: 'Dock 9',
   factoriesOnline: (n: number, total: number) => `${n} of ${total} factories online`,
   factoryOf: (district: string, n: number) => `${district}, factory ${n}`,
   continueTo: (title: string) => `Continue ${title}`,

@@ -80,23 +80,26 @@ export function openMapScreen(root: HTMLElement, ctx: MapContext): () => void {
   gear.innerHTML = icons.gear;
   gear.addEventListener('click', ctx.openSettings);
   head.append(gear);
-  // District name, with arrows to the other open districts.
-  const h1 = head.querySelector('h1')!;
-  const arrow = (d: number, label: string, icon: string): HTMLButtonElement | null => {
-    if (d < 0 || d >= DISTRICTS.length || !unlocked(d)) return null;
+  head.querySelector('h1')!.textContent = district.name;
+  // Buttons on the map's top edge to the neighbouring open districts.
+  const nav = document.createElement('nav');
+  nav.className = 'district-nav';
+  const arrow = (d: number, label: string, icon: string, side: 'prev' | 'next'): void => {
+    if (d < 0 || d >= DISTRICTS.length || !unlocked(d)) return;
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = 'district-arrow';
+    b.className = `district-arrow ${side}`;
     b.setAttribute('aria-label', `${label}: ${DISTRICTS[d]!.name}`);
+    const name = document.createElement('span');
+    name.textContent = DISTRICTS[d]!.name;
     b.innerHTML = icon;
+    if (side === 'prev') b.append(name);
+    else b.prepend(name);
     b.addEventListener('click', () => ctx.showDistrict(d));
-    return b;
+    nav.append(b);
   };
-  const prevB = arrow(dIndex - 1, t.prevDistrict, icons.back);
-  const nextB = arrow(dIndex + 1, t.nextDistrict, icons.forward);
-  const name = document.createElement('span');
-  name.textContent = district.name;
-  h1.append(...[prevB, name, nextB].filter((x): x is HTMLButtonElement | HTMLSpanElement => x !== null));
+  arrow(dIndex - 1, t.prevDistrict, icons.back, 'prev');
+  arrow(dIndex + 1, t.nextDistrict, icons.forward, 'next');
 
   // One line from the dispatcher: where you were, or what to do here.
   const line = document.createElement('p');
@@ -151,8 +154,15 @@ export function openMapScreen(root: HTMLElement, ctx: MapContext): () => void {
   for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) version.addEventListener(ev, () => window.clearTimeout(hold));
   foot.append(go, tabs, version);
 
-  screen.append(head, line, scroller, foot);
+  const view = document.createElement('div');
+  view.className = 'map-view';
+  view.append(scroller);
+  if (nav.childElementCount) view.append(nav);
+  screen.append(head, line, view, foot);
   root.replaceChildren(screen);
+  // Long district names shrink until they fit beside the credits.
+  const title = head.querySelector('h1')!;
+  for (let size = 34; size > 22 && title.scrollWidth > title.clientWidth; size -= 2) title.style.fontSize = `${size - 2}px`;
 
   // ---- map: one tower per factory of this district (k local, i global) ----
   const states: TowerView[] = idxs.map((i) => {
