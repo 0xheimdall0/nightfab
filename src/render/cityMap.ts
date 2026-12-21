@@ -15,6 +15,54 @@ export interface TowerView {
   goals: number;
 }
 
+export interface CityOptions {
+  time: number;
+  reducedMotion: boolean;
+  style: CityStyle;
+  /** Every factory of the district is finished: the whole district is lit. */
+  districtLit: boolean;
+  /** Small secrets (Dock 9 only). */
+  morse: boolean;
+  /** Blinked in binary by the first tower's roof light, if set. */
+  binary: number | null;
+}
+
+/** How lit a point is (0..1): near finished towers, more for each goal. */
+export function lightAt(x: number, y: number, map: MapLayout, towers: TowerView[], districtLit: boolean): number {
+  let l = districtLit ? 0.85 : 0;
+  map.towers.forEach((t, k) => {
+    const tv = towers[k];
+    if (tv?.state !== 'done') return;
+    const strength = 0.55 + tv.goals * 0.15;
+    const reach = 110 + tv.goals * 30;
+    const d = Math.hypot(x - t.x, (y - t.y) * 1.6);
+    const f = d < reach ? 1 : Math.max(0, 1 - (d - reach) / 120);
+    l = Math.max(l, strength * f);
+  });
+  return Math.min(1, l);
+}
+
+const mix = (a: string, b: string, t: number): string => {
+  const pa = parseInt(a.slice(1), 16);
+  const pb = parseInt(b.slice(1), 16);
+  const ch = (sh: number): number => Math.round(((pa >> sh) & 255) * (1 - t) + ((pb >> sh) & 255) * t);
+  return `rgb(${ch(16)},${ch(8)},${ch(0)})`;
+};
+
+// "STILL HERE" in Morse: 1 = one unit on, 0 = one unit off.
+const MORSE: Record<string, string> = { S: '...', T: '-', I: '..', L: '.-..', H: '....', E: '.', R: '.-.' };
+const MORSE_BITS = ((): number[] => {
+  const bits: number[] = [];
+  for (const word of 'STILL HERE'.split(' ')) {
+    for (const ch of word) {
+      for (const sym of MORSE[ch]!) bits.push(...(sym === '.' ? [1] : [1, 1, 1]), 0);
+      bits.push(0, 0);
+    }
+    bits.push(0, 0, 0, 0);
+  }
+  return [...bits, 0, 0, 0, 0, 0, 0];
+})();
+
 /** Iso lattice half-sizes in CSS px. */
 const A = 26;
 const B = 13;
@@ -138,7 +186,7 @@ export function drawCityMap(
   ctx: CanvasRenderingContext2D,
   map: MapLayout,
   towers: TowerView[],
-  opts: { time: number; reducedMotion: boolean; style: CityStyle },
+  opts: CityOptions,
 ): void {
   const st = opts.style;
   const cx = map.width / 2;
@@ -166,6 +214,24 @@ export function drawCityMap(
   // Ground lattice: faint street grid.
   ctx.strokeStyle = '#0F171E';
   ctx.lineWidth = 1;
+  // Street lights at the crossings near lit towers.
+  for (let i = -20; i < Math.ceil(map.height / B) + 4; i++) {
+    for (let j = -20; j < Math.ceil(map.height / B) + 4; j++) {
+      if ((i + j) % 2 === 0) continue;
+      const p = lattice(i, j, cx);
+      if (p.x < 0 || p.x > map.width || p.y < 0 || p.y > map.height) continue;
+      const l = lightAt(p.x, p.y, map, towers, opts.districtLit);
+      if (l < 0.25) continue;
+      const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 16);
+      g.addColorStop(0, `rgba(255, 214, 150, ${0.22 * l})`);
+      g.addColorStop(1, 'rgba(255, 214, 150, 0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(p.x - 16, p.y - 16, 32, 32);
+      ctx.fillStyle = `rgba(255, 231, 168, ${0.5 + 0.5 * l})`;
+      ctx.fillRect(p.x - 1, p.y - 1, 2, 2);
+    }
+  }
+
   for (let k = -40; k < 80; k++) {
     const p = lattice(k, -40, cx);
     const q = lattice(k, 80, cx);
@@ -214,6 +280,7 @@ export function drawCityMap(
   const plots = map.towers.map((t) => toLattice(t.x, t.y, cx));
   type Item = { y: number; draw: () => void };
   const items: Item[] = [];
+  let morseUsed = false;
   const maxK = Math.ceil(map.height / B) + 4;
   for (let i = -20; i < maxK; i++) {
     for (let j = -20; j < maxK; j++) {
@@ -228,13 +295,24 @@ export function drawCityMap(
       for (const t of map.towers) {
         if (p.y > t.y && Math.abs(p.x - t.x) < A * (st.width + 1.2)) h = Math.min(h, Math.max(4, p.y - t.y - 8));
       }
-      const lit = rand() * 0.06;
+      const base = rand() * 0.06;
       const seedW = rand();
+      const light = lightAt(p.x, p.y - h / 2, map, towers, opts.districtLit);
+      const lit = base + light * 0.55;
+      const edge = light > 0 ? mix(st.edge, '#3E6A7A', light * 0.7) : st.edge;
+      const isMorse = opts.morse && !morseUsed && h >= 26 && p.y > 220;
+      if (isMorse) morseUsed = true;
       items.push({
         y: p.y,
         draw: () => {
-          isoBox(ctx, p.x, p.y, st.width, h, { top: '#121B23', left: '#0C1218', right: '#0E161D', edge: st.edge });
+          isoBox(ctx, p.x, p.y, st.width, h, { top: '#121B23', left: '#0C1218', right: '#0E161D', edge });
           windows(ctx, p.x, p.y, st.width, h, mulberry32(Math.floor(seedW * 1e9)), lit, st.windows);
+          if (isMorse) {
+            const unit = Math.floor(opts.time / 260) % MORSE_BITS.length;
+            const on = !opts.reducedMotion && MORSE_BITS[unit] === 1;
+            ctx.fillStyle = on ? '#FFE7A8' : '#16212A';
+            ctx.fillRect(p.x + A * st.width * 0.45, p.y - B * st.width * 0.45 - 8 - 9 - 3, 3, 4);
+          }
         },
       });
     }
@@ -266,7 +344,7 @@ function drawTower(
   y: number,
   tv: TowerView,
   k: number,
-  opts: { time: number; reducedMotion: boolean },
+  opts: CityOptions,
 ): void {
   const rand = mulberry32(1000 + k * 77);
   const h = 54 + tv.goals * 14 + (k % 3) * 6;
@@ -283,7 +361,15 @@ function drawTower(
     // Roof light.
     ctx.beginPath();
     ctx.arc(x, y - h - B, 3, 0, Math.PI * 2);
-    ctx.fillStyle = opts.reducedMotion || Math.sin(opts.time / 500 + k) > -0.6 ? palette.magenta : '#3A1A2A';
+    let on = opts.reducedMotion || Math.sin(opts.time / 500 + k) > -0.6;
+    if (k === 0 && opts.binary !== null && !opts.reducedMotion) {
+      // Bits of a number, high bit first: long flash 1, short flash 0, then a pause.
+      const bits = Math.max(0, Math.floor(opts.binary)).toString(2);
+      const slot = Math.floor(opts.time / 700) % (bits.length + 3);
+      const phase = (opts.time % 700) / 700;
+      on = slot < bits.length && phase < (bits[slot] === '1' ? 0.75 : 0.25);
+    }
+    ctx.fillStyle = on ? palette.magenta : '#3A1A2A';
     ctx.fill();
   } else if (tv.state === 'next') {
     const pulse = opts.reducedMotion ? 1 : 0.6 + 0.4 * Math.sin(opts.time / 300);

@@ -226,7 +226,15 @@ export function openMapScreen(root: HTMLElement, ctx: MapContext): () => void {
     }
     const c = canvas.getContext('2d')!;
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
-    drawCityMap(c, map, states, { time: now, reducedMotion: reduced, style: district.style });
+    drawCityMap(c, map, states, {
+      time: now,
+      reducedMotion: reduced,
+      style: district.style,
+      // A finished district is lit; after the last scene, every district is.
+      districtLit: done === idxs.length || save.scenes.includes('cr'),
+      morse: district.id === 'd9',
+      binary: district.id === 'd9' ? save.delivered : null,
+    });
     if (!reduced) frame = requestAnimationFrame(draw);
   };
   placeLabels();

@@ -7,7 +7,7 @@
  * finger back over the stroke takes those rails away again.
  */
 
-import { CLOCKWISE, OPPOSITE, dirBetween } from '../sim/grid';
+import { CLOCKWISE, OPPOSITE, dirBetween, step } from '../sim/grid';
 import type { Cell, Dir, Layout, LevelDef, Part, PartKind } from '../sim/types';
 
 export type Tool = PartKind | 'erase';
@@ -223,3 +223,24 @@ export class StrokeTracker {
 }
 
 export type { Part };
+
+/**
+ * The floor holds nothing but one closed ring of rails (8 tiles or more), every
+ * rail flowing into the next: returns the ring's cells in flow order.
+ */
+export function railRing(level: LevelDef, layout: Layout): Cell[] | null {
+  if (layout.size < 8) return null;
+  for (const part of layout.values()) if (part.kind !== 'rail') return null;
+  const [firstKey] = layout.keys();
+  const start: Cell = { c: firstKey! % level.cols, r: Math.floor(firstKey! / level.cols) };
+  const cells: Cell[] = [];
+  let cell = start;
+  for (let n = 0; n < layout.size; n++) {
+    const part = layout.get(cellKey(level, cell));
+    if (!part || !inside(level, cell)) return null;
+    cells.push(cell);
+    cell = step(cell, part.out);
+  }
+  const unique = new Set(cells.map((c) => cellKey(level, c))).size === cells.length;
+  return unique && cell.c === start.c && cell.r === start.r ? cells : null;
+}

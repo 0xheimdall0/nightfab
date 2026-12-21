@@ -36,6 +36,8 @@ export interface FloorScene {
   highlight: readonly Cell[];
   /** Parts suggested by a hint, drawn as ghosts. */
   hint?: Layout | null;
+  /** Something passing along a ring of rails: its cells and progress 0..1. */
+  sign?: { cells: readonly Cell[]; t: number } | null;
   reducedMotion: boolean;
   time: number;
 }
@@ -156,7 +158,33 @@ export class FloorView {
     this.drawFeedback(ctx, scene);
     if (scene.hint) this.drawHint(ctx, scene.hint, scene);
     this.drawPieces(ctx, scene);
+    if (scene.sign) this.drawSign(ctx, scene.sign);
     this.drawGhost(ctx, scene);
+  }
+
+  private drawSign(ctx: CanvasRenderingContext2D, sign: { cells: readonly Cell[]; t: number }): void {
+    const n = sign.cells.length;
+    const pos = sign.t * n * 2;
+    const a = sign.cells[Math.floor(pos) % n]!;
+    const b = sign.cells[(Math.floor(pos) + 1) % n]!;
+    const f = pos - Math.floor(pos);
+    const p = this.center({ c: a.c + (b.c - a.c) * f, r: a.r + (b.r - a.r) * f });
+    const fade = Math.min(1, sign.t * 6, (1 - sign.t) * 6);
+    const r = this.tile * 0.26;
+    ctx.save();
+    ctx.globalAlpha = fade;
+    ctx.shadowColor = '#FFFFFF';
+    ctx.shadowBlur = 14;
+    ctx.strokeStyle = '#F4F0FF';
+    ctx.lineWidth = Math.max(2, this.tile * 0.06);
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = '#F4F0FF';
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, r * 0.3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
   }
 
   private ensureStatic(scene: FloorScene): void {

@@ -33,6 +33,7 @@ import {
   inside,
   movePart,
   placePart,
+  railRing,
   rotatePart,
   staticAt,
   type Tool,
@@ -43,6 +44,7 @@ import { drawResultArt } from '../render/resultArt';
 
 export const BEAT_MS = 400;
 const FAST = 4;
+const SIGN_MS = 4200;
 const LONG_PRESS_MS = 450;
 const DRAG_START_PX = 8;
 
@@ -238,9 +240,13 @@ export function openBuildScreen(root: HTMLElement, level: LoadedLevel, ctx: Buil
     if (history.push(next)) {
       sim?.setLayout(history.current);
       persistLayout();
+      // A ring of rails alone on the floor: something passes along it once.
+      const ring = railRing(def, history.current);
+      if (ring && !reducedMotion) sign = { cells: ring, start: performance.now() };
     }
     refresh();
   };
+  let sign: { cells: Cell[]; start: number } | null = null;
 
   const totalOrdered = def.docks.reduce((n, d) => n + d.count, 0);
   for (const dock of def.docks) {
@@ -824,6 +830,7 @@ export function openBuildScreen(root: HTMLElement, level: LoadedLevel, ctx: Buil
       ghost: g.kind === 'move' && (g.x || g.y) ? { part: g.part, x: g.x, y: g.y, target: ghostTarget, lift: g.lift } : null,
       highlight,
       hint: hintLayout,
+      sign: sign && now - sign.start < SIGN_MS ? { cells: sign.cells, t: (now - sign.start) / SIGN_MS } : null,
       reducedMotion,
       time: now,
     });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { History, StrokeTracker, applyErase, applyStroke, movePart, placePart, rotatePart } from '../src/game/editor';
+import { History, StrokeTracker, applyErase, applyStroke, movePart, placePart, railRing, rotatePart } from '../src/game/editor';
 import { layoutToGrid, loadLevel } from '../src/sim/level';
 import type { Layout } from '../src/sim/types';
 
@@ -96,5 +96,37 @@ describe('stroke tracker', () => {
     expect(t.path).toEqual(cells([1, 1], [2, 1], [3, 1], [4, 1]));
     t.move(2.5, 1.5); // back
     expect(t.path).toEqual(cells([1, 1], [2, 1]));
+  });
+});
+
+describe('rail ring', () => {
+  const ring = (): Layout => {
+    const l: Layout = new Map();
+    const put = (c: number, r: number, out: 'N' | 'E' | 'S' | 'W'): void => void l.set(r * 7 + c, { kind: 'rail', out });
+    put(1, 2, 'E');
+    put(2, 2, 'E');
+    put(3, 2, 'S');
+    put(3, 3, 'S');
+    put(3, 4, 'W');
+    put(2, 4, 'W');
+    put(1, 4, 'N');
+    put(1, 3, 'N');
+    return l;
+  };
+
+  it('finds a closed ring of rails alone on the floor', () => {
+    expect(railRing(level, ring())?.length).toBe(8);
+  });
+
+  it('ignores open lines, small loops and floors with machines', () => {
+    const open = ring();
+    open.set(3 * 7 + 1, { kind: 'rail', out: 'W' });
+    expect(railRing(level, open)).toBeNull();
+    const machine = ring();
+    machine.set(2 * 7 + 2, { kind: 'tint-magenta', out: 'E' });
+    expect(railRing(level, machine)).toBeNull();
+    const extra = ring();
+    extra.set(6 * 7 + 6, { kind: 'rail', out: 'N' });
+    expect(railRing(level, extra)).toBeNull();
   });
 });
