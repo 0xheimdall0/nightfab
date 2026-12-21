@@ -237,12 +237,9 @@ export function openBuildScreen(root: HTMLElement, level: LoadedLevel, ctx: Buil
   const view = new FloorView(canvas, def.cols, def.rows);
   view.setLook(ctx.save.workshop.floor, ctx.save.workshop.rail);
   floorWrap.style.background = floorTheme(ctx.save.workshop.floor).ground;
-  // Resize on the next frame: resizing inside the observer re-triggers it.
-  let resizeFrame = 0;
-  const ro = new ResizeObserver(() => {
-    cancelAnimationFrame(resizeFrame);
-    resizeFrame = requestAnimationFrame(() => view.resize());
-  });
+  // Resize at once (a deferred resize could clear the canvas after that
+  // frame's draw); FloorView.resize does nothing when the size is unchanged.
+  const ro = new ResizeObserver(() => view.resize());
   ro.observe(canvas);
   view.resize();
 

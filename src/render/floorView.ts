@@ -99,7 +99,10 @@ export class FloorView {
   resize(): void {
     const rect = this.canvas.getBoundingClientRect();
     // 2x is sharp on a phone and moves 2.25x fewer pixels than 3x.
-    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    // Same size: keep the canvas as it is (setting its size would clear it).
+    if (rect.width === this.cssW && rect.height === this.cssH && dpr === this.dpr && this.canvas.width > 1) return;
+    this.dpr = dpr;
     this.cssW = rect.width;
     this.cssH = rect.height;
     this.sprites.clear();

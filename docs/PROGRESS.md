@@ -104,7 +104,7 @@ Anisette sign-in fix are in docs/INSTALL.md.
 
 All six milestones are built.
 
-## 1.1.0 (user's requests after 1.0)
+## 1.1.1 (user's requests after 1.0; 1.1.0 stopped in CI)
 
 - Tray: tap a part, then a tile; dragging from the tray is gone, so the tray
   slides sideways under a finger. Long-press still shows what a part does.
@@ -112,4 +112,6 @@ All six milestones are built.
   cleared." with an Undo button).
 - Pieces redrawn: energy cells, armoured shells, cells locked in frames;
   colour-blind marks kept.
+- The canvas resizes at once again and skips same-size resizes (the 1.0
+  deferred resize could leave the floor blank for a frame; CI caught it).
 - 235 unit tests, 20 browser tests.
