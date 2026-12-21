@@ -25,7 +25,7 @@ describe('migrate', () => {
   it('upgrades milestone 1 saves (version 2), keeping progress and adding the economy', () => {
     const v2 = { version: 2, levels: { 'd9-01': { layout: grid, completed: true, best: { speed: 3, cost: 2, space: 1 }, bestLayouts: {} } }, settings: { haptics: false }, lastLevel: 'd9-01' };
     const out = migrate(v2);
-    expect(out?.version).toBe(4);
+    expect(out?.version).toBe(5);
     expect(out?.levels['d9-01']).toMatchObject({ completed: true, skipped: false, hintStep: 0, lessonSeen: false });
     expect(out?.settings.haptics).toBe(false);
     expect(out?.credits).toBe(0);
@@ -39,6 +39,7 @@ describe('migrate', () => {
     expect(out?.workshop).toEqual({ owned: [], floor: 'standard', rail: 'standard', decor: {} });
     expect(out?.scenes).toEqual([]);
     expect(out?.delivered).toBe(0);
+    expect(out?.contracts).toEqual({ kits: {} });
   });
 
   it('keeps workshop, scenes and switches, and drops unreadable parts of them', () => {

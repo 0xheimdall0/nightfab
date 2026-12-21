@@ -10,6 +10,8 @@ import { openMapScreen } from './ui/mapScreen';
 import { openScene } from './ui/scene';
 import { openSettings } from './ui/settingsScreen';
 import { openWorkshop } from './ui/workshopScreen';
+import { openContracts } from './ui/contractsScreen';
+import { contractFor, currentContract } from './game/contracts';
 
 async function boot(): Promise<void> {
   const root = document.getElementById('app');
@@ -70,6 +72,7 @@ async function boot(): Promise<void> {
         },
         persist,
         openWorkshop: () => workshop(),
+        openContracts: () => contracts(),
         open: build,
         openSettings: settings,
         openStress: () => show(() => openStress(root, map)),
@@ -91,6 +94,37 @@ async function boot(): Promise<void> {
         },
       }),
     );
+
+  const contracts = (): void =>
+    show(() =>
+      openContracts(root, {
+        save,
+        levels: LEVELS,
+        persist,
+        onExit: map,
+        open: contract,
+      }),
+    );
+
+  const contract = (n: number): void => {
+    const c = contractFor(save, LEVELS, n);
+    if (!c) return contracts();
+    save.lastLevel = c.level.def.id;
+    welcomeBack = false;
+    placing = null;
+    show(() =>
+      openBuildScreen(root, c.level, {
+        save,
+        persist,
+        levels: LEVELS,
+        levelNumber: n,
+        hasNext: true,
+        contract: n,
+        onExit: contracts,
+        onNext: () => contract(currentContract(save)),
+      }),
+    );
+  };
 
   const settings = (): void =>
     show(() =>
@@ -125,7 +159,7 @@ async function boot(): Promise<void> {
     );
   };
 
-  // Dev and test shortcuts: ?level=d9-03 opens a factory, ?stress the stress scene.
+  // Dev and test shortcuts: ?level=d9-03 opens a factory (?level=ct-4 a contract), ?stress the stress scene.
   const params = new URLSearchParams(location.search);
   const direct = params.get('level') ? LEVELS.findIndex((l) => l.def.id === params.get('level')) : -1;
   if (params.has('editor')) {
@@ -134,6 +168,7 @@ async function boot(): Promise<void> {
     openEditor(root);
   } else if (params.has('stress')) show(() => openStress(root, map));
   else if (direct >= 0) build(direct);
+  else if (/^ct-\d+$/.test(params.get('level') ?? '')) contract(Number(params.get('level')!.slice(3)));
   else map();
 }
 

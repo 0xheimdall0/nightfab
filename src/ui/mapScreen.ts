@@ -48,6 +48,7 @@ export interface MapContext {
   donePlacing(): void;
   persist(): void;
   openWorkshop(): void;
+  openContracts(): void;
   open(index: number): void;
   openSettings(): void;
   openStress(): void;
@@ -169,7 +170,7 @@ export function openMapScreen(root: HTMLElement, ctx: MapContext): () => void {
   };
   tabs.append(
     tab(icons.tower, t.tabs.company, true, null),
-    tab(icons.contract, t.tabs.contracts, false, districtDone(levels, save) ? t.locked.contractsSoon : t.locked.contracts),
+    tab(icons.contract, t.tabs.contracts, false, districtDone(levels, save) ? null : t.locked.contracts, ctx.openContracts),
     tab(icons.workshop, t.tabs.workshop, false, null, ctx.openWorkshop),
   );
   const version = document.createElement('p');

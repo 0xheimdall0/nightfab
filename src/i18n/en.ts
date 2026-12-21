@@ -96,7 +96,6 @@ export const en = {
   locked: {
     contracts: 'Contracts open once every Dock 9 factory is online.',
     workshop: 'The workshop opens in a later build. Your credits are kept.',
-    contractsSoon: 'Contracts arrive in a later build.',
   },
   workshop: {
     title: 'Workshop',
@@ -244,6 +243,57 @@ export const en = {
   backToDock: 'To Dock 9',
   newBest: 'New best',
   newGoal: 'Goal reached',
+  contracts: {
+    title: 'Contracts',
+    help: 'Orders from around the city, and they never run out. Each pays a shift the first time you finish it, and again for each goal you reach there.',
+    number: (n: number) => `Contract ${n}`,
+    take: (n: number) => `Take contract ${n}`,
+    resume: (n: number) => `Continue contract ${n}`,
+    order: 'Order',
+    goals: 'Goals',
+    finished: 'Finished',
+    skipped: 'skipped',
+    none: 'Finished contracts appear here. Open one again to reach more goals.',
+    paid: (title: string) => `${title} delivered. Each new goal here runs another shift.`,
+    next: 'Next contract',
+    back: 'To contracts',
+    // Contract names: one word from each list, picked by the contract number.
+    first: ['Night', 'Low', 'Glass', 'Salt', 'Static', 'Neon', 'Quiet', 'Late', 'Wet', 'Cold', 'Spare', 'Copper', 'Blue', 'Last', 'Short'],
+    second: ['Ferry', 'Relay', 'Ledger', 'Signal', 'Harbor', 'Lantern', 'Courier', 'Circuit', 'Market', 'Kettle', 'Ladder', 'Window', 'Engine', 'Bell', 'Errand', 'Tide', 'Switch'],
+    colour: { raw: 'plain', magenta: 'magenta', cyan: 'cyan', violet: 'violet' } as Record<string, string>,
+    core: (n: number, colour: string) => `${n} ${colour} ${n === 1 ? 'core' : 'cores'}`,
+    shell: (n: number, colour: string) => `${n} ${colour} ${n === 1 ? 'shell' : 'shells'}`,
+    product: (n: number, core: string, shell: string) => `${n} × ${core} core in ${shell} shell`,
+    and: ' and ',
+    // How each client asks: the order goes where {order} is.
+    briefs: {
+      vey: ['{order}. Standard rate, no questions. -V', 'Walk-in job: {order}. -V', '{order}, then you are off the clock. -V'],
+      pip: ['need {order}!! for a thing. a good thing', 'ok so. {order}. dont tell kessler', '{order} pls. ill owe you a noodle'],
+      kessler: ['{order}. Don\'t ask what for.', 'Usual arrangement. {order}.', 'I need {order}. Cash, quiet, today.'],
+      halden: ['We would like {order}, if it is convenient.', 'The building requires {order}. Thank you in advance.', 'Could we trouble you for {order}?'],
+      orla: ['The sisters need {order}. Bless your rails.', '{order}, for the lamps at the shrine.', 'A small request: {order}. We will light a candle.'],
+    } as Record<string, string[]>,
+    replies: {
+      vey: ['Logged. Next one is on the board. -V', 'Clean work. -V'],
+      pip: ['YES. ok. perfect', 'this is going on my wall'],
+      kessler: ['Fine. We never spoke.', 'Good. Same time next week.'],
+      halden: ['Splendid. The building thanks you.', 'Very tidy, as always.'],
+      orla: ['A light for you tonight.', 'The sisters are grateful.'],
+    } as Record<string, string[]>,
+    nudge: {
+      tint: 'Every piece passes one tint before the dock.',
+      'two-docks': 'One feed per dock. Tint each line its colour.',
+      fuse: 'Tint the core and the shell first, then fuse them.',
+      'split-docks': 'One feed, two docks: split it, then tint each side.',
+      press: 'A press turns a core into a shell. Tint before or after.',
+      'split-fuse': 'Split one feed: press one side into shells, then fuse both sides.',
+      mix: 'Magenta on one side, cyan on the other, then a mixer.',
+      'split-mix': 'Split one feed, tint each side differently, mix them again.',
+      'mix-fuse': 'Mix the two cores to violet first, then fuse with the shell.',
+      recycle: 'A recycler strips the colour. Then shape it if needed.',
+      'recycle-fuse': 'Recycle both feeds to plain pieces, press one into shells, then fuse.',
+    } as Record<string, string>,
+  },
 };
 
 export type Strings = typeof en;

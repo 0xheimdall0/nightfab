@@ -40,6 +40,8 @@ refuses); CI runs it. Never commit with failing tests.
   settings (vibration, save export/import), icons.
 - `src/game/economy.ts`: credits and shifts (rules in its header);
   `src/game/workshop.ts`: catalogue and rules of cosmetics;
+  `src/game/contracts.ts`: endless contract generator (rules in its header),
+  `src/ui/contractsScreen.ts`;
   `src/ui/workshopScreen.ts`, `src/render/looks.ts` (floor themes, rail styles).
 - Story: level files carry `from` (client) and `reply`; characters and scenes
   live in `src/i18n/en.ts`; `src/ui/scene.ts` plays scenes.
@@ -101,10 +103,12 @@ refuses); CI runs it. Never commit with failing tests.
 - Rail tiles take the colour of the last piece that crossed them.
 - Save v2: per level layout grid, completed, best per goal and its layout.
   Save v4 adds sound switches, workshop, scenes seen and delivered count.
+  Save v5 adds contract kits (`contracts.kits[n]` = "machines;clients").
 - No magnifier while drawing (tried in v0.1.0, the user disliked it).
 - Economy: tower income = 40 + 10 x level index + 20 per goal reached there.
   A shift (all towers pay) passes on a first clear or a goal reached for the
-  first time on that level. Workshop (spending) comes in milestone 4.
+  first time on that level. Contracts count as levels for shifts but are not
+  towers (they add no income).
 - Unlocks: a factory opens when the previous one is finished or skipped.
   Next job = first open one neither finished nor skipped.
 - Hints: nudge (level `nudge`), key part (level `key`, default the first
@@ -133,3 +137,7 @@ refuses); CI runs it. Never commit with failing tests.
   styles and city decorations (cosmetic only). Sound: synthesized effects plus
   a quiet ambient loop, separate switches. Finished factories light the
   streets and buildings around them.
+- Contracts (milestone 5): id `ct-n`, progress in `save.levels`, generated and
+  verified by simulation; clients only among those already met (not
+  `null`); `?level=ct-4` opens one. Erase is pinned outside the
+  scrolling tray.

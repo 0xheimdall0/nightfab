@@ -65,8 +65,10 @@ export function runShift(
   levelId: string,
   before: ScoreRecord | null,
   firstClear: boolean,
+  /** A level that is not a tower (a contract): its goals count, it earns nothing itself. */
+  extra?: LevelInfo,
 ): ShiftResult {
-  const level = levels.find((l) => l.id === levelId);
+  const level = levels.find((l) => l.id === levelId) ?? (extra?.id === levelId ? extra : undefined);
   if (!level) return { shift: false, earned: 0, newGoals: [] };
   const was = new Set(goalsMet(before, level.targets));
   const newGoals = goalsMet(save.levels[levelId]?.best ?? null, level.targets).filter((g) => !was.has(g));

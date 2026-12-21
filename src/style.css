@@ -1347,3 +1347,129 @@ button.small {
   font-size: 15px;
   color: var(--text);
 }
+
+/* ---------- contracts ---------- */
+.contract-card {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+}
+
+.contract-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.contract-client {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 1px 6px;
+  border: 1px solid var(--line);
+}
+
+.contract-number {
+  font-size: 14px;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.contract-card h2 {
+  font-size: 26px;
+  line-height: 1.1;
+}
+
+.contract-brief {
+  font-size: 16px;
+  color: var(--text-dim);
+  line-height: 1.35;
+}
+
+.contract-order {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.contract-piece {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+.contract-piece canvas {
+  width: 32px;
+  height: 32px;
+}
+
+.contract-goals {
+  font-size: 14px;
+  color: var(--text-dim);
+}
+
+.contract-goals b {
+  color: var(--text);
+  font-size: 16px;
+}
+
+.contracts > .primary.big {
+  flex: none;
+}
+
+.contract-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 52px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  text-align: left;
+}
+
+.contract-row-name {
+  display: grid;
+  min-width: 0;
+}
+
+.contract-row-name small {
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+.contract-row-name b {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.contract-marks {
+  display: flex;
+  gap: 5px;
+}
+
+.contract-marks i {
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid var(--line);
+  transform: rotate(45deg);
+}
+
+.contract-marks i.met {
+  background: var(--cyan);
+  border-color: var(--cyan);
+}
+
+.contract-marks em {
+  font-style: normal;
+  font-size: 14px;
+  color: var(--text-dim);
+}

@@ -55,7 +55,7 @@ Anisette sign-in fix are in docs/INSTALL.md.
   machines get a lesson. Crosswind (cr-07) has a speed/cost trade-off.
 - 215 unit tests, 11 browser tests.
 
-## Milestone 4: story, city, sound (built, waiting for feedback)
+## Milestone 4: story, city, sound (done, v0.4.0)
 
 - Story: every factory's order comes from a named client (Vey, Pip, Kessler,
   Mr. Halden, Sister Orla, and one more), with a reply on the result screen.
@@ -68,5 +68,20 @@ Anisette sign-in fix are in docs/INSTALL.md.
 - Sound: synthesized effects and a quiet generated ambient loop, each with a
   switch in Settings; follows the silent switch (audio session "ambient").
 - 223 unit tests, 13 browser tests.
+- Feedback applied in 0.5.0: Erase stays in view with a long tray, richer
+  machine icons, pieces pass under bridge decks.
 
-Next: milestone 5 (endless contracts).
+## Milestone 5: endless contracts (built, waiting for feedback)
+
+- Contracts tab opens when Dock 9 is done. Contract n is generated from n and
+  the kit fixed when it was first offered (machines of finished districts,
+  clients already met), so it never changes. 11 recipes (tint, fuse, split,
+  press, mix, recycle and combinations), harder ones come in as n grows.
+- The generator builds a working factory first, then keeps it only if the
+  simulation fills the order; that factory is the hint and sets the targets.
+  1,200 generated contracts checked, about 1-3 ms each.
+- A contract pays a shift on first clear and on each new goal, like a factory;
+  it is not a tower. Skip works as for factories. Save v5 keeps the kits.
+- 235 unit tests, 15 browser tests.
+
+Next: milestone 6 (polish).

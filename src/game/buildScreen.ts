@@ -57,6 +57,8 @@ export interface BuildContext {
   hasNext: boolean;
   onExit(): void;
   onNext(): void;
+  /** Set for an endless contract: its number. Contracts are not towers. */
+  contract?: number;
 }
 
 type Mode = 'edit' | 'running' | 'paused';
@@ -120,7 +122,7 @@ export function openBuildScreen(root: HTMLElement, level: LoadedLevel, ctx: Buil
   const titles = el('div', 'titles');
   const district = districtOf(def.id);
   const localNumber = levelsOf(ctx.levels, district).findIndex((i) => ctx.levels[i]!.def.id === def.id) + 1 || ctx.levelNumber;
-  titles.append(el('h1', '', def.title), el('p', '', t.factoryOf(district.name, localNumber)));
+  titles.append(el('h1', '', def.title), el('p', '', ctx.contract ? t.contracts.number(ctx.contract) : t.factoryOf(district.name, localNumber)));
   const order = el('div', 'order');
   const orderIcons = el('div', 'order-icons');
   const orderText = el('div', 'order-text');
@@ -535,7 +537,7 @@ export function openBuildScreen(root: HTMLElement, level: LoadedLevel, ctx: Buil
     const grid = layoutToGrid(def, history.current);
     const score = { speed: sim.completedAt, cost: layoutCost(history.current), space: history.current.size };
     const { improved, firstClear } = recordResult(ctx.save, def.id, grid, score);
-    const shift = runShift(ctx.save, levelInfos, def.id, before, firstClear);
+    const shift = runShift(ctx.save, levelInfos, def.id, before, firstClear, { id: def.id, targets: def.targets });
     ctx.persist();
     haptics('deliver');
     sfx('complete');
@@ -547,7 +549,7 @@ export function openBuildScreen(root: HTMLElement, level: LoadedLevel, ctx: Buil
     const panel = el('div', 'result-panel');
     panel.append(el('h2', '', t.resultTitle));
     const line = el('p', 'result-line');
-    line.textContent = firstClear ? t.earnsLine(def.title, income.toLocaleString('en-US')) : t.resultAgain(def.title);
+    line.textContent = ctx.contract ? (firstClear ? t.contracts.paid(def.title) : t.resultAgain(def.title)) : firstClear ? t.earnsLine(def.title, income.toLocaleString('en-US')) : t.resultAgain(def.title);
     panel.append(line);
     const shiftLine = el('p', shift.shift ? 'shift-line on' : 'shift-line');
     shiftLine.textContent = shift.shift ? t.shiftLine(shift.earned.toLocaleString('en-US')) : t.noShift;
@@ -584,7 +586,7 @@ export function openBuildScreen(root: HTMLElement, level: LoadedLevel, ctx: Buil
     const actions = el('div', 'result-actions');
     const improveB = el('button', 'secondary', t.improve);
     improveB.type = 'button';
-    const nextB = el('button', 'primary', ctx.hasNext ? t.nextFactory : t.backToDock);
+    const nextB = el('button', 'primary', ctx.contract ? t.contracts.next : ctx.hasNext ? t.nextFactory : t.backToDock);
     nextB.type = 'button';
     actions.append(improveB, nextB);
     panel.append(actions);

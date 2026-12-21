@@ -16,7 +16,7 @@ export interface KeyValueStore {
 
 export const SAVE_KEY = 'nightfab.save';
 export const BACKUP_KEY = 'nightfab.save.backup';
-export const SAVE_VERSION = 4;
+export const SAVE_VERSION = 5;
 
 export interface ScoreRecord {
   speed: number;
@@ -76,6 +76,11 @@ export interface Save {
   scenes: string[];
   /** Pieces delivered to docks, all runs together. */
   delivered: number;
+  /**
+   * Endless contracts: what each contract was made with when first offered
+   * ("machines;clients"), so it never changes. Progress lives in levels["ct-n"].
+   */
+  contracts: { kits: Record<string, string> };
 }
 
 export function defaultSave(): Save {
@@ -89,6 +94,7 @@ export function defaultSave(): Save {
     workshop: { owned: [], floor: 'standard', rail: 'standard', decor: {} },
     scenes: [],
     delivered: 0,
+    contracts: { kits: {} },
   };
 }
 
@@ -99,6 +105,7 @@ type Migration = (old: Record<string, unknown>) => Record<string, unknown>;
  * Version 0: unversioned prototype `{ count }`. Version 1: milestone 0 `{ counter }`.
  * Version 2: milestone 1 (levels, settings). Version 3: milestone 2 (economy, hints).
  * Version 4: milestone 4 (sound settings, workshop, story scenes, delivered count).
+ * Version 5: milestone 5 (contracts).
  */
 const migrations: Record<number, Migration> = {
   0: (old) => ({ version: 1, counter: typeof old['count'] === 'number' ? old['count'] : 0 }),
@@ -108,6 +115,7 @@ const migrations: Record<number, Migration> = {
   2: (old) => ({ ...old, version: 3 }),
   // Version 4 adds sound switches, the workshop, scenes and a delivered count.
   3: (old) => ({ ...old, version: 4 }),
+  4: (old) => ({ ...old, version: 5 }),
 };
 
 /** Returns a valid current save, or null if the data cannot be understood. */
@@ -181,6 +189,10 @@ function validate(data: Record<string, unknown>): Save | null {
   }
   if (isStrList(data['scenes'])) save.scenes = [...new Set(data['scenes'])];
   if (isNum(data['delivered'])) save.delivered = Math.floor(data['delivered']);
+  const ct = data['contracts'];
+  if (isObj(ct)) {
+    if (isObj(ct['kits'])) for (const [k, v] of Object.entries(ct['kits'])) if (typeof v === 'string') save.contracts.kits[k] = v;
+  }
   if (typeof data['lastLevel'] === 'string') save.lastLevel = data['lastLevel'];
   if (isNum(data['credits'])) save.credits = Math.floor(data['credits']);
   if (isNum(data['shifts'])) save.shifts = Math.floor(data['shifts']);
